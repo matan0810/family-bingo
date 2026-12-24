@@ -14,6 +14,7 @@ export type Path =
   // With the game's own server
   | 'groups'
   | 'groups/new'
+  | 'groups/account'
   | 'join';
 const addressOf = (path: Path) => `#/${path}`;
 

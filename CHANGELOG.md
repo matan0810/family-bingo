@@ -8,6 +8,21 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Added
+
+- A new account starts with a welcome and one button, to open a group.
+- The look and the language can be chosen before there is a group, by the name at the top.
+- The first game can be brought over from Firebase, once, into a new group: predictions, cards,
+  marks and past games.
+
+### Changed
+
+- My groups and opening one look like the rest of the site; the account is no longer a fold under them.
+
+### Fixed
+
+- A fold inside an open one no longer points as if it were open too.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added

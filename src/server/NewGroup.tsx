@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MAX_LENGTH } from '../../shared/game/config';
 import { useI18n } from '../i18n/context';
-import { open, replace } from '../router/route';
+import { close, open, replace } from '../router/route';
 import { createGroup } from './account';
 import { useAccount } from './session';
 
@@ -21,12 +21,14 @@ export function NewGroup() {
   };
   return (
     <form
+      className="welcome opening"
       onSubmit={(e) => {
         e.preventDefault();
         void create();
       }}
     >
-      <h2>{t.group.create}</h2>
+      <h1 className="wtitle">{t.group.create}</h1>
+      <p className="wsub">{t.group.createNote}</p>
       <div className="panel">
         <label className="label" htmlFor="groupTitle">
           {t.group.title}
@@ -59,7 +61,7 @@ export function NewGroup() {
           <button type="submit" className="wide" disabled={busy || !title.trim() || !name.trim()}>
             {t.group.createIt}
           </button>
-          <button type="button" className="ghost" onClick={() => replace('groups')}>
+          <button type="button" className="ghost" onClick={() => close()}>
             {t.group.back}
           </button>
         </div>

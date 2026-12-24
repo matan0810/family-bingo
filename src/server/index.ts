@@ -8,6 +8,7 @@ import { isAdmin, isFounder } from '../store/select';
 import { getState, subscribe, update } from '../store/store';
 import { ID } from '../../shared/ids';
 import { forgetAccount } from './account';
+import { AccountButton } from './AccountButton';
 import * as actions from './actions';
 import { EntryScreen } from './EntryScreen';
 import { isOpen, openGroup } from './group';
@@ -44,6 +45,7 @@ export const parts: Parts = {
     return screen === 'welcome' ? 'welcome' : null;
   },
   EntryScreen,
+  Corner: AccountButton,
   Leaving,
   GameTab: GroupTab,
   gameTabName: (t) => t.group.tab,

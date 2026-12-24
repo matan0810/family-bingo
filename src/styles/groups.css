@@ -87,6 +87,46 @@ label + .field {
   min-width: 200px;
   min-height: 46px;
 }
+/* under the header, which stays */
+header + main .welcome {
+  min-height: calc(100vh - 170px);
+}
+.invited {
+  margin-top: 18px;
+}
+.opening .panel {
+  width: 100%;
+  max-width: 440px;
+  padding: 22px;
+  text-align: start;
+}
+.opening .panel .row {
+  margin-top: 22px;
+}
+.opening .field {
+  min-height: 50px;
+  font-size: 18px;
+}
+.opening .wtitle + .wsub {
+  margin-bottom: 14px;
+}
+button.ghost.another {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 110px;
+  margin-bottom: 14px;
+  border-style: dashed;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--card) 45%, transparent);
+  font-size: 18px;
+}
+.another span {
+  font: 400 40px/1 var(--display);
+}
 /* the group's tab */
 .inv {
   padding: 12px;

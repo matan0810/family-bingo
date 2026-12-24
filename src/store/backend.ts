@@ -51,6 +51,8 @@ export interface Parts {
   /** What stands before the game on this device, or null when it is ready. */
   entryStage: (s: State, screen: string | undefined) => EntryStage | null;
   EntryScreen: ComponentType<{ stage: EntryStage }>;
+  /** At the header's end while there is no game on screen. */
+  Corner: ComponentType;
   /** The end of everyone's tab in the settings: changing who plays here, and leaving. */
   Leaving: ComponentType;
   /** The last tab of the settings: the game's own, or the group's. */

@@ -185,8 +185,8 @@ dialog h3 {
   color: var(--muted);
   transition: transform 0.2s;
 }
-.fold[open] summary::after,
-.danger[open] summary::after {
+.fold[open] > summary::after,
+.danger[open] > summary::after {
   transform: rotate(-90deg);
 }
 button.ghost.small {
@@ -276,7 +276,7 @@ ul.plain .name {
   display: flex;
   align-items: center;
 }
-.danger[open] summary {
+.danger[open] > summary {
   color: var(--danger);
   font-weight: 700;
 }
@@ -335,6 +335,6 @@ button.ghost.warn {
 [dir='ltr'] :is(.fold, .danger) summary::after {
   content: '›';
 }
-[dir='ltr'] :is(.fold, .danger)[open] summary::after {
+[dir='ltr'] :is(.fold, .danger)[open] > summary::after {
   transform: rotate(90deg);
 }

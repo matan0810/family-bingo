@@ -1,3 +1,4 @@
+import { parts } from '@backend';
 import { useI18n } from '../i18n/context';
 import { open } from '../router/route';
 import { titleOf, who } from '../store/select';
@@ -30,6 +31,7 @@ export function Header({ playing }: { playing: boolean }) {
           {playing && s.offline && <span className="offline"> · {t.offline}</span>}
         </div>
       </div>
+      {!playing && <parts.Corner />}
       {playing && s.me !== null && (
         <button
           type="button"

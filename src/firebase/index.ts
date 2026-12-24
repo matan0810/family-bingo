@@ -19,6 +19,7 @@ export const parts: Parts = {
     return s.me ? null : 'pick';
   },
   EntryScreen,
+  Corner: () => null,
   Leaving,
   GameTab,
   gameTabName: (t) => t.tabs.game,

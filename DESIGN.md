@@ -50,7 +50,7 @@ The admin can move backwards with a confirmation each time: rate → entry, entr
 `#/welcome` (the logo), `#/how` (how to play) and `#/settings`, with a tab each: `/me`, `/admin`,
 `/game`. A cell, an emoji or a wording is chosen in a dialog with no address.
 
-There are also `#/groups` (my groups) and `#/groups/new`,
+There are also `#/groups` (my groups), `#/groups/account` (the look and the account, over them) and `#/groups/new`,
 `#/join/<group>/<secret>` (an invite: kept on the device and at once replaced by `#/join`, so the
 secret stays out of the history and of the way to Google) and `#/signed-in`, where Google's sign-in
 comes back. `#/` is then the game of the group last opened here; with none it is my groups, and with

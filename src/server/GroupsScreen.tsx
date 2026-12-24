@@ -1,21 +1,18 @@
 import { useEffect, useState } from 'react';
-import type { GroupSummary } from '../../shared/view';
-import { Fold } from '../components/Fold';
 import { useI18n } from '../i18n/context';
-import { replace, useRoute } from '../router/route';
+import { open, useRoute } from '../router/route';
 import { Loading } from '../screens/Waiting';
 import { enter, fetchGroups } from './account';
-import { AccountItems } from './AccountItems';
+import { AccountDialog } from './AccountDialog';
 import { GroupCard } from './GroupCard';
 import { isOpen, refusalText } from './group';
 import { NewGroup } from './NewGroup';
-import { useAccount } from './session';
+import { NoGroups } from './NoGroups';
 
 /** My groups, and opening a new one. */
 export function GroupsScreen() {
   const { parts } = useRoute();
   const { t } = useI18n();
-  const account = useAccount();
   const [groups, setGroups] = useState<Awaited<ReturnType<typeof fetchGroups>> | null>(null);
   const [tries, setTries] = useState(0);
   const asked = parts[0] === 'groups';
@@ -36,46 +33,41 @@ export function GroupsScreen() {
 
   if (making) return <NewGroup />;
   if (groups === null) return <Loading />;
+  if (typeof groups === 'string')
+    return (
+      <section className="welcome">
+        <p className="wsub" role="alert">
+          {refusalText(groups)}
+        </p>
+        <button type="button" className="go" onClick={() => setTries((n) => n + 1)}>
+          {t.group.again}
+        </button>
+      </section>
+    );
   return (
     <>
-      <h2>{t.group.mine}</h2>
-      {typeof groups === 'string' ? (
-        <div className="panel">
-          <p role="alert">{refusalText(groups)}</p>
-          <button type="button" onClick={() => setTries((n) => n + 1)}>
-            {t.group.again}
-          </button>
-        </div>
+      {groups.length ? (
+        <>
+          <h2>{t.group.mine}</h2>
+          <div className="bigs">
+            {groups.map((g, k) => (
+              <GroupCard key={g.id} group={g} first={!k} />
+            ))}
+            <button
+              type="button"
+              className="ghost another"
+              data-act="new-group"
+              onClick={() => open('groups/new')}
+            >
+              <span aria-hidden="true">+</span>
+              {t.group.create}
+            </button>
+          </div>
+        </>
       ) : (
-        <Cards groups={groups} />
+        <NoGroups />
       )}
-      <div className="row">
-        <button
-          type="button"
-          className={typeof groups !== 'string' && !groups.length ? 'wide' : 'ghost wide'}
-          data-act="new-group"
-          onClick={() => replace('groups/new')}
-        >
-          {t.group.create}
-        </button>
-      </div>
-      <Fold className="fold" title={account?.name ? `👤 ${account.name}` : t.group.account}>
-        <div className="menu">
-          <AccountItems />
-        </div>
-      </Fold>
+      <AccountDialog open={asked && parts[1] === 'account'} />
     </>
-  );
-}
-
-function Cards({ groups }: { groups: readonly GroupSummary[] }) {
-  const { t } = useI18n();
-  if (!groups.length) return <p className="panel">{t.group.none}</p>;
-  return (
-    <div className="bigs">
-      {groups.map((g, k) => (
-        <GroupCard key={g.id} group={g} first={!k} />
-      ))}
-    </div>
   );
 }
