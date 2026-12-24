@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Choice } from '../components/Choice';
 import type { Level, TuneKey } from '../../shared/game/config';
 import { useI18n } from '../i18n/context';
-import { tunePreview } from '../store/phases';
+import { tunePreview } from '../store/select';
 import { nextSize } from '../store/select';
 import { getState, update, useGame } from '../store/store';
 

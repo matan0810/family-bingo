@@ -1,7 +1,9 @@
 import { AUDIT, type AuditEntry } from '../../shared/audit';
+import { STATUSES } from '../../shared/game/config';
 import { newId, newSecret } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
 import { readConfirm, readCreateGroup, readOffer, readTitle } from '../../shared/requests';
+import type { GroupSummary } from '../../shared/view';
 import { answer, audit, change, memberOf, reader, writer, type Who } from './change';
 import type { Env } from './env';
 import { done, json, readBody, refuse } from './http';
@@ -48,6 +50,35 @@ export async function createGroup(request: Request, env: Env): Promise<Response>
     ...audit(env.DB, groupId, memberId, 'group.create'),
   ]);
   return json({ invite, group: await viewOf(env.DB, await memberOf(env, user, groupId)) }, 201);
+}
+
+/** GET /groups: the groups of the person signed in, the last joined first. */
+export async function readGroups(request: Request, env: Env): Promise<Response> {
+  const user = await userOf(request, env);
+  const found = await rows(
+    env.DB.prepare(
+      `SELECT g.id, g.name AS title, g.status, m.name, m.emoji
+         FROM members mine JOIN groups g ON g.id = mine.group_id
+         JOIN members m ON m.group_id = g.id AND m.active = 1
+        WHERE mine.user = ?1 ORDER BY mine.joined_at DESC, g.id, m.joined_at, m.id`,
+    ).bind(user),
+  );
+  const groups = new Map<string, GroupSummary>();
+  for (const row of found) {
+    const id = text(row, 'id');
+    const group = groups.get(id) ?? {
+      id,
+      title: text(row, 'title'),
+      status: known(row, 'status', STATUSES),
+      members: [],
+    };
+    group.members.push({
+      name: text(row, 'name'),
+      ...(row.emoji !== null && { emoji: text(row, 'emoji') }),
+    });
+    groups.set(id, group);
+  }
+  return json([...groups.values()]);
 }
 
 export async function readGroup(request: Request, env: Env, groupId: string): Promise<Response> {

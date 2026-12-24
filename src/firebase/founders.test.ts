@@ -2,10 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NEW_PLAYER, PLAYERS, ROLE, SETTINGS } from '../../tests/fixtures.mjs';
 import { MAX_PLAYERS } from '../../shared/game/config';
 import { parseBackup } from './backup';
-import { draftOf, isDirty, withAdmin, withPlayer } from './settings';
+import { draftOf, isDirty, withAdmin, withPlayer } from '../store/draft';
 
 // No server here: only what is decided on the device.
 vi.mock('./firebase', () => ({}));
+vi.mock('@backend', () => ({}));
 
 const { full } = SETTINGS;
 

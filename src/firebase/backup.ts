@@ -13,9 +13,9 @@ import { strings } from '../i18n/current';
 import { typedWord } from '../ui/ask';
 import { toast } from '../ui/toast';
 import { getDoc, newRef, ref, serverTimestamp, type Collection } from './firebase';
-import { textOf } from './select';
-import { getState } from './store';
-import { fetchText } from './texts';
+import { textOf } from '../store/select';
+import { getState } from '../store/store';
+import { readText } from './actions';
 import { clearMarks, inBatch } from './write';
 
 const APP = 'family-bingo';
@@ -36,7 +36,7 @@ export async function downloadBackup() {
   const items = await Promise.all(
     s.items.map(async (i) => ({
       ...i,
-      text: await fetchText(i.id).catch(() => textOf(s, i)),
+      text: await readText(i.id).catch(() => textOf(s, i)),
     })),
   );
   const code = await readCode();

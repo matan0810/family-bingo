@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/context';
-import { join } from '../store/data';
+import { join } from './data';
 import { useGame } from '../store/store';
 
 /** The family code, once on each device. */

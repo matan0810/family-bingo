@@ -4,18 +4,31 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { CARD, CARD_SIZE, readBrand } from './scripts/brandFacts.ts';
+import { serverOrigin } from './shared/origin.ts';
 import { POLICY } from './src/serviceWorker.ts';
 
-const { name, version } = JSON.parse(
-  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+const { name, version } = pkg;
+
+/**
+ * The game's own server: package.json's `api`, empty until the switch to it (CLAUDE.md, section
+ * 13), or API_URL for a build against another one (the browser test's local Worker). With it the
+ * game is kept there (src/server/); without it, on Firebase (src/firebase/).
+ */
+const API_ORIGIN = serverOrigin(process.env.API_URL ?? pkg.api) ?? '';
+if (pkg.api && !API_ORIGIN) throw new Error('package.json: api must be an https address or empty');
+const BACKEND = fileURLToPath(
+  new URL(`./src/${API_ORIGIN ? 'server' : 'firebase'}/index.ts`, import.meta.url),
 );
 
-/** The outside hosts the page may talk to: the game's data and its anonymous sign-in. */
-const HOSTS = [
-  'https://firestore.googleapis.com',
-  'https://identitytoolkit.googleapis.com',
-  'https://securetoken.googleapis.com',
-];
+/** The outside hosts the page may talk to: where the game is kept, and nothing else. */
+const HOSTS = API_ORIGIN
+  ? [API_ORIGIN, API_ORIGIN.replace(/^http/, 'ws')]
+  : [
+      'https://firestore.googleapis.com',
+      'https://identitytoolkit.googleapis.com',
+      'https://securetoken.googleapis.com',
+    ];
 
 /**
  * What the built page may load and run. GitHub Pages cannot send headers, so the policy is
@@ -139,10 +152,11 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), themeInit(), securityMeta(), brandMeta()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
+    __API_ORIGIN__: JSON.stringify(API_ORIGIN),
     __SITE_NAME__: JSON.stringify(name),
   },
   base: BASE,
-  resolve: { alias: mode === 'mock' ? mocked : {} },
+  resolve: { alias: { '@backend': BACKEND, ...(mode === 'mock' ? mocked : {}) } },
   build: {
     outDir: mode === 'mock' ? 'dist-mock' : 'dist',
     // Fonts and pictures stay files: the page's policy allows no data: fonts.

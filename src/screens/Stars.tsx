@@ -18,7 +18,7 @@ export function Stars({ item, given }: { item: Item; given: number | undefined }
         aria-label={t.stars(k)}
         aria-pressed={given === k}
         // A tap on the current star lowers it by one.
-        onClick={() => rate(item.id, given === k && k > 0 ? k - 1 : k)}
+        onClick={() => void rate(item.id, given === k && k > 0 ? k - 1 : k)}
       >
         {k ? '★' : '🥱'}
       </button>

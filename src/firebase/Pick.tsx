@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n/context';
-import { choose } from '../store/account';
+import { choose } from './account';
 import { colorOf, emojiOf } from '../store/select';
 import { useGame } from '../store/store';
 

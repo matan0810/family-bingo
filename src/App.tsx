@@ -1,3 +1,4 @@
+import { parts } from '@backend';
 import { useEffect } from 'react';
 import { Confetti } from './components/Confetti';
 import { Header } from './components/Header';
@@ -11,7 +12,7 @@ import { EmojiDialog } from './sheets/EmojiDialog';
 import { HowDialog } from './sheets/HowDialog';
 import { SettingsSheet } from './sheets/SettingsSheet';
 import { WordingDialog } from './sheets/WordingDialog';
-import { colorOf, stageOf, titleOf } from './store/select';
+import { colorOf, titleOf } from './store/select';
 import { useGame } from './store/store';
 
 /** The game's screen, by how far this device has come, and what opens over it by address. */
@@ -19,9 +20,8 @@ export function App() {
   const s = useGame();
   const { t } = useI18n();
   const screen = useRoute().parts[0];
-  const own = stageOf(s);
-  const stage = screen === 'welcome' && s.member && own !== 'failed' ? 'welcome' : own;
-  const playing = s.me !== null && s.live && stage === s.game.status;
+  const before = parts.entryStage(s, screen);
+  const stage = before ?? s.game.status;
 
   const title = titleOf(s, t);
   useEffect(() => {
@@ -43,10 +43,11 @@ export function App() {
     <>
       {!welcome && <Header />}
       <main id="app" data-stage={stage}>
-        <Screen stage={stage} />
+        {before && <parts.EntryScreen stage={before} />}
+        {!before && s.me !== null && <Screen status={s.game.status} me={s.me} />}
       </main>
       <Toast />
-      {playing && (
+      {!before && (
         <>
           <NudgeBar />
           <CellDialog />

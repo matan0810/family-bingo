@@ -15,7 +15,7 @@ import {
   type Collection,
   type WriteBatch,
 } from './firebase';
-import { getState } from './store';
+import { getState } from '../store/store';
 
 export const codeOf = (e: unknown) =>
   isRecord(e) && typeof e.code === 'string' ? e.code : e instanceof Error ? e.message : '?';

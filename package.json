@@ -5,6 +5,7 @@
   "description": "Family road-trip bingo: guess what each of you will say or do, and mark it when it happens",
   "type": "module",
   "homepage": "https://matan0810.github.io/family-bingo",
+  "api": "",
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && vite build",

@@ -1,8 +1,8 @@
 import { checkName, recordName } from './account';
 import { startAuth } from './data';
-import { dropOldNudges } from './marks';
-import { cleanSuggestions, migrate } from './predictions';
-import { getState, readDevice, subscribe } from './store';
+import { dropOldNudges } from '../store/marks';
+import { cleanSuggestions, migrate } from './tidy';
+import { getState, readDevice, subscribe } from '../store/store';
 
 /** What follows from every change, whatever is on screen. */
 function settle() {
@@ -14,7 +14,7 @@ function settle() {
   dropOldNudges();
 }
 
-export function startGameData() {
+export function start() {
   readDevice();
   subscribe(settle);
   startAuth();

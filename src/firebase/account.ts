@@ -5,8 +5,8 @@
 import { strings } from '../i18n/current';
 import { toast } from '../ui/toast';
 import { auth, db, ref, setDoc, signOut, writeBatch } from './firebase';
-import { getState, setMe, update } from './store';
-import { remove, removeQuietly, set } from './write';
+import { getState, setMe, update } from '../store/store';
+import { remove, removeQuietly } from './write';
 
 let claiming = false;
 
@@ -88,9 +88,4 @@ export async function logout() {
     ]);
   await signOut(auth).catch(() => undefined);
   window.location.reload();
-}
-
-export function setLook(emoji: string) {
-  const { me } = getState();
-  if (me) void set('looks', me, { e: emoji });
 }

@@ -85,3 +85,19 @@ export interface PastGameView {
   results: PastResult[];
   prophets: Prophet[];
 }
+
+/** One of the groups a person is in (`GET /groups`). */
+export interface GroupSummary {
+  id: string;
+  title: string;
+  status: Status;
+  members: { name: string; emoji?: string }[];
+}
+
+/** What an invite shows before joining (`GET /groups/:id/invite`). */
+export interface InviteView {
+  title: string;
+  /** Whether a new name may join now, or only one that waits for its person. */
+  open: boolean;
+  names: { name: string; free: boolean; emoji?: string }[];
+}

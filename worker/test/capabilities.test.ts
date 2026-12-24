@@ -39,6 +39,7 @@ const NEEDS: Record<string, Action> = {
 };
 /** Opened by something else than a role: an invite, an offer or a ticket. Tested apart. */
 const OTHERWISE = [
+  'GET /groups',
   'POST /groups',
   'GET /groups/:id/invite',
   'POST /groups/:id/members',

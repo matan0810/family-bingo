@@ -62,6 +62,15 @@ export interface State {
   /** Texts of predictions by id, fetched one by one: 'loading', or null when not readable. */
   texts: Record<string, { text: string | null } | 'loading'>;
 
+  /**
+   * What the server tells instead of what this player may not see: how far each rater has come,
+   * and the average stars the cards are drawn by. Null where everything is here to count.
+   */
+  hidden: {
+    progress: Record<string, { done: number; total: number }>;
+    averages: ReadonlyMap<string, number>;
+  } | null;
+
   // The screen
   dialog: OpenDialog | null;
   /** "Also on your card", the first one on screen. */
@@ -69,6 +78,9 @@ export interface State {
   /** The admin's choices before the cards are made; null until chosen. */
   pick: { size: number | null; win: Win | null; tune: Tuning };
 }
+
+/** The author of a prediction, when this player may not know who it is. */
+export const UNTOLD = '';
 
 const START: State = {
   me: null,
@@ -91,6 +103,7 @@ const START: State = {
   suggestionsIn: [],
   suggestionsOut: [],
   texts: {},
+  hidden: null,
   dialog: null,
   nudges: [],
   pick: { size: null, win: null, tune: { shared: 1, stars: 1, mix: 1 } },

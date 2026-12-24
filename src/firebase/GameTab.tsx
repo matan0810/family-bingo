@@ -1,6 +1,7 @@
 import { MAX_LENGTH } from '../../shared/game/config';
 import { useI18n } from '../i18n/context';
-import { saveDraft, type DraftProps } from '../store/settings';
+import type { DraftProps } from '../store/draft';
+import { saveDraft } from './settings';
 import { Admins } from './Admins';
 import { DangerZone } from './DangerZone';
 import { FamilyCode } from './FamilyCode';

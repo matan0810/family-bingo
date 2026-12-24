@@ -6,6 +6,8 @@ declare global {
   const __APP_VERSION__: string;
   /** The repository's name (package.json), which every saved name starts with. */
   const __SITE_NAME__: string;
+  /** The server's origin (vite.config.ts), or '' while the game is on Firebase. */
+  const __API_ORIGIN__: string;
 }
 
 // The custom properties the styles read from an element (src/styles/).

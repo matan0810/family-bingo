@@ -1,6 +1,6 @@
 import { useI18n } from '../i18n/context';
 import { colorOf, who, whoAll } from '../store/select';
-import { withAdmin, type DraftProps } from '../store/settings';
+import { withAdmin, type DraftProps } from '../store/draft';
 import { useGame } from '../store/store';
 
 export function Admins({ draft, onEdit }: DraftProps) {

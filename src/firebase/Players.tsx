@@ -3,7 +3,7 @@ import { MAX_LENGTH, MAX_PLAYERS } from '../../shared/game/config';
 import { formerPlayers } from '../../shared/game/logic';
 import { useI18n } from '../i18n/context';
 import { colorOf, who } from '../store/select';
-import { withPlayer, type DraftProps } from '../store/settings';
+import { withPlayer, type DraftProps } from '../store/draft';
 import { useGame } from '../store/store';
 
 export function Players({ draft, onEdit }: DraftProps) {

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { AuditEntry } from '../../shared/audit';
 import { newSecret } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
-import type { GroupView } from '../../shared/view';
+import { EMOJIS } from '../../shared/game/config';
+import type { GroupSummary, GroupView } from '../../shared/view';
 import { EXTRA_PLAYER, NEW_PLAYER, PLAYERS, TITLE, TITLE2 } from '../../tests/fixtures.mjs';
 import { IDLE_ACCOUNT_MS, cleanUp } from '../src/cleanup';
 import { account, call, env } from './client';
@@ -62,6 +63,27 @@ describe('opening a group', () => {
     const answer = await open();
     expect(answer.status).toBe(429);
     expect(Number(answer.headers.get('Retry-After'))).toBeGreaterThan(0);
+  });
+});
+
+describe('my groups', () => {
+  it('lists those I am in with who plays in them, and no others', async () => {
+    const f = await family(3);
+    await read(await post(f, f.owner, '/emoji', { emoji: EMOJIS[5]?.[0] }));
+    const mine = async (who: Person) => read<GroupSummary[]>(await as(who, 'GET', '/groups'));
+    const expected = {
+      id: f.id,
+      title: TITLE,
+      status: 'entry',
+      members: f.everyone.map(({ name }, k) => ({ name, ...(!k && { emoji: EMOJIS[5]?.[0] }) })),
+    };
+    expect(await mine(f.owner)).toEqual([expected]);
+    expect(await mine(one(f))).toEqual([expected]);
+    const left = await as(one(f), 'DELETE', `/groups/${f.id}/members/me`);
+    expect(left.status).toBe(204);
+    expect(await mine(one(f))).toEqual([]);
+    expect((await mine(f.owner))[0]?.members).toHaveLength(2);
+    expect((await call('GET', '/groups')).status).toBe(401);
   });
 });
 

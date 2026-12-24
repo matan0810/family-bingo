@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Fold } from '../components/Fold';
 import { MAX_LENGTH } from '../../shared/game/config';
 import { useI18n } from '../i18n/context';
-import { readCode } from '../store/backup';
+import { readCode } from './backup';
 
 /** The code in force, and a new one. */
 export function FamilyCode(props: { code: string; onChange: (code: string) => void }) {

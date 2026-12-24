@@ -2,17 +2,13 @@
  * The texts of predictions, fetched one by one as the rules allow: items/{id} says only who a
  * prediction is about and who wrote it.
  */
+import { backend } from '@backend';
 import { useEffect } from 'react';
-import { str } from '../game/parse';
 import type { Item } from '../../shared/game/types';
-import { getDoc, ref } from './firebase';
 import { getState, update, useGame, type State } from './store';
 
 /** Counts the times refused texts were forgotten, so an answer from before one is not kept. */
 let round = 0;
-
-export const fetchText = async (id: string) =>
-  str((await getDoc(ref('texts', id))).data(), 'text') || null;
 
 async function need(ids: readonly string[]) {
   const missing = ids.filter((id) => !(id in getState().texts));
@@ -22,7 +18,7 @@ async function need(ids: readonly string[]) {
   });
   const asked = round;
   const got = await Promise.all(
-    missing.map(async (id) => [id, await fetchText(id).catch(() => null)] as const),
+    missing.map(async (id) => [id, await backend.readText(id).catch(() => null)] as const),
   );
   const texts: State['texts'] = { ...getState().texts };
   for (const [id, text] of got)
@@ -40,7 +36,7 @@ export async function refreshTexts() {
     ([, one]) => one !== 'loading' && one.text !== null,
   );
   const got = await Promise.all(
-    held.map(async ([id]) => [id, { text: await fetchText(id).catch(() => null) }] as const),
+    held.map(async ([id]) => [id, { text: await backend.readText(id).catch(() => null) }] as const),
   );
   const fresh = got.filter(([, { text }]) => text !== null);
   update({ texts: { ...getState().texts, ...Object.fromEntries(fresh) } });

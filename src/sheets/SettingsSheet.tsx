@@ -1,14 +1,14 @@
+import { parts } from '@backend';
 import { useEffect, useState } from 'react';
 import { Dialog } from '../components/Dialog';
 import { readSaved, writeSaved } from '../hooks/storage';
 import { useI18n } from '../i18n/context';
 import { close, guardLeaving, replace, useRoute } from '../router/route';
 import { SAVED } from '../saved';
-import { isAdmin, isFounder, who } from '../store/select';
-import { draftOf, isDirty, type Draft } from '../store/settings';
+import { isAdmin, who } from '../store/select';
+import { draftOf, isDirty, type Draft } from '../store/draft';
 import { useGame, type State } from '../store/store';
 import { AdminTab } from './AdminTab';
-import { GameTab } from './GameTab';
 import { MyTab } from './MyTab';
 
 const TABS = ['me', 'admin', 'game'] as const;
@@ -17,7 +17,7 @@ type Tab = (typeof TABS)[number];
 const maySee: Record<Tab, (s: State) => boolean> = {
   me: () => true,
   admin: (s) => isAdmin(s, s.me),
-  game: (s) => isFounder(s, s.me),
+  game: parts.maySeeGameTab,
 };
 
 /** One sheet for every setting, with a tab for each role. */
@@ -65,7 +65,7 @@ export function SettingsSheet({ open }: { open: boolean }) {
           aria-selected={x === tab}
           onClick={() => show(x)}
         >
-          {t.tabs[x]}
+          {x === 'game' ? parts.gameTabName(t) : t.tabs[x]}
         </button>
       ))}
     </div>
@@ -82,7 +82,7 @@ export function SettingsSheet({ open }: { open: boolean }) {
       {tab === 'me' && <MyTab />}
       {tab === 'admin' && <AdminTab fold={fold} />}
       {tab === 'game' && (
-        <GameTab draft={edited ?? draftOf(s.config)} dirty={dirty} onEdit={setEdited} />
+        <parts.GameTab draft={edited ?? draftOf(s.config)} dirty={dirty} onEdit={setEdited} />
       )}
     </Dialog>
   );

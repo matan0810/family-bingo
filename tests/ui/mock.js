@@ -1,4 +1,4 @@
-// Stand-in for the three Firebase packages (app, auth, firestore) that src/store/firebase.ts imports:
+// Stand-in for the three Firebase packages (app, auth, firestore) that src/firebase/firebase.ts imports:
 // `vite build --mode mock` puts it in their place (vite.config.ts). All data comes from ../fixtures.mjs.
 // Fixtures are chosen by the address's query:
 //   m=entry|rate|play|ended   game phase (default entry)

@@ -1,16 +1,19 @@
 /** The questions asked of the state: pure functions of it. */
-import { COLORS, DEFAULT_SIZE, GENERAL, TUNE, type Status } from '../../shared/game/config';
+import { COLORS, DEFAULT_SIZE, GENERAL, TUNE } from '../../shared/game/config';
 import {
   autoEmoji,
   averageStars,
+  cardStats,
+  endStats,
   involves,
   isActive,
+  makeCards,
   scoreRows,
   weightOf,
 } from '../../shared/game/logic';
 import type { Item, Rating } from '../../shared/game/types';
 import type { Strings } from '../i18n/strings';
-import type { State } from './store';
+import { UNTOLD, type State } from './store';
 
 // ---- who is who ----
 export const isFounder = (s: State, p: string | null) =>
@@ -60,7 +63,9 @@ export const whoEmoji = (s: State, i: Item) =>
 export const whoColor = (s: State, i: Item) =>
   i.about[0] === undefined ? GENERAL.color : colorOf(s, i.about[0]);
 
-export const activeItems = (s: State) => s.items.filter((i) => isActive(i, s.config.players));
+/** Of a prediction whose author this player may not know, one in the game all the same. */
+export const activeItems = (s: State) =>
+  s.items.filter((i) => i.author === UNTOLD || isActive(i, s.config.players));
 /** What may go on a player's card. */
 export const poolFor = (s: State, p: string) => activeItems(s).filter((i) => !involves(i, p));
 /** Nobody rates what is about them or by them. */
@@ -70,13 +75,15 @@ export const starsBy = (ratings: readonly Rating[], p: string | null) =>
 
 /** How far a rater has come. A rating outlives its prediction, so only what is there counts. */
 export function progressOf(s: State, p: string) {
+  const told = s.hidden?.progress[p];
+  if (told) return told;
   const given = starsBy(s.ratings, p);
   const all = rateable(s, p);
   return { done: all.filter((i) => given.has(i.id)).length, total: all.length };
 }
 
 export function weightIn(s: State) {
-  const stars = averageStars(s.ratings);
+  const stars = s.hidden?.averages ?? averageStars(s.ratings);
   return (i: Item) => weightOf(i, stars, TUNE.stars[s.pick.tune.stars]);
 }
 
@@ -97,13 +104,34 @@ export const ranking = (s: State) =>
 export const nextSize = (s: State) => s.pick.size ?? s.game.size ?? DEFAULT_SIZE;
 export const nextWin = (s: State) => s.pick.win ?? winOf(s);
 
-export type Stage = 'failed' | 'load' | 'code' | 'welcome' | 'pick' | Status;
-/** What is on screen: how far this device has come, then the game's phase. */
-export function stageOf(s: State): Stage {
-  if (s.failure !== null) return 'failed';
-  if (!s.uid) return 'load';
-  if (!s.member) return 'code';
-  if (!s.welcomed) return 'welcome';
-  if (!s.live) return 'load';
-  return s.me ? s.game.status : 'pick';
+/** What cards of N cells are drawn by. */
+export const rulesOf = (s: State, N: number) => ({
+  items: activeItems(s),
+  N,
+  shared: TUNE.shared[s.pick.tune.shared],
+  mix: TUNE.mix[s.pick.tune.mix],
+  weight: weightIn(s),
+});
+
+const DRY_RUNS = 12;
+/** What the tuning gives, averaged over a few dry runs; null while a card cannot be filled. */
+export function tunePreview(s: State) {
+  const N = nextSize(s) ** 2;
+  const { players } = s.config;
+  if (players.some((p) => poolFor(s, p).length < N)) return null;
+  const deals = Array.from({ length: DRY_RUNS }, () =>
+    Object.values(makeCards({ players, ...rulesOf(s, N) })),
+  );
+  return cardStats(deals, itemsById(s));
 }
+
+export const summaryOf = (s: State) =>
+  endStats({
+    players: s.config.players,
+    byId: itemsById(s),
+    cards: s.game.cards,
+    marks: s.marks,
+    events: s.events,
+    ratings: s.ratings,
+    startAt: s.game.at,
+  });

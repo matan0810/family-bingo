@@ -1,11 +1,9 @@
 /** Marking cells, and the "also on your card" offers. */
-import { bingoCells, isBlackout } from '../../shared/game/logic';
-import { ref, serverTimestamp } from './firebase';
-import { cardOf, marksOf, sizeOf } from './select';
+import { backend } from '@backend';
+import { cardOf, marksOf } from './select';
 import { getState, update, type State } from './store';
-import { inBatch } from './write';
 
-/** Marks a cell of my card or takes the mark back, with its journal entry, in one batch. */
+/** Marks a cell of my card or takes the mark back. */
 export function toggle(id: string) {
   const s = getState();
   const { me } = s;
@@ -13,31 +11,9 @@ export function toggle(id: string) {
   const ids = cardOf(s, me);
   // Left on screen from before a new card.
   if (!ids.includes(id)) return;
-  const was = s.marks[me];
-  const on = new Set(marksOf(s, me));
-  const marking = !on.has(id);
-  if (marking) on.add(id);
-  else on.delete(id);
   // Missing on iPhones, whatever the types say.
   if ('vibrate' in navigator) navigator.vibrate(25);
-
-  const bingo = bingoCells(ids, on, sizeOf(s)).size > 0;
-  const blackout = isBlackout(ids, on);
-  // A time the server has set stays. One still on its way (offline) reads as null: ask again.
-  const time = (now: boolean, before: boolean | undefined, at: unknown) =>
-    now ? (before && at) || serverTimestamp() : null;
-  void inBatch((b) => {
-    b.set(ref('marks', me), {
-      marked: [...on],
-      bingo,
-      blackout,
-      bingoAt: time(bingo, was?.bingo, was?.bingoAt),
-      blackoutAt: time(blackout, was?.blackout, was?.blackoutAt),
-    });
-    const entry = ref('events', `${id}_${me}`);
-    if (marking) b.set(entry, { item: id, player: me, at: serverTimestamp() });
-    else b.delete(entry);
-  });
+  void backend.mark(id, !marksOf(s, me).has(id));
 }
 
 /** Offered once a cell in each game. */

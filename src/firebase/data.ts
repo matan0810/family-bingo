@@ -16,7 +16,7 @@ import {
 import type { Game, Marks } from '../../shared/game/types';
 import { strings } from '../i18n/current';
 import { toast } from '../ui/toast';
-import { announceGame, announceMarks } from './announce';
+import { announceGame, announceMarks } from '../store/announce';
 import {
   all,
   auth,
@@ -29,8 +29,8 @@ import {
   signInAnonymously,
   where,
 } from './firebase';
-import { getState, update, type State } from './store';
-import { refreshTexts, retryTexts } from './texts';
+import { getState, update, type State } from '../store/store';
+import { refreshTexts, retryTexts } from '../store/texts';
 import { codeOf } from './write';
 
 function fail(e: unknown) {

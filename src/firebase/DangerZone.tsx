@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { Fold } from '../components/Fold';
 import { useI18n } from '../i18n/context';
-import { downloadBackup, restoreBackup, wipeHistory, wipeTrip } from '../store/backup';
-import { removePlayer } from '../store/settings';
+import { downloadBackup, restoreBackup, wipeHistory, wipeTrip } from './backup';
+import { removePlayer } from './settings';
 import { useGame } from '../store/store';
 
 /** Acts at once, apart from the draft: every action asks, and deleting takes a typed word. */

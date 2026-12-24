@@ -2,6 +2,7 @@ import { ROLES } from '../../shared/capabilities';
 import { LIMITS } from '../../shared/limits';
 import { ID, newId, SECRET } from '../../shared/ids';
 import { readEmoji, readJoin, readName, readRole } from '../../shared/requests';
+import type { InviteView } from '../../shared/view';
 import { answer, audit, change, memberOf, writer, type Who } from './change';
 import type { Env } from './env';
 import { newInvite } from './groups';
@@ -38,16 +39,20 @@ export async function readInvite(request: Request, env: Env, groupId: string): P
   const { title, entry } = await invited(request, env, groupId);
   const found = await rows(
     env.DB.prepare(
-      `SELECT name, user IS NULL AS free FROM members WHERE group_id = ?1 AND active = 1
+      `SELECT name, emoji, user IS NULL AS free FROM members WHERE group_id = ?1 AND active = 1
         ORDER BY joined_at, id`,
     ).bind(groupId),
   );
-  return json({
+  const invite: InviteView = {
     title,
-    /** Whether a new name may join now, or only one that waits for its person. */
     open: entry,
-    names: found.map((row) => ({ name: text(row, 'name'), free: int(row, 'free') === 1 })),
-  });
+    names: found.map((row) => ({
+      name: text(row, 'name'),
+      free: int(row, 'free') === 1,
+      ...(row.emoji !== null && { emoji: text(row, 'emoji') }),
+    })),
+  };
+  return json(invite);
 }
 
 /** POST /groups/:id/invite: a new link; the old one opens nothing any more. */

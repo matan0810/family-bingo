@@ -1,31 +1,12 @@
-import { useI18n } from '../i18n/context';
-import type { Stage } from '../store/select';
-import { useGame } from '../store/store';
-import { Code } from './Code';
+import type { Status } from '../../shared/game/config';
 import { Ended } from './Ended';
 import { Entry } from './Entry';
-import { Pick } from './Pick';
 import { Play } from './Play';
 import { Rate } from './Rate';
-import { Welcome } from './Welcome';
 
-export function Screen({ stage }: { stage: Stage }) {
-  const { failure, me } = useGame();
-  const { t } = useI18n();
-  switch (stage) {
-    case 'failed':
-      return <p className="panel">{t.noConnection(failure ?? '')}</p>;
-    case 'code':
-      return <Code />;
-    case 'welcome':
-      return <Welcome />;
-    case 'pick':
-      return <Pick />;
-    case 'load':
-      return <p className="muted">{t.loading}</p>;
-  }
-  if (me === null) return null;
-  switch (stage) {
+/** The game's screen, by its phase. */
+export function Screen({ status, me }: { status: Status; me: string }) {
+  switch (status) {
     case 'entry':
       return <Entry me={me} />;
     case 'rate':
