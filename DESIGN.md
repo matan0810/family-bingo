@@ -19,7 +19,8 @@ the device until the visitor chooses in the settings. A player's colour as text 
 ink until it reads (`--c-text`). The interface is in Hebrew, right to left, gender-neutral where
 possible and addressed to everyone ("לוחצים", "בוחרים"), and in English; it starts in the
 browser's language (`src/i18n/strings.ts`), and the settings change it. What players write stays as
-they wrote it. Tap targets are at least 44px. One primary button per phase; rare
+they wrote it. From 900px wide (`src/styles/desktop.css`) each phase's two groups stand side by side: what is being
+done now, large, and what goes with it. Tap targets are at least 44px. One primary button per phase; rare
 tools are folded away; each role sees only its own tabs.
 
 ## 3. The game (phases in `game/state.status`)

@@ -28,26 +28,32 @@ export function Play({ me }: { me: string }) {
   const banner = bannerOf(s, me, t);
   return (
     <>
-      <div className="panel status">
-        <div className="ring" id="ring" style={{ '--p': cells ? (marked / cells) * 100 : 0 }}>
-          <span id="cnt" dir="ltr">
-            {marked}/{cells}
-          </span>
+      <div className="cols play">
+        <div>
+          <div className="panel status">
+            <div className="ring" id="ring" style={{ '--p': cells ? (marked / cells) * 100 : 0 }}>
+              <span id="cnt" dir="ltr">
+                {marked}/{cells}
+              </span>
+            </div>
+            <div>
+              <h2 className="mycard">
+                {t.cardOf(me)} <MyEmoji me={me} />
+              </h2>
+              <div className="muted" id="rule">
+                {t.rule[winOf(s)]}
+              </div>
+            </div>
+          </div>
+          <div id="banner">{banner && <div className="banner">{banner}</div>}</div>
+          <Card />
         </div>
         <div>
-          <h2 className="mycard">
-            {t.cardOf(me)} <MyEmoji me={me} />
-          </h2>
-          <div className="muted" id="rule">
-            {t.rule[winOf(s)]}
-          </div>
+          <h2>{t.scoresTitle}</h2>
+          <Scores />
+          <Tail />
         </div>
       </div>
-      <div id="banner">{banner && <div className="banner">{banner}</div>}</div>
-      <Card />
-      <h2>{t.scoresTitle}</h2>
-      <Scores />
-      <Tail />
     </>
   );
 }

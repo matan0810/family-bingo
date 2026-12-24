@@ -20,6 +20,9 @@ Everything before 0.1.0 was published without a version; its history is in git.
 ### Changed
 
 - The whole site is rewritten in React, with the same look and the same game.
+- On a computer the game uses the whole window: the card is large and the scoreboard stands beside it,
+  the predictions I wrote beside the form, and the welcome screen beside a large card. Buttons answer
+  the mouse. The phone's screens stay as they were.
 - The site waits for no other site: fonts and code are its own. Only the game's data is Firebase's.
 - Players' names and warnings in colour are a little darker (lighter in the dark), so they read well.
 

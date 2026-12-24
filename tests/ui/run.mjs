@@ -29,6 +29,7 @@ const ALL = [
   'offline',
   'shipped',
   'addresses',
+  'layout',
 ];
 const AT_ONCE = 4;
 /** The builds the scenarios open, besides the one that ships: on invented data, and on a server. */

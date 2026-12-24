@@ -158,3 +158,17 @@ label + .field {
 .log small {
   color: var(--muted);
 }
+@media (min-width: 900px) {
+  :root:has(.big + .big) {
+    --page: 860px;
+  }
+  .bigs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    column-gap: 16px;
+  }
+  .welcome .names {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    max-width: 560px;
+  }
+}

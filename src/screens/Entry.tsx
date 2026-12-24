@@ -16,20 +16,26 @@ export function Entry({ me }: { me: string }) {
   const countOf = (subject?: string) => items.filter((i) => subjectOf(i) === subject).length;
   return (
     <>
-      <Hello me={me} />
-      <h2>{t.newPrediction}</h2>
-      <PredictionForm me={me} />
-      <h2>{t.countsTitle}</h2>
-      <PlayerCounts id="counts" count={countOf}>
-        <span style={{ '--c': GENERAL.color }}>
-          <GeneralAvatar />
-          {t.general} <b>{countOf()}</b>
-        </span>
-      </PlayerCounts>
-      <h2>{t.myPredictions}</h2>
-      <p className="muted">{t.secrecy}</p>
-      <MyPredictions me={me} canDelete />
-      <Tail />
+      <div className="cols write">
+        <div>
+          <Hello me={me} />
+          <h2>{t.newPrediction}</h2>
+          <PredictionForm me={me} />
+          <h2>{t.countsTitle}</h2>
+          <PlayerCounts id="counts" count={countOf}>
+            <span style={{ '--c': GENERAL.color }}>
+              <GeneralAvatar />
+              {t.general} <b>{countOf()}</b>
+            </span>
+          </PlayerCounts>
+        </div>
+        <div>
+          <h2>{t.myPredictions}</h2>
+          <p className="muted">{t.secrecy}</p>
+          <MyPredictions me={me} canDelete />
+          <Tail />
+        </div>
+      </div>
     </>
   );
 }

@@ -17,12 +17,18 @@ export function Ended() {
       <div className="banner" id="winner">
         {winners.length ? t.winners(whoAll(s, winners)) : t.phase.ended}
       </div>
-      <h2>{t.results}</h2>
-      <Scores />
-      <Summary />
-      <h2>{t.myCard}</h2>
-      <Card />
-      <Tail />
+      <div className="cols ended">
+        <div>
+          <h2>{t.results}</h2>
+          <Scores />
+          <Summary />
+        </div>
+        <div>
+          <h2>{t.myCard}</h2>
+          <Card />
+          <Tail />
+        </div>
+      </div>
     </>
   );
 }

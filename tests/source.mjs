@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { EMOJIS as LOOKS } from '../shared/game/config.ts';
 
-export { SIZES } from '../shared/game/config.ts';
+export { SIZES, STATUSES } from '../shared/game/config.ts';
 export { LEGACY } from '../src/config.ts';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');

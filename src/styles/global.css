@@ -1,6 +1,8 @@
 /* Design tokens: every colour, in both themes. The other files use these, and logical
    properties, so both directions share every rule. */
 :root {
+  /* how wide the page is; wider in desktop.css */
+  --page: 560px;
   /* The brand: the browser's theme colour, and the background of the installed app
      (scripts/brandFacts.ts). */
   --hot: #ff4f6d;
@@ -92,7 +94,7 @@ body::before {
       0/22px 22px;
 }
 main {
-  max-width: 560px;
+  max-width: var(--page);
   margin: 0 auto;
   padding: 8px 16px 40px;
 }
@@ -101,7 +103,7 @@ header {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  max-width: 560px;
+  max-width: var(--page);
   margin: 0 auto;
   padding: 18px 16px 4px;
 }

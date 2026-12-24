@@ -15,27 +15,33 @@ export function Rate({ me }: { me: string }) {
   const { t } = useI18n();
   return (
     <>
-      <Hello me={me} />
-      {isAdmin(s, me) ? <RateList me={me} /> : <div className="panel wait">{t.rateWait}</div>}
-      <Suggestions me={me} />
-      <h2>{t.ratersTitle}</h2>
-      <ul className="score" id="raters">
-        {ratersOf(s).map((p) => {
-          const { done, total } = progressOf(s, p);
-          return (
-            <ScoreRow
-              key={p}
-              player={p}
-              part={total ? done / total : 1}
-              number={`${done}/${total}`}
-            />
-          );
-        })}
-      </ul>
-      <Fold className="mine" title={t.myPredictionsRate}>
-        <MyPredictions me={me} canDelete={false} />
-      </Fold>
-      <Tail />
+      <div className="cols rate">
+        <div>
+          <Hello me={me} />
+          {isAdmin(s, me) ? <RateList me={me} /> : <div className="panel wait">{t.rateWait}</div>}
+        </div>
+        <div>
+          <Suggestions me={me} />
+          <h2>{t.ratersTitle}</h2>
+          <ul className="score" id="raters">
+            {ratersOf(s).map((p) => {
+              const { done, total } = progressOf(s, p);
+              return (
+                <ScoreRow
+                  key={p}
+                  player={p}
+                  part={total ? done / total : 1}
+                  number={`${done}/${total}`}
+                />
+              );
+            })}
+          </ul>
+          <Fold className="mine" title={t.myPredictionsRate}>
+            <MyPredictions me={me} canDelete={false} />
+          </Fold>
+          <Tail />
+        </div>
+      </div>
     </>
   );
 }

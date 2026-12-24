@@ -71,5 +71,11 @@ export function GroupsScreen() {
 function Cards({ groups }: { groups: readonly GroupSummary[] }) {
   const { t } = useI18n();
   if (!groups.length) return <p className="panel">{t.group.none}</p>;
-  return groups.map((g, k) => <GroupCard key={g.id} group={g} first={!k} />);
+  return (
+    <div className="bigs">
+      {groups.map((g, k) => (
+        <GroupCard key={g.id} group={g} first={!k} />
+      ))}
+    </div>
+  );
 }
