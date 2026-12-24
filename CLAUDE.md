@@ -292,13 +292,12 @@ The move to the owner's standard goes in stages, each released only on the owner
 
 1. The win condition, the new card and the one settings sheet: live (0.1.0).
 2. The working method: `dev`, CI, versions, documents: live (0.2.0).
-3. The code: React, strict TypeScript and Vite in the same look, still on Firebase; with it the
-   fonts served by the site, a Content Security Policy, English, and a choice of light or dark:
-   on `dev`.
+3. The code: React, strict TypeScript and Vite in the same look; with it the fonts served by the
+   site, a Content Security Policy, English, and a choice of light or dark: live (0.3.0).
 4. The server: a Cloudflare Worker with D1, Google sign-in and groups, as in Douze (the owner,
-   2026-12-24), live updates through a Durable Object, an audit log; and the site's side of it (sign-in, groups, the
-   invite, the log): on `dev`, not deployed and not switched on.
-5. The switch: `api` in `package.json` filled in. The first game's data stays in Firebase, not
+   2026-12-24), live updates through a Durable Object, an audit log; and the site's side of it
+   (sign-in, groups, the invite, the log): live (0.3.0 the server, 0.4.0 the site).
+5. The switch: `api` in `package.json` filled in: live (0.4.0). The first game's data stays in Firebase, not
    brought over and not deleted (nobody was playing; the owner, 2026-12-24). Firebase's code and
    tests stay for one release, so that emptying `api` is the way back, and then go.
 

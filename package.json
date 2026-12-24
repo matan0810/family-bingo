@@ -1,7 +1,7 @@
 {
   "name": "family-bingo",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Family road-trip bingo: guess what each of you will say or do, and mark it when it happens",
   "type": "module",
   "homepage": "https://matan0810.github.io/family-bingo",
