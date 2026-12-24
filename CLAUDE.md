@@ -289,7 +289,7 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 The move to the owner's standard goes in stages, each released only on the owner's order:
 
 1. The win condition, the new card and the one settings sheet: live (0.1.0).
-2. The working method: `dev`, CI, versions, documents. The game itself does not change.
+2. The working method: `dev`, CI, versions, documents: live (0.2.0).
 3. The code: React, strict TypeScript and Vite in the same look, still on Firebase; with it the
    fonts served by the site, a Content Security Policy, English, and a choice of light or dark.
 4. The server: a Cloudflare Worker with D1, Google sign-in and groups, as in Douze (the owner,
@@ -314,11 +314,7 @@ Rules above that do not hold yet, and the stage that brings them:
   Firebase v10.12.2 (project `family-bingo-4c8e7`) from the gstatic CDN. Tooling in the root
   `package.json`; the scripts are TypeScript. Node 22 (`.nvmrc`); the rules' tests need Java.
 - **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `master`.
-  **Before the first push of that workflow to `master`,** the owner sets Settings → Pages →
-  Source to **GitHub Actions**; until then Pages serves the branch and the deploy job fails.
-- **The first tagged release:** with its bump, add
-  `{"version": "0.1.0", "commit": "b41d76a044e329c30c89e91f79f51c9673758578"}` to
-  `scripts/release-history.json`, so 0.1.0 is tagged where it went live.
+  Settings → Pages → Source is **GitHub Actions**.
 - **Commands:** `npm run check` (types, lint, format, unit tests), `npm run rules` (Firestore
   rules on the emulator), `npm run e2e` (browser test; `npm run e2e -- rating play` runs some
   scenarios), `npm run build` (copies what the site serves into `dist/`),
