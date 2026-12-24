@@ -8,6 +8,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-24
+
 ### Added
 
 - A new account starts with a welcome and one button, to open a group.
