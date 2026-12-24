@@ -1,0 +1,35 @@
+// The Cloudflare Worker behind the site (DESIGN.md, "The server"). A test checks that this file
+// and package.json agree on the names.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "family-bingo-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Keeps the Worker's own log lines (Workers Logs, free). Cloudflare's automatic per-request
+  // log is off: it would store request headers. The Worker logs one line per request itself,
+  // without addresses or bodies.
+  "observability": {
+    "enabled": true,
+    "logs": { "invocation_logs": false },
+  },
+  // Every ten minutes the Worker deletes what has had its time (src/cleanup.ts).
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "family-bingo",
+      // Filled in at deploy time by scripts/ensure-d1.ts; leave the placeholder here.
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // A live room for each group (src/live.ts): it holds the open connections and no data.
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://matan0810.github.io,http://localhost:5173,http://localhost:4173",
+    // Sign-in also needs GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and ACCOUNT_PEPPER, secrets
+    // that the deploy sets (.github/workflows/deploy-worker.yml).
+    "SITE_URL": "https://matan0810.github.io/family-bingo/",
+  },
+}

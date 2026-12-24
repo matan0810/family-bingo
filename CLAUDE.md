@@ -275,14 +275,14 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 
 ## 12. The documents
 
-| File           | Holds                                                       |
-| -------------- | ----------------------------------------------------------- |
-| `CLAUDE.md`    | How work is done (this file)                                |
-| `README.md`    | What it is, how to run it, the layout; links to open issues |
-| `DESIGN.md`    | Rules, numbers and behaviour: what the product does and why |
-| `CHANGELOG.md` | Every change users notice, by version                       |
-| `SECURITY.md`  | What is stored, which hosts, threats and answers, settings  |
-| `SERVER.md`    | For a project with a server: the platform, identity, access |
+| File           | Holds                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| `CLAUDE.md`    | How work is done (this file)                                                               |
+| `README.md`    | What it is, how to run it, the layout; links to open issues                                |
+| `DESIGN.md`    | Rules, numbers and behaviour: what the product does and why                                |
+| `CHANGELOG.md` | Every change users notice, by version                                                      |
+| `SECURITY.md`  | What is stored, which hosts, threats and answers, settings                                 |
+| `SERVER.md`    | For a project with a server: the platform, identity, access (the template's; no copy here) |
 
 ## 13. This project
 
@@ -296,7 +296,8 @@ The move to the owner's standard goes in stages, each released only on the owner
    fonts served by the site, a Content Security Policy, English, and a choice of light or dark:
    on `dev`.
 4. The server: a Cloudflare Worker with D1, Google sign-in and groups, as in Douze (the owner,
-   2026-12-24), live updates through a Durable Object, an audit log.
+   2026-12-24), live updates through a Durable Object, an audit log: on `dev`, not deployed. The
+   site's side of it (sign-in, groups, the invite, the log) is still to be built.
 5. The switch: the data brought over, Firebase read-only for one release, then off.
 
 Rules above that do not hold yet, and the stage that brings them:
@@ -304,7 +305,6 @@ Rules above that do not hold yet, and the stage that brings them:
 - Hosts outside the site: Firebase (`SECURITY.md`; stage 5).
 - `LEGACY` in `src/config.ts` holds real first names, the seed of the first game. It goes with
   Firebase (stage 5). Add no more names.
-- `npm run worker:build` and `SERVER.md` (stage 4).
 
 ### Facts
 
@@ -312,7 +312,8 @@ Rules above that do not hold yet, and the stage that brings them:
   `family-bingo-4c8e7`), from npm. Node 22 (`.nvmrc`); the rules' tests need Java.
 - **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `master`.
   Settings → Pages → Source is **GitHub Actions**.
-- **Commands:** in `README.md`. Beyond section 7, CI also runs `npm run rules`.
+- **Commands:** in `README.md`. Beyond section 7, CI also runs `npm run rules` and
+  `npm run worker:test`.
 - **The service worker** (`public/sw.js`) keeps the page and its hashed files; there is no list to
   keep in step. It never touches the Firestore or sign-in APIs, nor another site's caches.
 - **Offline (road trip):** Firestore uses `persistentLocalCache` (multi-tab), so the game opens without reception and offline writes survive the app being closed. Server timestamps are set when a write reaches the server, so a pending `bingoAt` reads as `null`: `toggle` asks for `serverTimestamp()` again instead of writing `null`. An offline bingo is timed when it syncs (accepted: the rules only trust `request.time`).
@@ -340,6 +341,20 @@ Rules above that do not hold yet, and the stage that brings them:
 - **Effects** that call a browser function use braces: newer browsers return promises from calls such
   as `scrollTo`, and React would take that for a cleanup.
 
+### The server's code (`worker/`, `shared/`)
+
+- **`shared/`** is all that the site and the Worker both use, `shared/game/` the game's own rules:
+  no browser and no Worker calls there. A limit goes in `limits.ts`, a role's right in
+  `capabilities.ts`, what a request may hold in `requests.ts`, a refusal in `refusals.ts`.
+- **Every address** is a line in `ROUTES` (`app.ts`) and one in `NEEDS` (`capabilities.test.ts`).
+- **A handler** is: `reader` or `writer` (who, may they), `readBody` (what), then `change()` with the
+  statements, the phases they are for and the log's line, then `answer()`. Nothing writes to a group
+  outside `change()` but opening, joining and deleting one.
+- **What a person may see** is decided in `view.ts` alone; every answer about a group is made there.
+- **A column that refers to a person** needs a line in `forgetUsers` (`me.ts`).
+- **Migrations are append-only** once deployed.
+- Until stage 5, a rule of the game that changes is changed in `firestore.rules` and here both.
+
 ### Style
 
 - UI text is playful, gender-neutral where possible, and in Hebrew plural-addressed ("לוחצים",
@@ -354,6 +369,8 @@ Rules above that do not hold yet, and the stage that brings them:
 
 - Unit tests (Vitest) sit next to the code; `tests/rules/test.mjs` has allow and deny cases for
   `firestore.rules`: every rule touched gets both.
+- `worker/test/`: the Worker on Node's SQLite, through its addresses (`family.ts` opens a group).
+  `tests/worker/run.mjs` plays a game on Cloudflare's engine, for what only it can show.
 - `tests/ui/`: `run.mjs` runs each file of `scenarios/` in a process and a browser of its own, a few
   at a time, on `harness.mjs`, which serves the mocked build and the one that ships. A new screen or
   dialog is added to `screens.mjs`: axe and overflow, in both themes, languages and sizes. Every page

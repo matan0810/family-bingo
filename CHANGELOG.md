@@ -14,6 +14,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 - A choice of light or dark, in the settings; until then the site follows the device.
 - A link card: a chat shows the game's name and picture for its address.
 - The phone's back button closes the settings and "how to play".
+- The server of the game's next stage: sign-in with Google, a group for each family, roles, a log
+  and live updates. Nothing uses it yet; the game stays on Firebase.
 
 ### Changed
 

@@ -40,6 +40,32 @@ the old values over.
 
 Old-format items that still have `text` in the item are migrated by their author's client (`migrate()`).
 
+## What the server stores
+
+The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. Not deployed yet, and nothing
+uses it (`CLAUDE.md`, section 13). The tables, and what each holds, are in `worker/migrations/`.
+
+- **Of a person:** a keyed hash of Google's id, and when they were last here. No email, no Google name.
+  In a group: the name they typed, their emoji, their role, and what they wrote, rated and marked.
+- **Of a session:** the keyed hash of its token, for a year. An address is kept only as a keyed hash,
+  for the hour or the day of the limit that counts it.
+- **Of a group:** the keyed hash of its invite, its game, its past games, and a log of who did what
+  (never a prediction's words), for a year.
+- **Deleted on time** every ten minutes (`worker/src/cleanup.ts`); with an account, `DESIGN.md`,
+  section 6. The key of the hashes, `ACCOUNT_PEPPER`, is made by the deploy and lives in Cloudflare.
+
+| Threat                                       | Answer                                                                                                    | Checked by                                        |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Someone reading guesses about themselves     | One place decides what each answer holds; what is hidden is not sent                                      | `game.test.ts`: every person, every phase         |
+| Doing what one's role may not                | One table, read before every action; a group one is not in is a 404                                       | `capabilities.test.ts`: every address, every role |
+| Taking another's name, or guessing an invite | A held name cannot be claimed; 256 random bits, compared as a hash; wrong tries are counted               | `groups.test.ts`                                  |
+| Two writes at once, or a late one            | One transaction, which checks the phase itself                                                            | `game.test.ts`, `tests/worker/run.mjs`            |
+| Listening to a group's live line             | A signed ticket, for one member, one group and a minute; the site's origin only; the line carries no data | `live.test.ts`, `tests/worker/run.mjs`            |
+| Stolen or forged sign-in                     | The code flow with PKCE, a one-time code tied to the browser that began                                   | `accounts.test.ts`                                |
+| Flooding                                     | Limits on every write, by account or by address                                                           | `groups.test.ts`, `accounts.test.ts`              |
+
+Accepted: a live ticket works more than once within its minute, and tells only that something changed.
+
 ## Hosts
 
 | Host                                                                                       | Why                                   | Until   |

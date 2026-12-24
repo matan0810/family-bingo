@@ -19,23 +19,42 @@ Node 22; the rules' tests also need Java.
 - `npm run dev`: the site on this machine, reloading as files change.
 - `npm run check`: types, lint, format and unit tests. Must pass before any push.
 - `npm run rules`: the Firestore rules, on the emulator.
+- `npm run worker:test`: a whole game on the server, on Cloudflare's own engine on this machine;
+  `npm run worker:build` checks that the server bundles.
 - `npm run build`: what the site serves, into `dist/`; `npm run size` checks it stays light.
 - `npm run e2e`: the browser test, after a build; `npm run e2e -- rating play` runs some of it, and
   `SHOTS=<folder>` with `screens-phone` or `screens-desktop` saves a picture of every screen.
 - `node scripts/brand.ts`: draws the link card and the web manifest from `brand.json`.
 - `npm run bump -- patch|minor|major`: prepare a release.
 
+## The server's one-time setup
+
+In a browser, once. Until it is done the server's deploy is skipped and the site is as it was.
+The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
+
+1. [Google Cloud → Clients](https://console.cloud.google.com/auth/clients), in the project
+   `Mey Apps`: Create client → Web application, named `family-bingo`, with the redirect address
+   `https://family-bingo-api.mey-apps.workers.dev/auth/google/callback`.
+2. [Cloudflare](https://dash.cloudflare.com/) → Manage account → Account API tokens → Create token:
+   "Edit Cloudflare Workers", with D1 → Edit added, named `family-bingo`.
+3. [The repository's Actions secrets](https://github.com/matan0810/family-bingo/settings/secrets/actions):
+   `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+4. The release that carries the server deploys it. If the secrets came later: Actions → Deploy
+   Worker → Run workflow, on `master`.
+
 ## Layout
 
-| Path                                                    | What                                                             |
-| ------------------------------------------------------- | ---------------------------------------------------------------- |
-| `src/screens/`, `src/sheets/`                           | The phases' screens; the settings sheet and the other dialogs    |
-| `src/components/`, `src/ui/`                            | Pieces they share; toast, confetti, install, questions           |
-| `src/game/`                                             | The rules of the game and the parsing of its data: pure, tested  |
-| `src/store/`                                            | The state, its selectors, and everything that speaks to Firebase |
-| `src/i18n/`, `src/styles/`, `src/theme/`, `src/router/` | Texts, styles, light and dark, addresses                         |
-| `public/`                                               | The service worker, the icons, the link card, the manifest       |
-| `firestore.rules`                                       | The database's rules; `FAMILY_CODE` in it is a placeholder       |
-| `scripts/`                                              | Version bump, CHANGELOG, releases, uptime, size, brand           |
-| `tests/`                                                | Browser and rules tests, and the invented data all tests share   |
-| `.github/`                                              | Checks, deploy and releases, weekly uptime check, Dependabot     |
+| Path                                                    | What                                                                   |
+| ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `src/screens/`, `src/sheets/`                           | The phases' screens; the settings sheet and the other dialogs          |
+| `src/components/`, `src/ui/`                            | Pieces they share; toast, confetti, install, questions                 |
+| `shared/`                                               | What the site and the server both use: the game's rules, limits, roles |
+| `worker/`                                               | The server (`DESIGN.md`, section 6), its database and its tests        |
+| `src/game/`                                             | The parsing of the game's data: pure, tested                           |
+| `src/store/`                                            | The state, its selectors, and everything that speaks to Firebase       |
+| `src/i18n/`, `src/styles/`, `src/theme/`, `src/router/` | Texts, styles, light and dark, addresses                               |
+| `public/`                                               | The service worker, the icons, the link card, the manifest             |
+| `firestore.rules`                                       | The database's rules; `FAMILY_CODE` in it is a placeholder             |
+| `scripts/`                                              | Version bump, CHANGELOG, releases, uptime, size, brand                 |
+| `tests/`                                                | Browser and rules tests, and the invented data all tests share         |
+| `.github/`                                              | Checks, deploy and releases, weekly uptime check, Dependabot           |

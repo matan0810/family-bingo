@@ -1,0 +1,68 @@
+import { accountCode } from '../../shared/account';
+import { isAdmin } from './admins';
+import type { Env } from './env';
+import { done, json, refuse } from './http';
+import { userOf } from './session';
+import { first, type Sql, type Statement, type Value } from './sql';
+
+/** GET /me: the account's code, which names it to the owner, and whether it is an admin. */
+export async function readMe(request: Request, env: Env): Promise<Response> {
+  const user = await userOf(request, env);
+  return json({ code: accountCode(user), admin: isAdmin(env, user) });
+}
+
+/**
+ * DELETE /me: the account and everything it has, on every device, in one batch. Not while it
+ * owns a group others are in: that is handed over or deleted first, by the person's own choice.
+ */
+export async function deleteAccount(request: Request, env: Env): Promise<Response> {
+  const user = await userOf(request, env);
+  const owned = await first(
+    env.DB.prepare(
+      `SELECT 1 AS n FROM members m JOIN members o ON o.group_id = m.group_id
+        WHERE m.user = ?1 AND m.role = 'owner' AND o.user <> ?1 LIMIT 1`,
+    ).bind(user),
+  );
+  if (owned) throw refuse('owner-stays');
+  await env.DB.batch(forgetUsers(env.DB, 'id = ?1', user));
+  return done();
+}
+
+/**
+ * The statements that delete the users a condition on `users` picks, and all they own. A new
+ * table with something of a person's gets a line here, before the users themselves; a test
+ * fails for a table that refers to `users` and is not here.
+ *
+ * Of a group: one that nobody else has joined goes whole. In any other, their name goes with
+ * every prediction by them or about them, and a group they owned (an account left idle) passes
+ * to whoever has been in it longest, an admin before a player.
+ */
+export function forgetUsers(sql: Sql, where: string, ...values: Value[]): Statement[] {
+  const picked = `SELECT id FROM users WHERE ${where}`;
+  const theirs = `SELECT id FROM members WHERE user IN (${picked})`;
+  const ofGroups = (query: string) => sql.prepare(query).bind(...values);
+  return [
+    ofGroups(
+      `DELETE FROM groups WHERE id IN (SELECT group_id FROM members WHERE user IN (${picked}))
+         AND NOT EXISTS (SELECT 1 FROM members m WHERE m.group_id = groups.id
+                            AND m.user IS NOT NULL AND m.user NOT IN (${picked}))`,
+    ),
+    ofGroups(`UPDATE members SET role = 'member' WHERE user IN (${picked})`),
+    ofGroups(
+      `UPDATE members SET role = 'owner' WHERE id IN (
+         SELECT (SELECT h.id FROM members h WHERE h.group_id = g.id
+                    AND h.user IS NOT NULL AND h.user NOT IN (${picked})
+                  ORDER BY h.role <> 'admin', h.joined_at, h.id LIMIT 1)
+           FROM groups g WHERE g.id IN (SELECT group_id FROM members WHERE user IN (${picked}))
+            AND NOT EXISTS (SELECT 1 FROM members o WHERE o.group_id = g.id AND o.role = 'owner'))`,
+    ),
+    ofGroups(
+      `DELETE FROM predictions WHERE author IN (${theirs})
+          OR id IN (SELECT prediction FROM about WHERE member IN (${theirs}))`,
+    ),
+    ofGroups(`DELETE FROM members WHERE user IN (${picked})`),
+    sql.prepare(`DELETE FROM sign_in_codes WHERE user IN (${picked})`).bind(...values),
+    sql.prepare(`DELETE FROM sessions WHERE user IN (${picked})`).bind(...values),
+    sql.prepare(`DELETE FROM users WHERE ${where}`).bind(...values),
+  ];
+}

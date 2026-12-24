@@ -29,6 +29,8 @@ jobs:
       - name: Known vulnerabilities in build and test tools (report only)
         run: npm audit --audit-level=high || echo "::warning::Advisories in dev dependencies; see the log above."
       - run: npm run check
+      - name: The Worker builds
+        run: npm run worker:build
 
   rules:
     name: Firestore rules (emulator)
@@ -47,6 +49,22 @@ jobs:
           java-version: 21
       - run: npm ci
       - run: npm run rules
+
+  worker:
+    name: Server test (local Workers engine)
+    runs-on: ubuntu-latest
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run worker:test
 
   browser:
     name: Browser test

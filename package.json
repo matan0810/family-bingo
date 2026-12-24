@@ -18,6 +18,8 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
     "rules": "firebase emulators:exec --config tests/firebase.json --only firestore --project demo-bingo \"node tests/rules/test.mjs\"",
     "e2e": "vite build --mode mock --logLevel warn && node tests/ui/run.mjs",
+    "worker:build": "wrangler deploy --dry-run --config worker/wrangler.jsonc",
+    "worker:test": "node tests/worker/run.mjs",
     "bump": "node scripts/bump.ts"
   },
   "devDependencies": {
@@ -38,7 +40,8 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   },
   "engines": {
     "node": ">=22.18"

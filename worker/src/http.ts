@@ -1,0 +1,95 @@
+import { DataError, type Read } from '../../shared/check';
+import { LIMITS } from '../../shared/limits';
+import { REFUSALS, type Refusal } from '../../shared/refusals';
+import type { Env } from './env';
+
+/** An error that is the caller's to see: its status and its (safe) message. */
+export class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly headers: Record<string, string> = {},
+    readonly code?: Refusal,
+  ) {
+    super(message);
+  }
+}
+
+/** A refusal the site has words for. */
+export const refuse = (code: Refusal) => new HttpError(REFUSALS[code], code, {}, code);
+
+/** Sent with every answer: no sniffing, no caching, no referrer. */
+const BASE_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'Cache-Control': 'no-store',
+  'Referrer-Policy': 'no-referrer',
+};
+
+/** CORS headers for an allowed origin (the site's own); none at all for any other. */
+export function corsHeaders(request: Request, env: Env): Record<string, string> {
+  const origin = request.headers.get('Origin');
+  const allowed = env.ALLOWED_ORIGINS.split(',').map((entry) => entry.trim());
+  if (!origin || !allowed.includes(origin)) return {};
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Invite',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+}
+
+export function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...BASE_HEADERS, 'Content-Type': 'application/json; charset=utf-8', ...headers },
+  });
+}
+
+/** Reads a JSON body, refusing anything larger than `maxBytes` and anything that is not JSON. */
+export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+  const declared = Number(request.headers.get('Content-Length') ?? 0);
+  if (declared > maxBytes) throw new HttpError(413, 'Request body is too large');
+  const text = await request.text();
+  if (new TextEncoder().encode(text).length > maxBytes)
+    throw new HttpError(413, 'Request body is too large');
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new HttpError(400, 'Request body is not valid JSON');
+  }
+}
+
+/** A body read by one of `shared/requests.ts`: anything it does not know is refused. */
+export async function readBody<T>(request: Request, read: Read<T>): Promise<T> {
+  const body = await readJson(request, LIMITS.bodyBytes);
+  try {
+    return read(body, '');
+  } catch (error) {
+    if (error instanceof DataError) throw refuse('bad-request');
+    throw error;
+  }
+}
+
+/** Done, with nothing to say. */
+export const done = () => new Response(null, { status: 204, headers: BASE_HEADERS });
+
+/**
+ * Runs a handler and turns what it throws into an answer. An `HttpError` says what it chose
+ * to say; anything else is a plain 500 that names nothing: no message, no stack, no data.
+ */
+export async function guard(run: () => Promise<Response>): Promise<Response> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof HttpError)
+      return json(
+        { error: error.message, ...(error.code && { code: error.code }) },
+        error.status,
+        error.headers,
+      );
+    // Only the kind of error is logged, never its message, which may hold a secret.
+    console.error('unhandled', error instanceof Error ? error.name : typeof error);
+    return json({ error: 'Something went wrong' }, 500);
+  }
+}

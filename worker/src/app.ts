@@ -1,0 +1,137 @@
+import type { Env } from './env';
+import { corsHeaders, guard, HttpError } from './http';
+import { createError, deleteError } from './errors';
+import { countUses } from './uses';
+import { finishSignIn, startSignIn } from './auth';
+import { signOut, startSession } from './session';
+import { deleteAccount, readMe } from './me';
+import { readAdmin } from './admin';
+import { health } from './health';
+import { mark, movePhase, giveNewCard, wipeHistory, wipeTrip } from './game';
+import {
+  acceptGroup,
+  createGroup,
+  deleteGroup,
+  exportGroup,
+  offerGroup,
+  readAudit,
+  readGroup,
+  setTitle,
+} from './groups';
+import { connectLive, openLive } from './live';
+import {
+  addName,
+  join,
+  leave,
+  readInvite,
+  releaseName,
+  removeMember,
+  rotateInvite,
+  setEmoji,
+  setRole,
+} from './members';
+import {
+  acceptSuggestion,
+  addPrediction,
+  declineSuggestion,
+  deletePrediction,
+  rate,
+  setText,
+  suggest,
+} from './predictions';
+
+type Handler = (request: Request, env: Env, ...ids: string[]) => Promise<Response>;
+
+/**
+ * Every address the API answers; anything else is a 404: deny by default. A part `:id` takes
+ * whatever is there and hands it to the handler, which checks it.
+ */
+export const ROUTES: [method: string, path: string, run: Handler][] = [
+  ['GET', '/health', health],
+  ['POST', '/errors', createError],
+  ['POST', '/uses', countUses],
+  ['GET', '/auth/google', startSignIn],
+  ['GET', '/auth/google/callback', finishSignIn],
+  ['POST', '/auth/session', startSession],
+  ['DELETE', '/auth/session', signOut],
+  ['GET', '/me', readMe],
+  ['DELETE', '/me', deleteAccount],
+  ['GET', '/admin', readAdmin],
+  ['DELETE', '/admin/errors/:id', deleteError],
+
+  ['POST', '/groups', createGroup],
+  ['GET', '/groups/:id', readGroup],
+  ['DELETE', '/groups/:id', deleteGroup],
+  ['POST', '/groups/:id/title', setTitle],
+  ['POST', '/groups/:id/offer', offerGroup],
+  ['POST', '/groups/:id/owner', acceptGroup],
+  ['GET', '/groups/:id/audit', readAudit],
+  ['GET', '/groups/:id/export', exportGroup],
+  ['POST', '/groups/:id/live', openLive],
+  ['GET', '/groups/:id/live', connectLive],
+
+  ['GET', '/groups/:id/invite', readInvite],
+  ['POST', '/groups/:id/invite', rotateInvite],
+  ['POST', '/groups/:id/members', join],
+  ['DELETE', '/groups/:id/members/me', leave],
+  ['POST', '/groups/:id/names', addName],
+  ['DELETE', '/groups/:id/members/:id', removeMember],
+  ['POST', '/groups/:id/members/:id/role', setRole],
+  ['POST', '/groups/:id/members/:id/release', releaseName],
+  ['POST', '/groups/:id/members/:id/card', giveNewCard],
+  ['POST', '/groups/:id/emoji', setEmoji],
+
+  ['POST', '/groups/:id/phase', movePhase],
+  ['POST', '/groups/:id/predictions', addPrediction],
+  ['DELETE', '/groups/:id/predictions', wipeTrip],
+  ['DELETE', '/groups/:id/predictions/:id', deletePrediction],
+  ['POST', '/groups/:id/predictions/:id/text', setText],
+  ['POST', '/groups/:id/predictions/:id/stars', rate],
+  ['POST', '/groups/:id/predictions/:id/suggestion', suggest],
+  ['POST', '/groups/:id/predictions/:id/mark', mark],
+  ['POST', '/groups/:id/suggestions/:id', acceptSuggestion],
+  ['DELETE', '/groups/:id/suggestions/:id', declineSuggestion],
+  ['DELETE', '/groups/:id/history', wipeHistory],
+];
+
+/** The ids in a path that fits a route's, or undefined when it does not fit. */
+function match(pathname: string, path: string): string[] | undefined {
+  const [asked, wanted] = [pathname.split('/'), path.split('/')];
+  if (asked.length !== wanted.length) return undefined;
+  const ids: string[] = [];
+  for (const [k, part] of wanted.entries()) {
+    const here = asked[k] ?? '';
+    if (part === ':id' && here) ids.push(here);
+    else if (part !== here) return undefined;
+  }
+  return ids;
+}
+
+async function route(request: Request, env: Env, pathname: string): Promise<Response> {
+  const here = ROUTES.flatMap(([method, path, run]) => {
+    const ids = match(pathname, path);
+    return ids ? [{ method, run, ids }] : [];
+  });
+  const hit = here.find(({ method }) => method === request.method);
+  if (hit) return hit.run(request, env, ...hit.ids);
+  throw here.length ? new HttpError(405, 'Method not allowed') : new HttpError(404, 'Not found');
+}
+
+/**
+ * Every request: preflight, the router inside `guard`, CORS for the site's own origin, and
+ * one log line (method, path and status: no address, no header, no body).
+ */
+export async function handle(request: Request, env: Env): Promise<Response> {
+  const { pathname } = new URL(request.url);
+  const cors = corsHeaders(request, env);
+  const answer =
+    request.method === 'OPTIONS'
+      ? new Response(null, { status: 204, headers: cors })
+      : await guard(() => route(request, env, pathname));
+  // An open socket's answer is the platform's own, and CORS says nothing of sockets.
+  if (answer.status !== 101)
+    for (const [name, value] of Object.entries(cors)) answer.headers.set(name, value);
+  const known = ROUTES.find(([, path]) => match(pathname, path))?.[1];
+  console.log(request.method, known ?? '(other)', answer.status);
+  return answer;
+}

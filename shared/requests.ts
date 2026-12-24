@@ -1,0 +1,83 @@
+import { bool, DataError, list, num, shape, str, type Read } from './check.ts';
+import { COLORS, SIZES, STATUSES, WINS, type Level, type Tuning } from './game/config.ts';
+import { ID } from './ids.ts';
+import { LIMITS } from './limits.ts';
+
+/** What the site sends the Worker, one reader a request: an unknown field or value is refused. */
+
+/** One of a closed list. */
+export const oneOf =
+  <T>(values: readonly T[]): Read<T> =>
+  (value, path) => {
+    const found = values.find((one) => one === value);
+    if (found === undefined) throw new DataError(path, 'not one of the list');
+    return found;
+  };
+
+/** Text as a person typed it: no control or direction marks, single spaces, never empty. */
+const typed =
+  (max: number): Read<string> =>
+  (value, path) => {
+    const text = str({ max: max * 4 })(value, path)
+      .replace(/\s+/g, ' ')
+      // Joiners stay: some emojis are made with them.
+      .replace(/(?!\u200d)[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Cs}]/gu, '')
+      .trim();
+    if (!text || text.length > max) throw new DataError(path, `not 1 to ${max} characters`);
+    return text;
+  };
+
+export const readId = str({ max: 22, pattern: ID });
+const name = typed(LIMITS.name);
+const title = typed(LIMITS.title);
+const text = typed(LIMITS.text);
+const level: Read<Level> = oneOf([0, 1, 2]);
+
+export const readCreateGroup = shape<{ title: string; name: string }>({ title, name }, {});
+export const readTitle = shape<{ title: string }>({ title }, {});
+/** `claim`: the name is in the group already, held by nobody, and the joiner says it is theirs. */
+export const readJoin = shape<{ name: string; claim: boolean }>({ name, claim: bool }, {});
+export const readName = shape<{ name: string }>({ name }, {});
+export const readRole = shape<{ role: 'admin' | 'member' }>(
+  { role: oneOf(['admin', 'member']) },
+  {},
+);
+export const readOffer = shape<{ to: string | null }>(
+  { to: (value, path) => (value === null ? null : readId(value, path)) },
+  {},
+);
+/** The group's title, typed again: a deletion is never one tap. */
+export const readConfirm = shape<{ confirm: string }>({ confirm: title }, {});
+export const readEmoji = shape<{ emoji: string }>({ emoji: oneOf([...COLORS.keys()]) }, {});
+
+const about = list(readId, { max: LIMITS.playersPerGroup });
+export const readPrediction = shape<{ about: string[]; text: string }>({ about, text }, {});
+export const readText = shape<{ text: string }>({ text }, {});
+export const readStars = shape<{ stars: number }>(
+  { stars: num({ min: 0, max: 3, int: true }) },
+  {},
+);
+export const readMark = shape<{ on: boolean }>({ on: bool }, {});
+
+/**
+ * Moving the game on. `from` is the phase the person saw: one that has changed since is refused,
+ * so two admins never undo each other. The size, the win and the tuning are for making cards.
+ */
+export interface Move {
+  from: (typeof STATUSES)[number];
+  to: (typeof STATUSES)[number];
+  deal?: { size: (typeof SIZES)[number]; win: (typeof WINS)[number]; tune: Tuning };
+}
+export const readMove = shape<Move>(
+  { from: oneOf(STATUSES), to: oneOf(STATUSES) },
+  {
+    deal: shape<NonNullable<Move['deal']>>(
+      {
+        size: oneOf(SIZES),
+        win: oneOf(WINS),
+        tune: shape<Tuning>({ shared: level, stars: level, mix: level }, {}),
+      },
+      {},
+    ),
+  },
+);

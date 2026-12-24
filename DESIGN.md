@@ -67,3 +67,55 @@ The admin can move backwards with a confirmation each time: rate → entry, entr
 - **Destructive actions** take a typed word (`typedWord`: "מחיקה", or "delete" in English), not just `confirm()`: back to rating from play, reset without saving, the new-trip wipe and the history wipe. Removing a player takes the typed name.
 - `EMOJIS`: 30 avatars, each with a fixed color, stored in `looks/{player}`. A player without a chosen one gets `autoEmoji(p)`: the emoji at their position in the player list, skipping ones already taken. This keeps the original avatars stable.
 - **`EMOJIS` also appears in `firestore.rules` (the looks list). Change both, always.**
+
+## 6. The server
+
+The next home of the game (issue #1), by the template's `SERVER.md`. It is built and tested, and
+nothing uses it until stage 5 (`CLAUDE.md`, section 13): until then sections 3 to 5 are what is live.
+The game's rules are section 3's, with the changes below.
+
+**Who.** Everyone signs in with Google. A family is a _group_, opened by one person, its _owner_,
+who invites the others with a link. A person types their name on joining; a name someone holds is
+theirs, and nobody can take it. Who may do what is `shared/capabilities.ts`: a **member** writes
+predictions and marks a card; an **admin** also rates, runs the phases, frees names and reads the log;
+the **owner** also names admins, sets the title, adds and removes players, gives a new card, wipes,
+hands the group over (offered, then accepted), exports it and deletes it.
+
+**Joining.** The invite's secret opens the group's title and names, and joining. A new name joins
+only in `entry`; a name that waits for its person can be claimed at any time. A freed name keeps its
+predictions and loses its role. A new link kills the old one.
+
+**What each one sees** (`worker/src/view.ts`, the only place that decides). The words of a prediction:
+
+| Phase   | Its author | Someone it is about | An admin      | Another member |
+| ------- | ---------- | ------------------- | ------------- | -------------- |
+| `entry` | yes        | no                  | no            | no             |
+| `rate`  | yes        | no                  | yes           | no             |
+| `play`  | yes        | no                  | on their card | on their card  |
+| `ended` | yes        | yes                 | yes           | yes            |
+
+Who wrote it is told to the raters while rating, and to all at the end. While playing, of another's
+card one sees how many cells are marked, and which only when they are also on one's own card. Before
+that, everyone sees how many predictions there are about each player.
+
+**The cards** are made on the server, by the same rules, and only when there is a full card for
+everyone. A bingo and a full card, and when, are worked out from the marks' own times, which are the
+server's: nobody can claim one.
+
+**Moving on.** Each write is for a phase, and is refused whole if the game has left it, even in the
+middle of the request. Moving names the phase the person saw, so two admins cannot undo each other.
+
+**Without reception** nothing can be marked (the owner, 2026-11-27).
+
+**Live.** A group's devices hold an open connection to its room, which only says that something
+changed; each then reads the group again as its person may see it. A rater's stars are told once,
+when all are given: a reading costs the database about ten rows a prediction.
+
+**Leaving.** One who leaves or is removed in `entry` is out of the game, and their predictions, with
+those about them, are put aside and come back with them; one who leaves later leaves a name that
+waits. Deleting an account deletes its name, what it wrote and what was written about it; past games
+keep its places, with no name. In the middle of a game, a cell whose prediction went is free. An
+owner of a group others are in hands it over or deletes it first. An account unused for two years is
+deleted the same, and a group it owned passes to whoever has been in it longest, an admin first.
+
+The numbers are in `shared/limits.ts`.
