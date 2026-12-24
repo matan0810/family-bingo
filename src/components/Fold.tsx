@@ -9,6 +9,13 @@ interface Props {
   children: ReactNode;
 }
 
+/** A fold whose state outlives the tab. */
+export type FoldState = (id: string) => {
+  id: string;
+  open: boolean;
+  onToggle: (open: boolean) => void;
+};
+
 /** What is rare or dangerous waits under its title. */
 export function Fold({ id, title, className = 'fold', open, onToggle, children }: Props) {
   return (

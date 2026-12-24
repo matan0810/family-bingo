@@ -14,6 +14,12 @@ export interface Draft {
   code: string;
 }
 
+/** What a part of the settings needs to show the draft and change it; null drops it. */
+export interface DraftProps {
+  draft: Draft;
+  onEdit: (draft: Draft | null) => void;
+}
+
 /** Admins in the players' order, so turning one off and on again is not a change. */
 const inOrder = (players: readonly string[], admins: readonly string[]) =>
   players.filter((p) => admins.includes(p));

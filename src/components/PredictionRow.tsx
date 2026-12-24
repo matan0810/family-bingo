@@ -3,7 +3,7 @@ import type { Item } from '../game/types';
 import { useI18n } from '../i18n/context';
 import { shownText, whoColor, whoName } from '../store/select';
 import { useGame } from '../store/store';
-import { AboutAvatars } from './Avatar';
+import { AboutAvatars } from './AboutAvatars';
 
 interface Props {
   item: Item;

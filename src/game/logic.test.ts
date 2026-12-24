@@ -34,7 +34,8 @@ const seeded = (seed = 1) => {
   };
 };
 const at = (seconds: number) => ({ seconds });
-const weight = (i: Item) => L.weightOf(i, RATINGS, TUNE.stars[1]);
+const STARS = L.averageStars(RATINGS);
+const weight = (i: Item) => L.weightOf(i, STARS, TUNE.stars[1]);
 const range = (n: number) => [...Array(n).keys()];
 const subject = (i: Item) => L.subjectOf(i) ?? '';
 const perSubject = (items: readonly Item[]) => {
@@ -121,19 +122,24 @@ describe('lines, bingo and places', () => {
   });
 });
 
+describe('order by time', () => {
+  it('puts the earliest first, and a time still on its way last', () => {
+    const at = (seconds: number | null) => ({ at: seconds === null ? null : { seconds } });
+    const list = [at(null), at(5), at(null), at(2)];
+    expect([...list].sort(L.byTime)).toEqual([at(2), at(5), at(null), at(null)]);
+    expect([...list].sort((a, b) => L.byTime(b, a))).toEqual([at(null), at(null), at(5), at(2)]);
+  });
+});
+
 describe('drawing cards', () => {
   it('weighs by the stars: 1.5 when unrated, and only 0 to 3 count', () => {
     const one = { id: 'x', weight: 1 };
     const rated = (...stars: number[]) =>
-      L.weightOf(
-        one,
-        stars.map((n) => ({ item: 'x', stars: n })),
-        2,
-      );
-    expect(L.avgStars('x', [])).toBeNull();
+      L.weightOf(one, L.averageStars(stars.map((n) => ({ item: 'x', stars: n }))), 2);
+    expect(L.averageStars([]).get('x')).toBeUndefined();
     expect([rated(), rated(3), rated(0), rated(9, -4)]).toEqual([4, 12.25, 0.25, 4]);
-    expect(L.weightOf({ ...one, weight: 2 }, [], 2)).toBe(8);
-    for (const power of TUNE.stars) expect(L.weightOf(one, [], power)).toBe(2 ** power);
+    expect(L.weightOf({ ...one, weight: 2 }, new Map(), 2)).toBe(8);
+    for (const power of TUNE.stars) expect(L.weightOf(one, new Map(), power)).toBe(2 ** power);
   });
 
   it('draws by weight, with no repeats, keeping what is on the card', () => {
@@ -268,7 +274,7 @@ describe('the end of the game', () => {
     });
     expect(stats.crowd?.by.length).toBe(Math.max(...counts));
     expect(stats.predictable?.n).toBeGreaterThan(0);
-    const stars = (id: string) => L.avgStars(id, RATINGS) ?? -1;
+    const stars = (id: string) => STARS.get(id) ?? -1;
     const best = onCards
       .filter((id) => !came.includes(id) && stars(id) >= 0)
       .sort((a, b) => stars(b) - stars(a))[0];

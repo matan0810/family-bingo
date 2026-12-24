@@ -31,8 +31,20 @@ async function need(ids: readonly string[]) {
   update({ texts });
 }
 
-export const setTextHere = (id: string, text: string) =>
+export const setTextHere = (id: string, text: string | null) =>
   update({ texts: { ...getState().texts, [id]: { text } } });
+
+/** Reads the texts held here again, keeping each until its new one comes. */
+export async function refreshTexts() {
+  const held = Object.entries(getState().texts).filter(
+    ([, one]) => one !== 'loading' && one.text !== null,
+  );
+  const got = await Promise.all(
+    held.map(async ([id]) => [id, { text: await fetchText(id).catch(() => null) }] as const),
+  );
+  const fresh = got.filter(([, { text }]) => text !== null);
+  update({ texts: { ...getState().texts, ...Object.fromEntries(fresh) } });
+}
 
 /** Forgets the texts that could not be read, so that what is on screen asks for them again. */
 export function retryTexts() {

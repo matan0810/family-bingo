@@ -75,11 +75,17 @@ export function switchPlayer() {
   if (held) void remove('players', held);
 }
 
+/** How long logging out waits for the name to be freed: with no reception it never answers. */
+const RELEASE_MS = 3000;
 /** Also drops the device's sign-in: coming back takes the family code. */
 export async function logout() {
   if (!window.confirm(strings().logoutAsk)) return;
   const held = forget();
-  if (held) await removeQuietly('players', held);
+  if (held)
+    await Promise.race([
+      removeQuietly('players', held),
+      new Promise((done) => setTimeout(done, RELEASE_MS)),
+    ]);
   await signOut(auth).catch(() => undefined);
   window.location.reload();
 }

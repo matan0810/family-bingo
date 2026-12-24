@@ -1,4 +1,4 @@
-import { GeneralAvatar } from '../components/Avatar';
+import { GeneralAvatar } from '../components/GeneralAvatar';
 import { PlayerCounts } from '../components/PlayerCounts';
 import { GENERAL } from '../config';
 import { subjectOf } from '../game/logic';

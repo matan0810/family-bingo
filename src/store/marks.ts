@@ -2,7 +2,7 @@
 import { bingoCells, isBlackout } from '../game/logic';
 import { ref, serverTimestamp } from './firebase';
 import { cardOf, marksOf, sizeOf } from './select';
-import { getState, update } from './store';
+import { getState, update, type State } from './store';
 import { inBatch } from './write';
 
 /** Marks a cell of my card or takes the mark back, with its journal entry, in one batch. */
@@ -11,6 +11,8 @@ export function toggle(id: string) {
   const { me } = s;
   if (s.game.status !== 'play' || !me) return;
   const ids = cardOf(s, me);
+  // Left on screen from before a new card.
+  if (!ids.includes(id)) return;
   const was = s.marks[me];
   const on = new Set(marksOf(s, me));
   const marking = !on.has(id);
@@ -38,23 +40,30 @@ export function toggle(id: string) {
   });
 }
 
-/** Offered once a cell. */
+/** Offered once a cell in each game. */
 const offered = new Set<string>();
+
+/** Whether a cell is on my card, and not marked. */
+function canOffer(s: State) {
+  const card = cardOf(s, s.me);
+  const on = marksOf(s, s.me);
+  return (id: string) => s.game.status === 'play' && card.includes(id) && !on.has(id);
+}
 
 /** Another player marked a cell: offered here too, if it is on my card and not marked. */
 export function nudge(player: string, id: string) {
   const s = getState();
-  if (s.game.status !== 'play' || offered.has(id)) return;
-  if (!cardOf(s, s.me).includes(id) || marksOf(s, s.me).has(id)) return;
+  if (offered.has(id) || !canOffer(s)(id)) return;
   offered.add(id);
   update({ nudges: [...s.nudges, { player, id }] });
 }
 
-/** Drops offers that no longer make sense: marked here since, or the game has ended. */
+/** Drops offers that no longer make sense: marked here since, a new card, or the end. */
 export function dropOldNudges() {
   const s = getState();
-  const on = marksOf(s, s.me);
-  const nudges = s.game.status === 'play' ? s.nudges.filter((n) => !on.has(n.id)) : [];
+  if (s.game.status !== 'play') offered.clear();
+  const can = canOffer(s);
+  const nudges = s.nudges.filter((n) => can(n.id));
   if (nudges.length < s.nudges.length) update({ nudges });
 }
 

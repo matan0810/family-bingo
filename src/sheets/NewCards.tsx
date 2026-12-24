@@ -1,10 +1,9 @@
-import { Fold } from '../components/Fold';
+import { Fold, type FoldState } from '../components/Fold';
 import { useI18n } from '../i18n/context';
 import { newCard } from '../store/phases';
 import { colorOf, marksOf, sizeOf, who } from '../store/select';
 import { useGame } from '../store/store';
 import { toast } from '../ui/toast';
-import type { FoldState } from './AdminTab';
 
 /** A founder gives one player a new card in the middle of a game. */
 export function NewCards({ fold }: { fold: FoldState }) {

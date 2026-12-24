@@ -2,7 +2,6 @@
  * The app's state: one object, never changed in place. Firestore's listeners (data.ts) and the
  * actions replace parts of it with update(); components read it with useGame().
  */
-import { useSyncExternalStore } from 'react';
 import { LEGACY, type Tuning, type Win } from '../config';
 import type {
   Config,
@@ -15,6 +14,7 @@ import type {
   Suggestion,
 } from '../game/types';
 import { readSaved, writeSaved } from '../hooks/storage';
+import { createValue } from '../hooks/value';
 import { SAVED } from '../saved';
 
 /** The dialog open over the screen. The settings and how to play have addresses instead. */
@@ -95,24 +95,9 @@ const START: State = {
   pick: { size: null, win: null, tune: { shared: 1, stars: 1, mix: 1 } },
 };
 
-let state = START;
-const listeners = new Set<() => void>();
-
-export const getState = () => state;
-
-export function update(change: Partial<State>) {
-  state = { ...state, ...change };
-  for (const listener of [...listeners]) listener();
-}
-
-export function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-export const useGame = () => useSyncExternalStore(subscribe, getState);
+const state = createValue(START);
+export const { get: getState, subscribe, useValue: useGame } = state;
+export const update = (change: Partial<State>) => state.set({ ...state.get(), ...change });
 
 /** What this device remembers. */
 export const readDevice = () =>

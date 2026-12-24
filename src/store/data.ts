@@ -1,6 +1,6 @@
 /** Signing in, and the live listeners that fill the state. */
-import { LEGACY } from '../config';
-import { secs } from '../game/logic';
+import { LEGACY, type Status } from '../config';
+import { byTime } from '../game/logic';
 import {
   parseConfig,
   parseEvent,
@@ -14,8 +14,8 @@ import {
 } from '../game/parse';
 import type { Game, Marks } from '../game/types';
 import { strings } from '../i18n/current';
-import { confetti } from '../ui/confetti';
 import { toast } from '../ui/toast';
+import { announceGame, announceMarks } from './announce';
 import {
   all,
   auth,
@@ -28,10 +28,8 @@ import {
   signInAnonymously,
   where,
 } from './firebase';
-import { nudge } from './marks';
-import { colorOf, who, winOf } from './select';
 import { getState, update, type State } from './store';
-import { retryTexts } from './texts';
+import { refreshTexts, retryTexts } from './texts';
 import { codeOf } from './write';
 
 function fail(e: unknown) {
@@ -65,8 +63,9 @@ export async function join(code: string) {
   if (!uid) return;
   try {
     await setDoc(ref('members', uid), { code });
-  } catch {
-    return update({ wrongCode: true });
+  } catch (e) {
+    if (codeOf(e) === 'permission-denied') return update({ wrongCode: true });
+    return toast(strings().failed);
   }
   update({ member: true, welcomed: false, wrongCode: false });
   listen(uid);
@@ -92,45 +91,6 @@ function arrived(source: Source, change: Partial<State>) {
   update({ ...change, live: !waiting.size });
 }
 
-const throwConfetti = (n: number) => {
-  const s = getState();
-  confetti(
-    n,
-    s.config.players.map((p) => colorOf(s, p)),
-  );
-};
-
-/** Tells what changed in the game since the last time. */
-function announceGame(was: Game | null, now: Game) {
-  if (was?.status !== 'play') return;
-  if (now.status === 'ended') {
-    toast(strings().gameOver);
-    throwConfetti(200);
-  }
-  const { me } = getState();
-  const [before, after] = [was, now].map((g) => String((me && g.cards[me]) ?? ''));
-  if (now.status === 'play' && before && after && before !== after) toast(strings().gotNewCard);
-}
-
-/** Tells of new bingos and full cards, and of marks that are also on this player's card. */
-function announceMarks(was: Record<string, Marks>, now: Record<string, Marks>) {
-  const s = getState();
-  for (const [p, m] of Object.entries(now)) {
-    const before = was[p];
-    if (!before) continue;
-    if (!before.blackout && m.blackout) {
-      toast(strings().someoneFull(who(s, p)));
-      throwConfetti(260);
-    } else if (!before.bingo && m.bingo) {
-      const wins = winOf(s) === 'line';
-      toast(strings().someoneBingo(who(s, p), wins));
-      throwConfetti(wins ? 260 : p === s.me ? 140 : 70);
-    }
-    if (p !== s.me)
-      for (const id of m.marked.filter((one) => !before.marked.includes(one))) nudge(p, id);
-  }
-}
-
 interface Doc {
   id: string;
   data: () => unknown;
@@ -146,27 +106,18 @@ const byName = <T>(docs: readonly Doc[], parse: (data: unknown) => T | null) =>
   );
 const text = (key: string) => (data: unknown) => str(data, key) || null;
 
+/** Follows a whole collection. */
+const follow = (source: Source, read: (docs: readonly Doc[]) => Partial<State>) =>
+  onSnapshot(all(source), (s) => arrived(source, read(s.docs)), fail);
+
 function listen(uid: string) {
-  onSnapshot(all('items'), (s) => arrived('items', { items: parsed(s.docs, parseItem) }), fail);
-  let lastGame: Game | null = null;
-  onSnapshot(
-    ref('game', 'state'),
-    (s) => {
-      const game = parseGame(s.data());
-      // The server has the phase now. Texts it refused before, asked for right after this device
-      // moved the game on, show as 🔒: read them again.
-      if (!s.metadata.hasPendingWrites) retryTexts();
-      arrived('game', { game });
-      announceGame(lastGame, game);
-      lastGame = game;
-    },
-    fail,
-  );
-  onSnapshot(
-    all('players'),
-    (s) => arrived('players', { claims: byName(s.docs, text('uid')) }),
-    fail,
-  );
+  follow('items', (docs) => ({ items: parsed(docs, parseItem) }));
+  follow('players', (docs) => ({ claims: byName(docs, text('uid')) }));
+  follow('looks', (docs) => ({ looks: byName(docs, text('e')) }));
+  follow('ratings', (docs) => ({ ratings: parsed(docs, (_, data) => parseRating(data)) }));
+  follow('history', (docs) => ({
+    pastGames: parsed(docs, parsePast).sort((a, b) => byTime(b, a)),
+  }));
   let lastMarks: Record<string, Marks> = {};
   onSnapshot(
     all('marks'),
@@ -187,22 +138,7 @@ function listen(uid: string) {
       arrived('events', {});
     },
   );
-  onSnapshot(all('looks'), (s) => arrived('looks', { looks: byName(s.docs, text('e')) }), fail);
-  onSnapshot(
-    all('ratings'),
-    (s) => arrived('ratings', { ratings: parsed(s.docs, (_, data) => parseRating(data)) }),
-    fail,
-  );
-  onSnapshot(
-    all('history'),
-    (s) =>
-      arrived('history', {
-        pastGames: parsed(s.docs, parsePast).sort((a, b) =>
-          secs(a.at) === secs(b.at) ? 0 : secs(b.at) - secs(a.at),
-        ),
-      }),
-    fail,
-  );
+  listenToGame();
   listenToConfig();
   for (const [field, key] of [
     ['toUid', 'suggestionsIn'],
@@ -213,6 +149,30 @@ function listen(uid: string) {
       (s) => update({ [key]: parsed(s.docs, parseSuggestion) }),
       (e) => console.warn('suggestions', e),
     );
+}
+
+function listenToGame() {
+  let last: Game | null = null;
+  /** The phase as the server last had it. */
+  let phase: Status | null = null;
+  onSnapshot(
+    ref('game', 'state'),
+    (s) => {
+      const game = parseGame(s.data());
+      if (!s.metadata.hasPendingWrites) {
+        // The server has the phase now. Texts it refused before, asked for right after this device
+        // moved the game on, show as 🔒: read them again.
+        retryTexts();
+        // The wording is final once the game starts: a rater may hold one from before an edit.
+        if (phase !== null && phase !== 'play' && game.status === 'play') void refreshTexts();
+        phase = game.status;
+      }
+      arrived('game', { game });
+      announceGame(last, game);
+      last = game;
+    },
+    fail,
+  );
 }
 
 /** The game's settings. Not there yet (the first run after the upgrade): made from LEGACY. */

@@ -1,4 +1,4 @@
-import { AboutAvatars } from '../components/Avatar';
+import { AboutAvatars } from '../components/AboutAvatars';
 import { useI18n } from '../i18n/context';
 import { acceptSuggestion, declineSuggestion } from '../store/predictions';
 import { itemsById, shownText, who, whoColor, whoName } from '../store/select';

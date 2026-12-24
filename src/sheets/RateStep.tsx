@@ -1,14 +1,14 @@
 import { Choice } from '../components/Choice';
-import { Fold } from '../components/Fold';
+import { Fold, type FoldState } from '../components/Fold';
 import { PlayerCounts } from '../components/PlayerCounts';
 import { SIZES, WINS } from '../config';
 import { useI18n } from '../i18n/context';
 import { backToEntry, startGame } from '../store/phases';
 import { nextSize, nextWin, poolFor, ratersOf, whoAll } from '../store/select';
 import { update, useGame } from '../store/store';
-import type { FoldState } from './AdminTab';
 import { Enough } from './Enough';
-import { NextStep, StepButton } from './NextStep';
+import { NextStep } from './NextStep';
+import { StepButton } from './StepButton';
 import { Tuning } from './Tuning';
 
 /** Making the cards: the board, how to win, and how they are mixed. */

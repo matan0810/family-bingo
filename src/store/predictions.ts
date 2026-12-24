@@ -1,5 +1,5 @@
 /** Predictions and their wording: the author edits until the rating ends, raters suggest. */
-import type { Item } from '../game/types';
+import type { Item, Suggestion } from '../game/types';
 import { strings } from '../i18n/current';
 import { toast } from '../ui/toast';
 import { db, newRef, ref, writeBatch } from './firebase';
@@ -66,7 +66,10 @@ export async function saveWording(kind: 'edit' | 'suggest', i: Item, typed: stri
   const text = typed.trim();
   if (!text || text === textOf(s, i)) return;
   if (kind === 'edit') {
-    if (await set('texts', i.id, { text })) setTextHere(i.id, text);
+    // Shown at once: with no reception the write waits, and so would the new text.
+    const before = textOf(s, i);
+    setTextHere(i.id, text);
+    if (!(await set('texts', i.id, { text }))) setTextHere(i.id, before);
     return;
   }
   const sent = await add('suggestions', {
@@ -81,22 +84,16 @@ export async function saveWording(kind: 'edit' | 'suggest', i: Item, typed: stri
 }
 
 /** The new text in and the suggestion gone, together. */
-export async function acceptSuggestion({
-  id,
-  item,
-  text,
-}: {
-  id: string;
-  item: string;
-  text: string;
-}) {
+export async function acceptSuggestion({ id, item, text }: Omit<Suggestion, 'from'>) {
+  const held = getState().texts[item];
+  const before = held && held !== 'loading' ? held.text : null;
+  setTextHere(item, text);
   const done = await inBatch((b) => {
     b.set(ref('texts', item), { text });
     b.delete(ref('suggestions', id));
   });
-  if (!done) return;
-  setTextHere(item, text);
-  toast(strings().wordingUpdated);
+  if (done) toast(strings().wordingUpdated);
+  else setTextHere(item, before);
 }
 export const declineSuggestion = (id: string) => void remove('suggestions', id);
 

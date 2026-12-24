@@ -1,4 +1,5 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
+import { createValue } from '../hooks/value';
 import { readRoute, type Route } from './address';
 
 /** The addresses of the site: '' is the game; the others open over it and close back to it. */
@@ -6,20 +7,15 @@ export type Path =
   '' | 'welcome' | 'how' | 'settings' | 'settings/me' | 'settings/admin' | 'settings/game';
 const addressOf = (path: Path) => `#/${path}`;
 
-let shown = window.location.hash;
+const shown = createValue(window.location.hash);
 /** Going back to the game: until the browser has, nothing else may be opened. */
 let leaving = false;
 let afterLeaving: Path | null = null;
 /** Asked before leaving the screen that set it; false stays. */
 let guard: (() => boolean) | null = null;
-const listeners = new Set<() => void>();
 
-function show(hash: string) {
-  shown = hash;
-  for (const listener of [...listeners]) listener();
-}
 const screenOf = (hash: string) => readRoute(hash).parts[0];
-const mayGo = (to: string) => screenOf(to) === screenOf(shown) || !guard || guard();
+const mayGo = (to: string) => screenOf(to) === screenOf(shown.get()) || !guard || guard();
 
 /** The phone's back button, or an address typed by hand. */
 function onMoved() {
@@ -31,10 +27,10 @@ function onMoved() {
     return;
   }
   const { hash } = window.location;
-  if (hash === shown) return;
-  if (mayGo(hash)) show(hash);
+  if (hash === shown.get()) return;
+  if (mayGo(hash)) shown.set(hash);
   // Refused: the address goes back to what is still on screen.
-  else window.history.pushState({ over: true }, '', shown);
+  else window.history.pushState({ over: true }, '', shown.get());
 }
 window.addEventListener('popstate', onMoved);
 
@@ -47,7 +43,7 @@ export function open(path: Path) {
   const to = addressOf(path);
   if (!mayGo(to)) return;
   window.history.pushState({ over: true }, '', to);
-  show(to);
+  shown.set(to);
 }
 
 /** Goes to an address in place of this one. Returns whether it did. */
@@ -55,7 +51,7 @@ export function replace(path: Path) {
   const to = addressOf(path);
   if (!mayGo(to)) return false;
   window.history.replaceState(window.history.state, '', to);
-  show(to);
+  shown.set(to);
   return true;
 }
 
@@ -66,7 +62,7 @@ export function close() {
   // Opened by its address: there is nothing of ours to go back to.
   if (!over) return replace('');
   if (!mayGo(addressOf(''))) return false;
-  show(addressOf(''));
+  shown.set(addressOf(''));
   leaving = true;
   window.history.back();
   return true;
@@ -80,15 +76,8 @@ export function guardLeaving(ask: () => boolean) {
   };
 }
 
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-};
-
 /** The current address, in the hash, because GitHub Pages serves one page. */
 export function useRoute(): Route {
-  const hash = useSyncExternalStore(subscribe, () => shown);
+  const hash = shown.useValue();
   return useMemo(() => readRoute(hash), [hash]);
 }

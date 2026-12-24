@@ -18,6 +18,9 @@
 //   lag=1                     the phase is still a pending local write: texts are refused until window.confirmPhase()
 //                             (a second game snapshot)
 //   nudge=1                   window.nudgeNow(): ROLE.other marks nudgeFor(size), which is also on the founder's card
+//   gone=<id>                 that prediction was deleted; its ratings stay, as in Firestore
+// What others do meanwhile: window.server.game(change), .marks(extra) and .text(id, text). After
+// window.server.offline = true a write is kept, and its promise never settles, as in Firestore.
 // Writes are recorded for assertions: window.W (setDoc), window.B (batches), window.FS (Firestore options),
 // sessionStorage.claims / .del (survive the reload after logout).
 import {
@@ -50,8 +53,10 @@ const later = (fn, ms) => {
     fn();
   }, ms);
 };
+const server = (window.server = { offline: false });
+const sent = () => (server.offline ? Promise.race([]) : undefined);
 const TX = Object.fromEntries(ITEMS.map((i) => [i.id, i.text]));
-const items = ITEMS.map(({ id, at, text, ...d }) => ({
+const items = ITEMS.filter((i) => i.id !== q.get('gone')).map(({ id, at, text, ...d }) => ({
   id,
   data: () => ({
     weight: 1,
@@ -64,7 +69,7 @@ const n = +(q.get('size') || SIZE),
   mode = q.get('m') || 'entry',
   cfg = q.get('cfg') || 'base';
 const cards = Object.fromEntries(PLAYERS.map((p) => [p, cardFor(p, n)]));
-const state = {
+let state = {
   entry: { status: 'entry', cards: {} },
   rate: { status: 'rate', cards: {} },
   play: { status: 'play', cards, size: n, at: { seconds: PLAY_AT } },
@@ -105,6 +110,10 @@ const log = (k, v) => {
   }
 };
 
+server.text = (id, text) => {
+  TX[id] = text;
+};
+
 export const initializeApp = () => ({}),
   serverTimestamp = () => 'TS';
 export const persistentMultipleTabManager = () => 'tabs',
@@ -123,6 +132,7 @@ export const doc = (d, a, b) => {
 };
 export const setDoc = async (r, d) => {
   window.W = (window.W || []).concat([[String(r), d]]);
+  await sent();
   if (q.get('deny')) throw { code: 'permission-denied' };
   const [c, id] = String(r).split('/');
   if (c === 'players') {
@@ -133,6 +143,7 @@ export const setDoc = async (r, d) => {
 };
 export const deleteDoc = async (r) => {
   log('del', String(r));
+  await sent();
   const [c, id] = String(r).split('/');
   if (c === 'players') {
     Reflect.deleteProperty(PL, id);
@@ -156,6 +167,7 @@ export const writeBatch = () => {
     },
     commit: async () => {
       window.B = (window.B || []).concat([ops]);
+      await sent();
       if (
         q.get('oldrules') &&
         ops.some(([op, r, d]) => op === 'set' && r === 'game/state' && 'win' in d)
@@ -194,6 +206,7 @@ export const onSnapshot = (ref, cb) =>
         return docs(items);
       case 'marks':
         docs(marksDocs());
+        server.marks = (extra) => docs(marksDocs(extra));
         // the test fires it when it is ready (a timer raced the page load on slower machines)
         if (q.get('nudge'))
           window.nudgeNow = () => docs(marksDocs({ [ROLE.other]: [nudgeFor(n)] }));
@@ -216,6 +229,10 @@ export const onSnapshot = (ref, cb) =>
       case 'suggestions?fromUid':
         return docs([]);
       default: // game/state
+        server.game = (change) => {
+          state = { ...state, ...change };
+          cb({ data: () => state, metadata: { hasPendingWrites: false } });
+        };
         if (!q.get('lag')) return cb({ data: () => state, metadata: { hasPendingWrites: false } });
         cb({ data: () => state, metadata: { hasPendingWrites: true } });
         window.confirmPhase = () => {

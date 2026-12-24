@@ -324,6 +324,8 @@ Rules above that do not hold yet, and the stage that brings them:
 - **State** is one immutable object in `store/store.ts`, read with `useGame()` and changed with
   `update()`. Questions about it are pure functions in `store/select.ts`; what the player does is an
   action in `store/` (one module per area), outside React, using `strings()` for its messages.
+- **A value kept outside React** (the state, the address, the toast) is made with `createValue()` in
+  `hooks/value.ts`; no module keeps listeners of its own.
 - **`store/firebase.ts`** is the only module that imports Firebase. `vite build --mode mock` puts
   `tests/ui/mock.js` in its packages' place.
 - **What comes from outside** passes `game/parse.ts`. Times keep the very object that came: the

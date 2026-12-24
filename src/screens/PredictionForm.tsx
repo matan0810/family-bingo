@@ -1,34 +1,12 @@
 import { useState } from 'react';
-import { Avatar, GeneralAvatar } from '../components/Avatar';
+import { GeneralAvatar } from '../components/GeneralAvatar';
 import { GENERAL, MAX_LENGTH } from '../config';
 import { without } from '../game/logic';
 import { useI18n } from '../i18n/context';
 import { addPrediction } from '../store/predictions';
-import { colorOf } from '../store/select';
 import { useGame } from '../store/store';
 import { toast } from '../ui/toast';
-
-function PlayerChip(props: {
-  name: string;
-  player: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  const s = useGame();
-  return (
-    <label className="chip" style={{ '--c': colorOf(s, props.player) }}>
-      <input
-        type="checkbox"
-        name={props.name}
-        value={props.player}
-        checked={props.checked}
-        onChange={(e) => props.onChange(e.target.checked)}
-      />
-      <Avatar player={props.player} />
-      {props.player}
-    </label>
-  );
-}
+import { PlayerChip } from './PlayerChip';
 
 /** One subject or a general event, whoever else is involved, and the text. */
 export function PredictionForm({ me }: { me: string }) {

@@ -25,6 +25,13 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 - A long message at the bottom of the screen wraps, instead of running off it.
 - Installing the game no longer clears the offline copies of the owner's other sites.
+- The cards show the last wording of a prediction, not the one a rater read before it was changed.
+- "Also on your card" works in every game, not only in the first since the site was opened, and goes
+  when a new card replaces the old one. A cell of the old card can no longer be marked.
+- With no reception, a changed wording shows at once, and logging out does not get stuck.
+- Selecting text and letting go outside the window no longer closes it and loses what was typed.
+- The raters' progress no longer counts ratings of deleted predictions.
+- A connection failure at the family code is no longer called a wrong code.
 
 ### Security
 

@@ -20,7 +20,15 @@ export const isActive = (i: Item, players: readonly string[]) =>
 
 /** For sorting: a time still on its way comes last. */
 export const secs = (t: MaybeStamp | undefined) => t?.seconds ?? Infinity;
+// Two times still on their way are equal, not NaN.
+const earlier = (a: number, b: number) => (a === b ? 0 : a - b);
+/** The earliest first. */
+export const byTime = (a: { at: MaybeStamp }, b: { at: MaybeStamp }) =>
+  earlier(secs(a.at), secs(b.at));
 export const without = <T>(list: readonly T[], x: T) => list.filter((y) => y !== x);
+
+/** One more of `key`. */
+const addOne = <K>(counts: Map<K, number>, key: K) => counts.set(key, (counts.get(key) ?? 0) + 1);
 
 const FALLBACK_EMOJI = '🙂';
 
@@ -94,8 +102,6 @@ export interface ScoreRow {
 }
 
 const first = (a: boolean, b: boolean) => Number(b) - Number(a);
-// Two times still on their way are equal, not NaN.
-const earlier = (a: number, b: number) => (a === b ? 0 : a - b);
 
 /** A full card wins: the earliest first, then more marks, then a bingo, the earliest first. */
 const byFull: Order<ScoreRow> = (a, b) =>
@@ -133,18 +139,25 @@ export const scoreRows = (
 
 const UNRATED = 1.5;
 
-/** The average stars of a prediction, 0 to 3, or null when no one rated it. */
-export function avgStars(id: string, ratings: readonly Pick<Rating, 'item' | 'stars'>[]) {
-  const stars = ratings.filter((r) => r.item === id).map((r) => Math.min(3, Math.max(0, r.stars)));
-  return stars.length ? stars.reduce((sum, x) => sum + x, 0) / stars.length : null;
+const MAX_STARS = 3;
+/** The average stars of each prediction that was rated, 0 to 3. */
+export function averageStars(
+  ratings: readonly Pick<Rating, 'item' | 'stars'>[],
+): ReadonlyMap<string, number> {
+  const all = new Map<string, { sum: number; n: number }>();
+  for (const { item, stars } of ratings) {
+    const { sum, n } = all.get(item) ?? { sum: 0, n: 0 };
+    all.set(item, { sum: sum + Math.min(MAX_STARS, Math.max(0, stars)), n: n + 1 });
+  }
+  return new Map([...all].map(([id, { sum, n }]) => [id, sum / n]));
 }
 
 /** How likely a prediction is to be drawn. item.weight is the hook for a manual priority. */
 export const weightOf = (
   i: Pick<Item, 'id' | 'weight'>,
-  ratings: readonly Pick<Rating, 'item' | 'stars'>[],
+  stars: ReadonlyMap<string, number>,
   power = 2,
-) => i.weight * ((avgStars(i.id, ratings) ?? UNRATED) + 0.5) ** power;
+) => i.weight * ((stars.get(i.id) ?? UNRATED) + 0.5) ** power;
 
 /** What the cap counts by; general events are one subject of their own. */
 const bucketOf = (i: Item) => subjectOf(i) ?? '';
@@ -163,8 +176,7 @@ export function draw(
 ): Item[] {
   const drawn = [...card];
   const per = new Map<string, number>();
-  const count = (i: Item) => per.set(bucketOf(i), (per.get(bucketOf(i)) ?? 0) + 1);
-  card.forEach(count);
+  for (const i of card) addOne(per, bucketOf(i));
   const left = new Map(pool.filter((i) => !card.includes(i)).map((i) => [i, weight(i)]));
   for (let n = 0; n < k && left.size; n++) {
     const under = [...left].filter(([i]) => (per.get(bucketOf(i)) ?? 0) < cap);
@@ -174,7 +186,7 @@ export function draw(
     if (!picked) break;
     left.delete(picked);
     drawn.push(picked);
-    count(picked);
+    addOne(per, bucketOf(picked));
   }
   return drawn;
 }
@@ -248,7 +260,7 @@ export function cardStats(
       for (const id of card) {
         const i = byId.get(id);
         const p = i && subjectOf(i);
-        if (p) per.set(p, (per.get(p) ?? 0) + 1);
+        if (p) addOne(per, p);
       }
       top.push(Math.max(0, ...per.values()));
     }
@@ -287,7 +299,7 @@ export function endStats({ players, byId, cards, marks, events, ratings, startAt
     const total = new Map<string, number>();
     for (const i of came) {
       const k = key(i);
-      if (k) total.set(k, (total.get(k) ?? 0) + 1);
+      if (k) addOne(total, k);
     }
     return total;
   };
@@ -304,16 +316,17 @@ export function endStats({ players, byId, cards, marks, events, ratings, startAt
       const item = byId.get(e.item);
       return item && isMarked(e.player, e.item) ? [{ item, player: e.player, at: e.at }] : [];
     })
-    .sort((a, b) => earlier(secs(a.at), secs(b.at)));
+    .sort(byTime);
   const quickest = journal[0];
   const mins = quickest ? Math.round((secs(quickest.at) - secs(startAt)) / 60) : NaN;
 
   const topSubject = [...count(subjectOf)].sort(([, a], [, b]) => b - a)[0];
+  const averages = averageStars(ratings);
   const missed = reveal
     .filter((r) => !r.by.length)
     .flatMap(({ item }) => {
-      const stars = avgStars(item.id, ratings);
-      return stars === null ? [] : [{ item, stars }];
+      const stars = averages.get(item.id);
+      return stars === undefined ? [] : [{ item, stars }];
     })
     .sort((a, b) => b.stars - a.stars)[0];
   const crowd = reveal[0];

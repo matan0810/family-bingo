@@ -18,6 +18,7 @@ const ALL = [
   'predictions',
   'summary',
   'entry',
+  'meanwhile',
   'admin',
   'upgrade',
   'offline',

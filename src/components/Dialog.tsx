@@ -18,6 +18,8 @@ export function Dialog({ id, title, open, onClose, head, className, children }: 
   const { t } = useI18n();
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  /** Where the press began: a selection dragged out of a text field is not a tap outside. */
+  const pressedOutside = useRef(false);
   useLayoutEffect(() => {
     if (open && !dialog.current?.open) dialog.current?.showModal();
     if (!open && dialog.current?.open) dialog.current.close();
@@ -29,8 +31,11 @@ export function Dialog({ id, title, open, onClose, head, className, children }: 
       id={id}
       className={className}
       aria-labelledby={titleId}
+      onPointerDown={(e) => {
+        pressedOutside.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget && pressedOutside.current) onClose();
       }}
       onCancel={(e) => {
         // A file picker inside sends one of its own.

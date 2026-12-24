@@ -1,7 +1,7 @@
 import { Fold } from '../components/Fold';
 import { ScoreRow } from '../components/ScoreRow';
 import { useI18n } from '../i18n/context';
-import { isAdmin, rateable, ratersOf, starsBy } from '../store/select';
+import { isAdmin, progressOf, ratersOf } from '../store/select';
 import { useGame } from '../store/store';
 import { Hello } from './Hello';
 import { MyPredictions } from './MyPredictions';
@@ -21,13 +21,12 @@ export function Rate({ me }: { me: string }) {
       <h2>{t.ratersTitle}</h2>
       <ul className="score" id="raters">
         {ratersOf(s).map((p) => {
-          const total = rateable(s, p).length;
-          const done = starsBy(s.ratings, p).size;
+          const { done, total } = progressOf(s, p);
           return (
             <ScoreRow
               key={p}
               player={p}
-              part={total ? Math.min(1, done / total) : 1}
+              part={total ? done / total : 1}
               number={`${done}/${total}`}
             />
           );

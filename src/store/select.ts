@@ -1,6 +1,6 @@
 /** The questions asked of the state: pure functions of it. */
 import { COLORS, DEFAULT_SIZE, GENERAL, TUNE, type Status } from '../config';
-import { autoEmoji, involves, isActive, scoreRows, weightOf } from '../game/logic';
+import { autoEmoji, averageStars, involves, isActive, scoreRows, weightOf } from '../game/logic';
 import type { Item, Rating } from '../game/types';
 import type { Strings } from '../i18n/strings';
 import type { State } from './store';
@@ -61,8 +61,17 @@ export const rateable = (s: State, p: string) => poolFor(s, p).filter((i) => i.a
 export const starsBy = (ratings: readonly Rating[], p: string | null) =>
   new Map(ratings.filter((r) => r.player === p).map((r) => [r.item, r.stars]));
 
-export const weightIn = (s: State) => (i: Item) =>
-  weightOf(i, s.ratings, TUNE.stars[s.pick.tune.stars]);
+/** How far a rater has come. A rating outlives its prediction, so only what is there counts. */
+export function progressOf(s: State, p: string) {
+  const given = starsBy(s.ratings, p);
+  const all = rateable(s, p);
+  return { done: all.filter((i) => given.has(i.id)).length, total: all.length };
+}
+
+export function weightIn(s: State) {
+  const stars = averageStars(s.ratings);
+  return (i: Item) => weightOf(i, stars, TUNE.stars[s.pick.tune.stars]);
+}
 
 // ---- the game ----
 export const cardOf = (s: State, p: string | null) => (p === null ? [] : (s.game.cards[p] ?? []));
