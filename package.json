@@ -1,0 +1,37 @@
+{
+  "name": "family-bingo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Family road-trip bingo: guess what each of you will say or do, and mark it when it happens",
+  "type": "module",
+  "homepage": "https://matan0810.github.io/family-bingo",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc -p jsconfig.json && tsc -p tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run && node --test tests/unit/*.test.mjs",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
+    "rules": "firebase emulators:exec --config tests/firebase.json --only firestore --project demo-bingo \"node tests/rules/test.mjs\"",
+    "e2e": "node tests/ui/run.mjs",
+    "bump": "node scripts/bump.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^4.0.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "firebase": "^11.0.0",
+    "firebase-tools": "^14.0.0",
+    "globals": "^17.15.0",
+    "playwright": "1.63.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

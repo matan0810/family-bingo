@@ -1,0 +1,11 @@
+dist
+node_modules
+package-lock.json
+CHANGELOG.md
+# The app and its tests keep their compact layout until they are rewritten in TypeScript.
+index.html
+style.css
+sw.js
+js
+tests
+docs/guide.he.md

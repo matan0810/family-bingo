@@ -1,6 +1,6 @@
 // The dialogs: the settings sheet (⚙️, one tab per role), emoji picker, how to play and installing the app.
 // Every dialog closes from its ✕ (or any [data-close]) and by tapping outside it.
-import { EMOJIS, STEPS } from "./config.js";
+import { EMOJIS, STEPS, VERSION } from "./config.js";
 import { S, emo, isAdminName, isFounderName } from "./state.js";
 import { setLook } from "./data.js";
 import { $, $$, html, who, toast } from "./ui.js";
@@ -74,6 +74,7 @@ export function initDialogs() {
   $("#logo").onclick = showWelcome;
   $("#who").onclick = openSettings;
   $("#setTabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); };
+  $("#version").textContent = `v${VERSION}`;
   $("#setMenu").onclick = e => {
     const b = e.target.closest("[data-set]");
     if (!b || !leaveCfg()) return;

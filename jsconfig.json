@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "checkJs": true,
+    "strict": false,
     "noEmit": true,
     "target": "ES2022",
     "module": "ESNext",

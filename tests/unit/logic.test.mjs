@@ -1,4 +1,4 @@
-// Unit tests for js/logic.js (pure game logic) with node:test. Run from tests/: `npm run test:unit`.
+// Unit tests for js/logic.js (pure game logic) with node:test. Run with `npm test`.
 // Data comes from ../fixtures.mjs; randomness is seeded so every run is the same.
 import { test } from "node:test";
 import assert from "node:assert/strict";

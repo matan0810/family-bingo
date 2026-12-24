@@ -145,6 +145,7 @@ dialog h3{font-size:16px;margin:18px 0 6px}
 .tabs button:active{transform:none}
 .tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .pane{padding-top:4px}
+.version{text-align:center;font-size:13px;margin:0}
 .pane[hidden],.tabs[hidden]{display:none}
 /* the admin tab: the one next step stands out, the rest folds away */
 .next{margin:12px 0;padding:4px 14px 14px;border-radius:18px;border:2px solid color-mix(in srgb,var(--me) 35%,var(--line));background:color-mix(in srgb,var(--me) 7%,var(--card))}

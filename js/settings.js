@@ -45,7 +45,7 @@ export function fillCfg() {
 }
 
 function addPlayer(name) {
-  if (!name || /[\/.#$\[\]]/.test(name)) return alert("שם לא תקין (בלי / . # $ [ ])");
+  if (!name || /[/.#$[\]]/.test(name)) return alert("שם לא תקין (בלי / . # $ [ ])");
   if (draft.players.includes(name)) return alert("כבר יש שחקן בשם הזה");
   if (draft.players.length >= MAX_PLAYERS) return alert(`אפשר עד ${MAX_PLAYERS} שחקנים`);
   draft.players.push(name);

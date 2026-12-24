@@ -1,6 +1,6 @@
 // UI checks: settings, dialogs, emoji, logo
 import { PLAYERS as P, ROLE } from "../../fixtures.mjs";
-import { EMOJIS } from "../../source.mjs";
+import { EMOJIS, VERSION } from "../../source.mjs";
 import { check, ME, open, writes, sheet, closeSheet, scenario, done } from "../harness.mjs";
 
 console.log("— settings, dialogs, emoji, logo");
@@ -9,6 +9,7 @@ await scenario(async () => {
   await p.click("#who");
   check("settings open from the header", await p.evaluate(() => setDlg.open));
   check("settings items (my tab)", JSON.stringify(await p.locator("#setMenu button:visible").allTextContents()) === JSON.stringify(["🎨 שינוי אימוג׳י", "❓ איך משחקים?", "🔄 החלפת שחקן", "🚪 התנתקות"]), await p.locator("#setMenu button:visible").allTextContents());
+  check("the version is shown in the settings", (await p.locator("#version").textContent()) === `v${VERSION}`, await p.locator("#version").textContent());
   await p.mouse.click(5, 5);
   check("tapping outside closes a dialog", !(await p.evaluate(() => setDlg.open)));
   const noX = await p.evaluate(() => [...document.querySelectorAll("dialog")].filter(d => !d.querySelector(".dlg-head .x[data-close]")).map(d => d.id));

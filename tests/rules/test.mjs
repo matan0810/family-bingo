@@ -1,5 +1,5 @@
 // Firestore rules tests against ../../firestore.rules on the local emulator (needs Java).
-// Run from tests/: `npm run test:rules`. Names come from ../fixtures.mjs; the fallback family code,
+// Run with `npm run rules`. Names come from ../fixtures.mjs; the fallback family code,
 // the emojis and the limits are read from the rules and js/config.js (../source.mjs). Each t() line is one allow/deny case.
 import { initializeTestEnvironment, assertSucceeds as ok, assertFails as no } from '@firebase/rules-unit-testing';
 import { Timestamp, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, collection, serverTimestamp, writeBatch, query, where } from 'firebase/firestore';

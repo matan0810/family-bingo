@@ -1,0 +1,38 @@
+# Checks once a week that the site answers (scripts/uptime.ts), and opens an issue when it does
+# not, so the owner hears of it from GitHub and not from a visitor. Free: a public repository's
+# Actions cost nothing. Before the first release it checks nothing. GitHub runs a schedule from
+# the default branch only, may start it late, and stops it after 60 days with no commit in the
+# repository (it mails first; Actions → Uptime → Enable workflow starts it again).
+name: Uptime
+
+on:
+  schedule:
+    - cron: '43 5 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Check the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/uptime.ts

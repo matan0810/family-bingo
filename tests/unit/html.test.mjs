@@ -20,5 +20,6 @@ test("nested templates go in as they are; lists are joined", () => {
 test("null, undefined and false leave nothing; 0 and true are text", () => {
   assert.equal(String(html`[${null}${undefined}${false}]`), "[]");
   assert.equal(String(html`${0} ${true}`), "0 true");
+  // eslint-disable-next-line no-constant-binary-expression -- the pattern under test
   assert.equal(String(html`${false && html`<x>`}`), "");
 });

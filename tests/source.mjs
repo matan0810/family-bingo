@@ -22,4 +22,5 @@ export const MAX = {
   text: limit(/t\.size\(\) <= (\d+)/), marks: limit(/marked\.size\(\) <= (\d+)/), stars: limit(/stars in \[[\d, ]*?(\d+)\]/),
 };
 export const CODE_MIN = limit(/code\.size\(\) >= (\d+)/);
+export const VERSION = JSON.parse(read("package.json")).version;
 export const SIZES = constant("SIZES");
