@@ -293,103 +293,70 @@ The move to the owner's standard goes in stages, each released only on the owner
 1. The win condition, the new card and the one settings sheet: live (0.1.0).
 2. The working method: `dev`, CI, versions, documents: live (0.2.0).
 3. The code: React, strict TypeScript and Vite in the same look, still on Firebase; with it the
-   fonts served by the site, a Content Security Policy, English, and a choice of light or dark.
+   fonts served by the site, a Content Security Policy, English, and a choice of light or dark:
+   on `dev`.
 4. The server: a Cloudflare Worker with D1, Google sign-in and groups, as in Douze (the owner,
    2026-12-24), live updates through a Durable Object, an audit log.
 5. The switch: the data brought over, Firebase read-only for one release, then off.
 
 Rules above that do not hold yet, and the stage that brings them:
 
-- No React, TypeScript, strings file, second language, theme choice, size budget, Content
-  Security Policy, link card, `brand.json` or axe checks (stage 3). The saved names are
-  `bingo-me`, `bingo-welcome` and `bingo-tab`; stage 3 moves them to `family-bingo:` with code
-  that carries the old values over.
-- The app and its tests are not formatted by Prettier (`.prettierignore`); they are rewritten in
-  stage 3, and until then keep their compact style (below).
-- Hosts outside the site: Firebase and Google Fonts (`SECURITY.md`; stages 3 and 5).
-- `LEGACY` in `js/config.js` holds real first names, the seed of the first game. It goes with
+- Hosts outside the site: Firebase (`SECURITY.md`; stage 5).
+- `LEGACY` in `src/config.ts` holds real first names, the seed of the first game. It goes with
   Firebase (stage 5). Add no more names.
+- `npm run worker:build` and `SERVER.md` (stage 4).
 
 ### Facts
 
-- **Stack:** plain JavaScript as native ES modules in `js/`, no framework and no bundler;
-  Firebase v10.12.2 (project `family-bingo-4c8e7`) from the gstatic CDN. Tooling in the root
-  `package.json`; the scripts are TypeScript. Node 22 (`.nvmrc`); the rules' tests need Java.
+- **Stack:** React 19, strict TypeScript, Vite; plain CSS. Data: Firebase 11 (project
+  `family-bingo-4c8e7`), from npm. Node 22 (`.nvmrc`); the rules' tests need Java.
 - **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `master`.
   Settings → Pages → Source is **GitHub Actions**.
-- **Commands:** `npm run check` (types, lint, format, unit tests), `npm run rules` (Firestore
-  rules on the emulator), `npm run e2e` (browser test; `npm run e2e -- rating play` runs some
-  scenarios), `npm run build` (copies what the site serves into `dist/`),
-  `npm run bump -- patch|minor|major`.
-- **The version** is also a constant in `js/config.js`, written by `npm run bump` and checked by a
-  test, because the app has no build step.
-- **The service worker:** `sw.js` reads its own files network-first and revalidates; Firebase's code and
-  the fonts cache-first. It never touches the Firestore or sign-in APIs. Bump `CACHE` when the shell
-  list changes, and list every new `js/` module in `SHELL` (a unit test checks).
-- **Offline (road trip):** Firestore uses `persistentLocalCache` (multi-tab), so the game opens without reception and offline writes survive the app being closed. `sw.js` never touches the Firestore or sign-in APIs, only `www.gstatic.com`, `fonts.googleapis.com` and `fonts.gstatic.com`. Server timestamps are set when a write reaches the server, so a pending `bingoAt` reads as `null`: `toggle()` asks for `serverTimestamp()` again instead of writing `null`. An offline bingo is timed when it syncs (accepted: the rules only trust `request.time`).
+- **Commands:** in `README.md`. Beyond section 7, CI also runs `npm run rules`.
+- **The service worker** (`public/sw.js`) keeps the page and its hashed files; there is no list to
+  keep in step. It never touches the Firestore or sign-in APIs, nor another site's caches.
+- **Offline (road trip):** Firestore uses `persistentLocalCache` (multi-tab), so the game opens without reception and offline writes survive the app being closed. Server timestamps are set when a write reaches the server, so a pending `bingoAt` reads as `null`: `toggle` asks for `serverTimestamp()` again instead of writing `null`. An offline bingo is timed when it syncs (accepted: the rules only trust `request.time`).
 - **The home page** of the owner's sites (`matan0810.github.io`) shows `icons/icon-192.png` from
   this site: the file keeps its address.
 
-### The app's code (`js/`)
+### The app's code (`src/`)
 
-Native ES modules, one job each. Imports only point "down" from `main.js`; the cycles between screens and actions
-(views ↔ game, data → views) are fine because nothing runs at import time except in `main.js`.
-Fixed page elements are wired by `init*()` functions that `main.js` calls once.
+- **State** is one immutable object in `store/store.ts`, read with `useGame()` and changed with
+  `update()`. Questions about it are pure functions in `store/select.ts`; what the player does is an
+  action in `store/` (one module per area), outside React, using `strings()` for its messages.
+- **`store/firebase.ts`** is the only module that imports Firebase. `vite build --mode mock` puts
+  `tests/ui/mock.js` in its packages' place.
+- **What comes from outside** passes `game/parse.ts`. Times keep the very object that came: the
+  rules compare them when they are written back. An undefined field is never written.
+- **Writes** go through `store/write.ts` (`set`, `remove`, `inBatch`), which shows a toast on failure
+  and resolves to whether it worked. One batch for a change of several documents.
+- **The game's logic** goes in `game/logic.ts`, pure, with a unit test; randomness comes in.
+- **`router/route.ts`**: what opens over the game has an address (`DESIGN.md`, section 4) and closes
+  with `close()`; a screen that must ask before leaving uses `guardLeaving`.
+- **Dialogs:** `components/Dialog.tsx`, a native `<dialog>` with its title and ✕ always in sight; a
+  save button sits in a sticky `.row.save`. Questions are the browser's own `confirm` and `prompt`.
+- **Effects** that call a browser function use braces: newer browsers return promises from calls such
+  as `scrollTo`, and React would take that for a cleanup.
 
-| Module        | What                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `config.js`   | Constants: Firebase config, `LEGACY`, `APP_NAME`, `MAX_PLAYERS`, `EMOJIS`/`COLOR`, `SIZES`, `WINS`, `PHASE`/`STAGES`, `TUNE`, `GOOD`, `STEPS`, `MINI`.                                                                                                                                                                                                                                                                                            |
-| `logic.js`    | **Pure** game logic, no DOM/Firebase/state: `aboutOf`, `subjectOf`, `isActive`, `autoEmoji`, `lines`, `bingoCells`, `isBlackout`, `withPlaces`/`scoreRows`, `avgStars`/`weightOf`, `draw`, `shuffle`, `makeCards`, `cardStats`, `enough`, `endStats`, `formerPlayers`. Randomness is injectable. Unit-tested.                                                                                                                                     |
-| `firebase.js` | The only importer of the gstatic CDN: `db`, `auth` and the Firebase functions.                                                                                                                                                                                                                                                                                                                                                                    |
-| `state.js`    | `S`, the one state object (device, shared game data, screen), `setMe`, and selectors over it (`isAdmin`, `emo`, `poolFor`, `rateable`, `ranking`, `weight`, `tuned`, …).                                                                                                                                                                                                                                                                          |
-| `html.js`     | The `html` tagged template: escapes every interpolated value; nested `html` goes in as is, lists are joined, `null`/`undefined`/`false` leave nothing (so `${cond && html`…`}` works). Pure, unit-tested.                                                                                                                                                                                                                                         |
-| `ui.js`       | `$`/`$$`, `html`, HTML bits shared by views (`av`, `col`, `who`, `whoName`, `whoAv`, `countChips`, `medal`, `when`), `toast`, `confetti`.                                                                                                                                                                                                                                                                                                         |
-| `data.js`     | Firestore: `startAuth`, `join`, `listen()` (9 counted `onSnapshot` sources; `ready(k)` renders once all delivered; an `events` error is not fatal; two suggestion queries that don't block), `need(ids)` for texts, `safe`, and the shared writes (`addItem`, `delItem`, `migrate`, `rate`, `saveConfig`, `writeGame`, `clearMarks`, …). A missing `config/settings` is seeded from `LEGACY`; an unreadable one falls back to `LEGACY` in memory. |
-| `account.js`  | The device's name: `claim` (one batch: `players/{name}` + `members/{uid}.name`), `checkMyName`, `recordName`, `release`, `logout`.                                                                                                                                                                                                                                                                                                                |
-| `game.js`     | Phase moves (each asks first), `generate`, `endGame`, `openCell` (the cell dialog), `toggle` (mark + journal entry in one batch), the "גם אצלך!" nudge, `tuneStats`, `summary()` (= `endStats` over `S`).                                                                                                                                                                                                                                         |
-| `wording.js`  | Edit/suggest dialog, accept/reject suggestions, `cleanSuggestions`.                                                                                                                                                                                                                                                                                                                                                                               |
-| `settings.js` | The founders' tab of the settings sheet (draft, `startCfg`, `saveCfg`, `leaveCfg`), `removePlayer`, backup/restore, wipes.                                                                                                                                                                                                                                                                                                                        |
-| `dialogs.js`  | The settings sheet (⚙️: tabs by role, `fillSheet`), emoji picker, how to play, install; closing dialogs by ✕/backdrop (unsaved game settings ask first).                                                                                                                                                                                                                                                                                          |
-| `views.js`    | `render()`, the welcome flow, view templates, `fill*()`, shared rows (`predRow`, `scoreRow`), and the one delegated click handler (`taps`: `data-*` attribute → action).                                                                                                                                                                                                                                                                          |
-| `admin.js`    | The admin tab: stepper, the next step, board size, win condition, card tuning, 📊 counts, new card for a player, danger zone, stuck names; its own click handler (`initAdmin`).                                                                                                                                                                                                                                                                   |
-| `summary.js`  | The end-of-game summary (prophets, awards, reveal, journal) and the history list.                                                                                                                                                                                                                                                                                                                                                                 |
-| `main.js`     | Calls the `init*()` functions, registers `sw.js`, renders, starts auth.                                                                                                                                                                                                                                                                                                                                                                           |
+### Style
 
-- **State** lives in `S` (fields like `S.items`, `S.game`, `S.marks`, `S.claims` = `players/{name}`, `S.config`; `S.players` is the player list from the settings). Change it only through the listeners and the actions. **Never shadow browser globals** (a variable named `history` once broke `history.pushState`).
-- **Render:**
-  - `render()` works out the `stage` in this order: `load → code → welcome → load → pick → entry|rate|play|ended`.
-  - It rebuilds the view HTML only when `S.view` (the key of me, stage, rater flag and looks) changes, keeping the textarea draft and the chosen chip.
-  - Otherwise it calls `fill*()` functions that update lists in place.
-  - Set `S.view = ""` to force a rebuild.
-- **Events:** one delegated `#app.onclick` over the `taps` table in `views.js` (`data-look`, `data-me`, `data-del`, `data-edit`, `data-suggest`, `data-accept`, `data-reject`, `data-cell`, `data-rate`, `data-act`). The admin tab has its own handler on `#adm` (`data-act`, `data-size`, `data-win`, `data-tune`, `data-card`, `data-free`), and the founders' tab uses `data-cfg` inside `#cfgBox` (the `actions` map in `settings.js`).
-- **Dialogs:** native `<dialog>` with an inner `.dlg` that starts with a sticky `.dlg-head` (title + ✕ `.x[data-close]`); a save button sits in a sticky `.row.save`. Tapping the backdrop or any `[data-close]` closes it. Emoji picker (`#lookDlg`), a card cell (`#cellDlg`), the settings sheet (`#setDlg`, tabs by role, see above), edit or suggest wording (`#editDlg`), how to play (`#howDlg`).
-- **Welcome screen:** shown right after the family code, and again from the header logo. The back button or "יאללה" returns via `history.pushState`/`popstate`.
-- **Writes:** wrap them in `safe(promise)`, which shows a toast on failure and resolves true or false. Use one batch for multi-document changes.
-- **Logic goes in `logic.js`** when it can be pure (pass what it needs in), with a unit test. Screens and Firestore stay out of it.
-- **Install:** `beforeinstallprompt` on Android, instructions on iOS. The install item appears only in settings.
-
-### Style of the current code
-
-- Match the existing style: compact modern JS (arrow functions, template literals, optional chaining), 2-space indent, double quotes, few comments that explain _why_. No dead code; remove what a change makes unused.
-- UI text is Hebrew, playful, gender-neutral where possible, and plural-addressed ("לוחצים", "בוחרים"). Emojis are welcome, but don't overload.
-- CSS:
-  - Use the tokens on `:root` (`--bg --card --ink --muted --line --hot --sun --sky --shadow --me`), redefined for dark mode in both places (`@media (prefers-color-scheme: dark)` and `[data-theme="dark"]`).
-  - Per-player color is `--c`.
-  - RTL-safe: use logical properties (`inset-inline-*`, `margin-inline-*`).
-  - Honor `prefers-reduced-motion`; the global rule already stops animations.
+- UI text is playful, gender-neutral where possible, and in Hebrew plural-addressed ("לוחצים",
+  "בוחרים"). Emojis are welcome, but don't overload.
+- CSS: per-player colour is `--c`, and as text `--c-text`; honor `prefers-reduced-motion` (a global
+  rule stops animations).
 - Mobile first: check 360–390px width, no horizontal overflow, 44px+ tap targets.
-- Keep the admin UI calm: one primary button per phase, rare or edge-case tools in collapsed `<details>`, each role sees only its own tabs. Every phase change needs `confirm()` with clear Hebrew text, and anything that deletes game data needs `typed()`.
+- Keep the admin UI calm: one primary button per phase, rare or edge-case tools in folds, each role sees only its own tabs. Every phase change needs `confirm()` with clear text, and anything that deletes game data needs a typed word.
 - Don't add features the owner didn't ask for. When a request is ambiguous or cut off, state the assumption briefly and proceed.
 
 ### Tests
 
-- `tests/unit/`: `node:test` over the pure modules; `scripts/*.test.ts`: Vitest over the release tooling.
+- Unit tests (Vitest) sit next to the code; `tests/rules/test.mjs` has allow and deny cases for
+  `firestore.rules`: every rule touched gets both.
 - `tests/ui/`: `run.mjs` runs each file of `scenarios/` in a process and a browser of its own, a few
-  at a time, on `harness.mjs`, which serves the repository and again under `/mock/` with the
-  Firebase imports swapped for `mock.js`. It uses `/opt/pw-browsers/chromium` or
-  `CHROMIUM_PATH` when there is one.
-- `tests/rules/test.mjs`: allow and deny cases for `firestore.rules`; every rule touched gets both.
-- `tests/types/`: the data shapes `tsc` checks `js/` against (`jsconfig.json`).
-- **No hardcoded test data.** Names, roles, titles, codes, predictions, ratings and history live only in `tests/fixtures.mjs` (made-up names, not the family), which the browser mock and both suites import. Values the app owns (`LEGACY`, `EMOJIS`, `SIZES`, `APP_NAME` from `js/config.js`, the fallback code and the limits in the rules) are read from the source by `tests/source.mjs`. Every expectation (counts, who sees what) is computed from these, never typed in. Don't write test counts in the docs either.
-- The harness opens the settings sheet with `sheet(p, tab)` (`open(…, { admin: true })` lands on the admin tab) and closes it with `closeSheet(p)`. Dialogs are accepted; prompts get `p.promptAnswer`, and `p.refuse = true` cancels the next confirm.
-- `ui/mock.js` fixtures are chosen by URL hash params (`m=`, `size=`, `win=line`, `cfg=base|full|removed|none`, `claim=`, `member=0`, `deny=1`, `oldrules=1`, `oldtext=1`, `nohist=1`, `sugg=1`, `pending=1`, `nudge=1` (fire with `nudgeNow()`), `noauth=1`, `lag=1` (end it with `confirmPhase()`)). In play/ended, marks and journal entries come from `marksFor`/`eventsFor`. With `cfg=none` the app seeds settings from `LEGACY`. `OLD_ITEMS` use the old single-name format, and `NEW_ITEMS` the list format (general and group). Extend the fixtures and the mock when the app reads or writes something new.
+  at a time, on `harness.mjs`, which serves the mocked build and the one that ships. A new screen or
+  dialog is added to `screens.mjs`: axe and overflow, in both themes, languages and sizes. Every page
+  also fails on an error or on anything the Content Security Policy blocked.
+- Wait with `settled(p)`: everything the mock had to send has come, and the page has painted.
+- **No hardcoded test data.** Names, roles, titles, codes, predictions, ratings and history live only in `tests/fixtures.mjs` (made-up names, not the family), which the mock and every suite import. Values the app owns are read from it by `tests/source.mjs`. Every expectation (counts, who sees what) is computed from these, never typed in. Don't write test counts in the docs either.
+- Dialogs are accepted; prompts get `p.promptAnswer`, and `p.refuse = true` cancels the next confirm.
+- The mock's fixtures are chosen by the address's query, listed at the top of `tests/ui/mock.js`. Extend the fixtures and the mock when the app reads or writes something new.

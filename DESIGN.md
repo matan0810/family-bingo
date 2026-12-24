@@ -14,9 +14,12 @@ players' guide, in Hebrew, is `docs/guide.he.md`.
 ## 2. Look
 
 Playful and warm, on a phone first: big rounded cards, the Secular One display face, each
-player in the colour of their emoji. The tokens are on `:root` in `style.css`, with a dark value for each.
-The interface is in Hebrew, right to left, gender-neutral where possible and addressed to
-everyone ("לוחצים", "בוחרים"). Tap targets are at least 44px. One primary button per phase; rare
+player in the colour of their emoji. The tokens are in `src/styles/global.css`, light and dark; the site follows
+the device until the visitor chooses in the settings. A player's colour as text is mixed with the
+ink until it reads (`--c-text`). The interface is in Hebrew, right to left, gender-neutral where
+possible and addressed to everyone ("לוחצים", "בוחרים"), and in English; it starts in the
+browser's language (`src/i18n/strings.ts`), and the settings change it. What players write stays as
+they wrote it. Tap targets are at least 44px. One primary button per phase; rare
 tools are folded away; each role sees only its own tabs.
 
 ## 3. The game (phases in `game/state.status`)
@@ -35,26 +38,32 @@ The admin can move backwards with a confirmation each time: rate → entry, entr
 **Cards (`makeCards(N)`):** all weighted draws without replacement (`draw`), from `poolFor(p)` (active predictions not about or involving `p`):
 
 1. **Shared moments:** one small "hot" set is drawn from all active ones; each card first takes `k` of them (those allowed for its owner), so some events hit several cards at once. The smaller the set relative to `k`, the more crossings.
-2. **Variety:** the rest is drawn with a cap per subject (`bucket`: `subjectOf(i)`, general events as one bucket) of `ceil(N / subjects in the pool) + extra`. When nothing under the cap is left, the cap is ignored rather than leaving cells empty.
+2. **Variety:** the rest is drawn with a cap per subject (`subjectOf(i)`, general events as one bucket) of `ceil(N / subjects in the pool) + extra`. When nothing under the cap is left, the cap is ignored rather than leaving cells empty.
 3. **Shuffle:** positions are shuffled, since drawing by weight puts the strongest predictions first (they would crowd the top rows).
 4. **Enough predictions (📊 `#enough`, the admin tab in entry and rate):** per board size, from the smallest `poolFor` across players: ✅ at 2.5× the cells, 👌 at 1×, ❌ below.
-5. **Tuning (`TUNE`, `tune`):** the admin picks, in a collapsed "🎛️ כוונון הכרטיסים" before generating, three levels (middle = default): crossings (`k = round(N·f)`, hot set `k·h`), how much stars count (the power 1/2/3), and subject variety (cap extra ∞/1/0). It lives in memory only (not in `game/state`, so no rules change). While open, `cardStats` averages a few dry runs of `makeCards` into a preview: cells two cards share, and the most cells one person gets on a card.
+5. **Tuning (`TUNE`):** the admin picks, in a collapsed "🎛️ כוונון הכרטיסים" before generating, three levels (middle = default): crossings (`k = round(N·f)`, hot set `k·h`), how much stars count (the power 1/2/3), and subject variety (cap extra ∞/1/0). It lives in memory only (not in `game/state`, so no rules change). While open, `cardStats` averages a few dry runs of `makeCards` into a preview: cells two cards share, and the most cells one person gets on a card.
 
-## 4. People and settings
+## 4. Addresses
 
-- **No names or codes are hard-coded** in the code, the rules or UI text. Title, players, founders and admins all live in `config/settings` (`{title, players, founders, admins}`). `PLAYERS` is a live `let`; `appTitle()` falls back to "בינגו משפחתי".
-- **Migration (`LEGACY`, in `js/config.js`):** the only names in the code are the one-time seed from the first version. If `config/settings` doesn't exist, the first client to load creates it from `LEGACY` (the rules allow any member to create it once), so the running game carries on with nothing lost. Never delete data in a migration. Normalize old shapes on read instead (see `aboutOf`).
+`#/` is the game. The others open over it, and the phone's back button closes them back to it:
+`#/welcome` (the logo), `#/how` (how to play) and `#/settings`, with a tab each: `/me`, `/admin`,
+`/game`. A cell, an emoji or a wording is chosen in a dialog with no address.
+
+## 5. People and settings
+
+- **No names or codes are hard-coded** in the code, the rules or UI text. Title, players, founders and admins all live in `config/settings` (`{title, players, founders, admins}`). A game without a title shows the site's name.
+- **Migration (`LEGACY`, in `src/config.ts`):** the only names in the code are the one-time seed from the first version. If `config/settings` doesn't exist, the first client to load creates it from `LEGACY` (the rules allow any member to create it once), so the running game carries on with nothing lost. Never delete data in a migration. Normalize old shapes on read instead (`src/game/parse.ts`).
 - **Players** are managed in the app by founders (max 12, only in entry).
   - Removing a player is treated as dangerous: it is its own action in the danger zone (`removePlayer`, not part of the draft), entry only, never a founder, blocked while the draft is dirty, and confirmed by typing the name after a prompt that counts what leaves the game. It writes settings at once and frees the name.
-  - Removing keeps all data; `active(i)` leaves predictions by or about removed players out of rating and cards. `formerPlayers()` (names found in items, marks or looks) shows them as "↩️" chips that add them back through the draft.
+  - Removing keeps all data; `isActive` leaves predictions by or about removed players out of rating and cards. `formerPlayers()` (names found in items, marks or looks) shows them as "↩️" chips that add them back through the draft.
   - Names are document IDs everywhere, so renaming isn't supported (remove and add instead).
 - **Founders** (`config/settings.founders`) are **fixed**: seeded from `LEGACY` and never changed afterwards (the rules reject any change to `founders`, and the settings dialog only shows them). They are always admins, can't be removed as players, and alone see the "👑 הגדרות" tab of the settings sheet (`#cfgBox`): title, players, extra admins and family code (`config/secret`).
-- **Admins are the raters:** `raters()` = `PLAYERS.filter(isAdminName)` on the client and `isRater() = isAdmin()` in the rules. `game/state.raters` from older versions is ignored (still accepted, never written).
-  - Edits go into a `draft` and are written only by "💾 שמירת שינויים" (`saveCfg`). Leaving with unsaved changes asks first (`leaveCfg`, also on Esc and backdrop).
-  - Destructive tools live in a collapsed "⚠️ אזור מסוכן" `<details>`: backup download (`downloadBackup`, everything this device may read), restore from a backup file (settings, code, game state, marks, looks, and history if empty; predictions and ratings can't be restored under the rules), new-trip wipe and history wipe. Wipes need the typed word "מחיקה" and download a backup first. **Extra admins** (`config/settings.admins`) run the game. The client helpers are `isFounderName(p)` and `isAdminName(p)`.
+- **Admins are the raters:** `ratersOf` on the client and `isRater() = isAdmin()` in the rules. `game/state.raters` from older versions is ignored (still accepted, never written).
+  - Edits go into a `draft` and are written only by "💾 שמירת שינויים" (`saveDraft`). Leaving with unsaved changes asks first, whichever way: ✕, Esc, a tap outside, or the phone's back button.
+  - Destructive tools live in a collapsed "⚠️ אזור מסוכן" `<details>`: backup download (`downloadBackup`, everything this device may read), restore from a backup file (settings, code, game state, marks, looks, and history if empty; predictions and ratings can't be restored under the rules), new-trip wipe and history wipe. Wipes need the typed word "מחיקה" and download a backup first. **Extra admins** (`config/settings.admins`) run the game. The client helpers are `isFounder` and `isAdmin` (`src/store/select.ts`).
 - **Identity in the rules:** a device records the name it holds in `members/{uid}.name`, in the same batch as claiming `players/{name}` (the rules check it with `getAfter`). The rules trust `myName()` only together with `owns(myName())`. `iAm()`, `isFounder()`, `isAdmin()` and `isRater()` all build on that, so there are no per-device uid lists to sync. Devices from before the upgrade record their name on load (`recordName`).
-- **One settings sheet** (`#setDlg`, from the name button ⚙️), with a tab per role (`tabsFor`, `showTab`): "👤 שלי" for everyone (`#setMenu`), "🛠️ ניהול" for admins (`#adm`, `admin.js`) and "👑 הגדרות" for founders (`#cfgBox`, `settings.js`). A player with one tab sees no tab bar. The last tab is remembered in `localStorage['bingo-tab']`. There is no admin mode and no admin panel on the page; `render()` refreshes the open tab (`fillSheet`).
-- **The admin tab:** the stepper, then one `.next` card with the phase's single primary button and its choices (size, win, tuning); everything rarer is a `.fold` `<details data-k>` whose open state survives re-renders (the new card for a player, founders only; ⚠️ the danger zone; 🔓 stuck names). Phase moves return whether they went ahead, and the sheet closes when they did.
-- **Destructive actions** take `typed()` (in `ui.js`: a prompt for the word "מחיקה"), not just `confirm()`: back to rating from play, reset without saving, the new-trip wipe and the history wipe. Removing a player takes the typed name.
+- **One settings sheet** (`#setDlg`, from the name button ⚙️), with a tab per role: "👤 שלי" for everyone (emoji, how to play, light or dark, language), "🛠️ ניהול" for admins and "👑 הגדרות" for founders. A player with one tab sees no tab bar. The last tab is remembered on the device. There is no admin mode and no admin panel on the page.
+- **The admin tab:** the stepper, then one `.next` card with the phase's single primary button and its choices (size, win, tuning); everything rarer is a fold that stays open while the sheet is (the new card for a player, founders only; ⚠️ the danger zone; 🔓 stuck names). Phase moves return whether they went ahead, and the sheet closes when they did.
+- **Destructive actions** take a typed word (`typedWord`: "מחיקה", or "delete" in English), not just `confirm()`: back to rating from play, reset without saving, the new-trip wipe and the history wipe. Removing a player takes the typed name.
 - `EMOJIS`: 30 avatars, each with a fixed color, stored in `looks/{player}`. A player without a chosen one gets `autoEmoji(p)`: the emoji at their position in the player list, skipping ones already taken. This keeps the original avatars stable.
 - **`EMOJIS` also appears in `firestore.rules` (the looks list). Change both, always.**

@@ -1,6 +1,6 @@
 # Family bingo
 
-A road-trip bingo for the family, in Hebrew and for phones. Before the trip everyone guesses what
+A road-trip bingo for the family, in Hebrew and English, for phones. Before the trip everyone guesses what
 the others will say or do ("five more minutes"); the admins rate the guesses with stars; each
 player gets a personal card, with nothing on it about themselves, and marks it as things happen.
 
@@ -16,19 +16,26 @@ player gets a personal card, with nothing on it about themselves, and marks it a
 Node 22; the rules' tests also need Java.
 
 - `npm ci`: install the tools.
+- `npm run dev`: the site on this machine, reloading as files change.
 - `npm run check`: types, lint, format and unit tests. Must pass before any push.
 - `npm run rules`: the Firestore rules, on the emulator.
-- `npm run e2e`: the browser test; `npm run e2e -- rating play` runs some of it.
-- `npm run build`: what the site serves, into `dist/`.
+- `npm run build`: what the site serves, into `dist/`; `npm run size` checks it stays light.
+- `npm run e2e`: the browser test, after a build; `npm run e2e -- rating play` runs some of it, and
+  `SHOTS=<folder>` with `screens-phone` or `screens-desktop` saves a picture of every screen.
+- `node scripts/brand.ts`: draws the link card and the web manifest from `brand.json`.
 - `npm run bump -- patch|minor|major`: prepare a release.
 
 ## Layout
 
-| Path                                      | What                                                         |
-| ----------------------------------------- | ------------------------------------------------------------ |
-| `index.html`, `style.css`, `js/`          | The app: plain ES modules, no build step                     |
-| `sw.js`, `manifest.webmanifest`, `icons/` | Installing it and opening it with no reception               |
-| `firestore.rules`                         | The database's rules; `FAMILY_CODE` in it is a placeholder   |
-| `scripts/`                                | Build, version bump, CHANGELOG, releases, uptime             |
-| `tests/`                                  | Unit, rules and browser tests                                |
-| `.github/`                                | Checks, deploy and releases, weekly uptime check, Dependabot |
+| Path                                                    | What                                                             |
+| ------------------------------------------------------- | ---------------------------------------------------------------- |
+| `src/screens/`, `src/sheets/`                           | The phases' screens; the settings sheet and the other dialogs    |
+| `src/components/`, `src/ui/`                            | Pieces they share; toast, confetti, install, questions           |
+| `src/game/`                                             | The rules of the game and the parsing of its data: pure, tested  |
+| `src/store/`                                            | The state, its selectors, and everything that speaks to Firebase |
+| `src/i18n/`, `src/styles/`, `src/theme/`, `src/router/` | Texts, styles, light and dark, addresses                         |
+| `public/`                                               | The service worker, the icons, the link card, the manifest       |
+| `firestore.rules`                                       | The database's rules; `FAMILY_CODE` in it is a placeholder       |
+| `scripts/`                                              | Version bump, CHANGELOG, releases, uptime, size, brand           |
+| `tests/`                                                | Browser and rules tests, and the invented data all tests share   |
+| `.github/`                                              | Checks, deploy and releases, weekly uptime check, Dependabot     |

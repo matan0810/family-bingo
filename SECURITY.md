@@ -6,13 +6,19 @@ Update it whenever any of these change (CLAUDE.md, section 4). The move to a ser
 
 ## What the site stores on a device
 
-| Name            | What                                                          |
-| --------------- | ------------------------------------------------------------- |
-| `bingo-me`      | The name this device plays as                                 |
-| `bingo-welcome` | Whether the welcome screen was seen                           |
-| `bingo-tab`     | The last tab open in the settings                             |
-| Firestore cache | A copy of the game (IndexedDB), so it opens with no reception |
-| Firebase Auth   | The device's anonymous sign-in                                |
+| Name                    | What                                                          |
+| ----------------------- | ------------------------------------------------------------- |
+| `family-bingo:me`       | The name this device plays as                                 |
+| `family-bingo:welcomed` | Whether the welcome screen was seen                           |
+| `family-bingo:tab`      | The last tab open in the settings                             |
+| `family-bingo:theme`    | Light or dark, once chosen                                    |
+| `family-bingo:language` | The language, once chosen                                     |
+| Cache `family-bingo-v1` | A copy of the site (`public/sw.js`), so it opens offline      |
+| Firestore cache         | A copy of the game (IndexedDB), so it opens with no reception |
+| Firebase Auth           | The device's anonymous sign-in                                |
+
+The first three were `bingo-me`, `bingo-welcome` and `bingo-tab` until 0.3.0; `src/saved.ts` moves
+the old values over.
 
 ## What Firestore stores
 
@@ -24,7 +30,7 @@ Update it whenever any of these change (CLAUDE.md, section 4). The move to a ser
 | `players/{name}`          | `{uid}`                                                                            | Which device owns a name. Any member may take a name over (the app asks "זה אתם?"; trust model). "Switch player" and logout delete it, and admins can release a stuck name.                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `items/{id}`              | `{about, author, weight: 1, at}`                                                   | Prediction metadata only, readable by all members. `id` is a 20-char auto ID. `about` is a list of names: `[subject, ...involved]`, or `[]` for a general event. It never includes the author. The subject (`subjectOf(i)`, the first name) is who the prediction counts for (counts per player); everyone in the list is treated alike for secrecy, rating, suggestions and cards. Earlier multi-name items read the same way (first name = subject), so no migration. Items from the first version hold a single name string; `aboutOf(i)` on the client and `aboutOf()` in the rules normalize both. |
 | `texts/{id}`              | `{text}` (≤140)                                                                    | Created in the same batch as the item. Readable by the author always, by raters in `rate` and by everyone in `play` except anyone it is about; in `ended`, by every member (the reveal). The author may update it in `entry` and `rate`. The client fetches texts one at a time with `getDoc` (no list queries).                                                                                                                                                                                                                                                                                        |
-| `suggestions/{autoId}`    | `{item, from, fromUid, toUid, text, at}`                                           | Wording suggestions from raters, created only in `rate`. Only `toUid` (the author's device) and `fromUid` can read or delete them, and the client queries by those fields. Accepting means one batch: set the text and delete the suggestion. `cleanSuggestions()` drops them outside `rate` or when the item is gone.                                                                                                                                                                                                                                                                                  |
+| `suggestions/{autoId}`    | `{item, from, fromUid, toUid, text, at}`                                           | Wording suggestions from raters, created only in `rate`. Only `toUid` (the author's device) and `fromUid` can read or delete them, and the client queries by those fields. Accepting means one batch: set the text and delete the suggestion. `cleanSuggestions` drops them outside `rate` or when the item is gone.                                                                                                                                                                                                                                                                                    |
 | `game/state`              | `{status, cards: {player: [ids]}, size, win, at}`                                  | Only admins write it. `raters`/`raterUids` from older versions are still accepted but ignored.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `marks/{player}`          | `{marked: [ids], bingo, blackout, bingoAt, blackoutAt}`                            | The owner writes only during `play`; admins write to reset. Timestamps are server time, and the rules reject forged ones.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `ratings/{item}_{player}` | `{item, player, stars 0..3}`                                                       | Only in `rate`, only admins, never on items about or by the rater. Ratings by former raters are kept and still count.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -38,11 +44,11 @@ Old-format items that still have `text` in the item are migrated by their author
 
 | Host                                                                                       | Why                                   | Until   |
 | ------------------------------------------------------------------------------------------ | ------------------------------------- | ------- |
-| `www.gstatic.com`                                                                          | Firebase's code                       | Stage 5 |
 | `firestore.googleapis.com`, `identitytoolkit.googleapis.com`, `securetoken.googleapis.com` | The game's data and anonymous sign-in | Stage 5 |
-| `fonts.googleapis.com`, `fonts.gstatic.com`                                                | The fonts                             | Stage 3 |
 
-The stages are in `CLAUDE.md`, section 13. There is no Content Security Policy yet (stage 3).
+The stages are in `CLAUDE.md`, section 13. A Content Security Policy (`vite.config.ts`) allows the
+site's own files and these three hosts, no inline script and no form; Trusted Types refuse any HTML
+written from script, and any script address but the service worker's.
 
 ## Rules and trust
 
@@ -55,30 +61,35 @@ The stages are in `CLAUDE.md`, section 13. There is no Content Security Policy y
   2. Test it on the emulator (see below).
   3. Give the owner the **full** rules text to paste into Firebase Console → Firestore → Rules → Publish.
   4. Tell him the order: code first, then rules, if the old rules would block the new code.
-- XSS: all HTML is built with the `html` tagged template (`js/html.js`), which escapes every interpolated value (text, attributes, `data-*` IDs); only nested `html` results go in unescaped. Never assign a plain template string to `innerHTML`. A unit test checks the escaping, and a UI check renders a prediction whose text is HTML.
+- XSS: React renders every value as text; there is no `dangerouslySetInnerHTML` and no `innerHTML`, and Trusted Types would refuse them. A browser check renders a prediction whose text is HTML.
+- Everything read from Firestore, a backup file, the address or the device is parsed and checked (`src/game/parse.ts`), never cast.
 - Accepted limitations: bingo and blackout are computed on the client (honor system), and admins are trusted.
 - Anonymous Auth must stay enabled in the Firebase console: without it the app shows a connection error (the old no-auth fallback was removed).
 
 ## Threats and what answers them
 
-| Threat                                   | Answer                                                                   | Checked by                           |
-| ---------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------ |
-| Script injection (XSS)                   | The `html` template escapes every value                                  | unit (`html.test.mjs`), browser test |
-| A stranger reading or writing the game   | The family code, checked by the rules                                    | rules tests                          |
-| Someone reading guesses about themselves | The rules refuse the text until the game has ended                       | rules tests                          |
-| A player acting as an admin              | `isAdmin()` and `isFounder()` in the rules                               | rules tests                          |
-| A forged time of winning                 | Only the server's time is accepted                                       | rules tests                          |
-| A compromised dependency                 | Nothing from npm ships; no install scripts; `npm audit` in CI            | CI                                   |
-| A compromised workflow step              | Read-only permissions by default; checkouts keep no token                | review                               |
-| A forged release                         | Releases only from the deploy workflow; version, commit and date checked | unit (`changelog.test.ts`)           |
+| Threat                                   | Answer                                                                                                                                                | Checked by                                                              |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Script injection (XSS)                   | React renders text as text; the Content Security Policy and Trusted Types                                                                             | browser test (`predictions`, and every page fails on a blocked request) |
+| A stranger reading or writing the game   | The family code, checked by the rules                                                                                                                 | rules tests                                                             |
+| Someone reading guesses about themselves | The rules refuse the text until the game has ended                                                                                                    | rules tests                                                             |
+| A player acting as an admin              | `isAdmin()` and `isFounder()` in the rules                                                                                                            | rules tests                                                             |
+| A forged time of winning                 | Only the server's time is accepted                                                                                                                    | rules tests                                                             |
+| A compromised dependency                 | Few ship (React, Firebase, two fonts), from the lockfile, with no install scripts; `npm audit` in CI; the policy lets the page speak to Firebase only | CI, browser test (`shipped`)                                            |
+| A compromised workflow step              | Read-only permissions by default; checkouts keep no token                                                                                             | review                                                                  |
+| A forged release                         | Releases only from the deploy workflow; version, commit and date checked                                                                              | unit (`changelog.test.ts`)                                              |
 
 ## Known limits, accepted
 
 - Anyone with the family code can take over any name, a founder's too, until sign-in with Google
   (issue #1).
-- The Firebase web key in `js/config.js` is public by design. It opens nothing by itself: the rules
+- The Firebase web key in `src/config.ts` is public by design. It opens nothing by itself: the rules
   and the code do the guarding.
-- Every Pages project of an account shares one origin, and with it `localStorage`.
+- Every Pages project of an account shares one origin, and with it `localStorage` and the caches:
+  names begin with the repository's, and the service worker deletes only its own copies.
+
+- Firebase's package brings `@grpc/grpc-js`, for Node only: none of it reaches the site. The version
+  it asks for has high advisories, so `package.json` overrides it with a patched one.
 
 ## Repository settings
 
