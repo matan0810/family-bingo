@@ -44,7 +44,7 @@ export interface Actions {
 
 /** What each asks before there is a game to show: a code and a name, or a sign-in and a group. */
 export type EntryStage =
-  'failed' | 'load' | 'code' | 'welcome' | 'pick' | 'signin' | 'groups' | 'join';
+  'failed' | 'load' | 'code' | 'welcome' | 'pick' | 'signin' | 'signed' | 'groups' | 'join';
 
 /** The screens that depend on who the players are to it. */
 export interface Parts {
@@ -57,4 +57,6 @@ export interface Parts {
   GameTab: ComponentType<DraftProps & { dirty: boolean }>;
   gameTabName: (t: Strings) => string;
   maySeeGameTab: (s: State) => boolean;
+  /** Whether this player may free another's name (sheets/StuckNames.tsx). */
+  mayFree: (s: State, p: string) => boolean;
 }

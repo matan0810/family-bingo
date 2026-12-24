@@ -1,3 +1,4 @@
+import { parts } from '@backend';
 import { Fold, type FoldState } from '../components/Fold';
 import { useI18n } from '../i18n/context';
 import { who } from '../store/select';
@@ -8,7 +9,9 @@ import { useGame } from '../store/store';
 export function StuckNames({ fold }: { fold: FoldState }) {
   const s = useGame();
   const { t } = useI18n();
-  const taken = s.config.players.filter((p) => s.claims[p] !== undefined && p !== s.me);
+  const taken = s.config.players.filter(
+    (p) => s.claims[p] !== undefined && p !== s.me && parts.mayFree(s, p),
+  );
   return (
     <Fold {...fold('free')} title={t.stuck}>
       <p className="muted">{t.stuckNote}</p>

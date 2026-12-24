@@ -60,6 +60,9 @@ body.intro header {
   animation: yay 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 2.3s both;
 }
 .wtitle {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-size: clamp(36px, 11vw, 50px);
   line-height: 1.05;
   background: linear-gradient(90deg, var(--hot), var(--orange), var(--sun));

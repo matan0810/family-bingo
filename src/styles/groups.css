@@ -1,0 +1,160 @@
+/* signing in, joining and groups */
+.google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 10px 28px;
+  border: 2px solid var(--google-line);
+  border-radius: 99px;
+  background: var(--google);
+  color: var(--on-google);
+  font-size: 18px;
+  box-shadow: 0 4px 0 rgb(38 33 61 / 14%);
+}
+.wide {
+  flex: 1;
+  width: 100%;
+  min-height: 48px;
+}
+label.label {
+  display: block;
+}
+label + .field {
+  width: 100%;
+}
+.welcome > a,
+.menu > a {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.welcome .names,
+.welcome .newname {
+  width: 100%;
+  max-width: 420px;
+}
+.welcome .newname {
+  margin-top: 14px;
+}
+.wsub.over {
+  margin-bottom: 0;
+}
+.wsub.ask {
+  margin: 14px 0 4px;
+}
+.names button.new {
+  --c: var(--sky);
+}
+.offline {
+  white-space: nowrap;
+}
+.big {
+  --c: var(--sky);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 18px;
+  border: 3px solid color-mix(in srgb, var(--c) 55%, var(--card));
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.big.first {
+  --c: var(--hot);
+}
+.big .fam {
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 24px;
+}
+.big h3 {
+  margin: 0;
+  font: 400 26px/1.15 var(--display);
+  overflow-wrap: anywhere;
+}
+.big p {
+  margin: 0 0 6px;
+}
+.big button {
+  min-width: 200px;
+  min-height: 46px;
+}
+/* the group's tab */
+.inv {
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+}
+.inv p {
+  margin: 0 0 8px;
+}
+.inv .row button {
+  flex: 1;
+}
+.inv .row .ghost,
+.people .row button {
+  min-height: 44px;
+}
+.people li {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  animation: none;
+}
+.people li:not(:has(details)),
+.people summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+}
+.people summary {
+  cursor: pointer;
+  list-style: none;
+}
+.people summary::-webkit-details-marker {
+  display: none;
+}
+.people .name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.people small {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+.people .dots {
+  color: var(--muted);
+  font-size: 22px;
+}
+.people .row {
+  flex-wrap: wrap;
+  margin: 0;
+  padding-bottom: 12px;
+}
+.log li {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  animation: none;
+}
+.log small {
+  color: var(--muted);
+}

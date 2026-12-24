@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { MINI } from '../config';
+import { MiniCard } from '../components/MiniCard';
 import { useI18n } from '../i18n/context';
 import { close, useRoute } from '../router/route';
 import { colorOf, emojiOf, titleOf } from '../store/select';
@@ -37,18 +37,7 @@ export function Welcome() {
           </span>
         ))}
       </div>
-      <div className="mini" aria-hidden="true">
-        {MINI.map((emoji, k) =>
-          k % 4 ? (
-            <span key={emoji}>{emoji}</span>
-          ) : (
-            <span key={emoji} className="hit" style={{ '--d': k / 4 }}>
-              {emoji}
-            </span>
-          ),
-        )}
-        <b className="yay">{t.bingoShout}</b>
-      </div>
+      <MiniCard />
       <h1 className="wtitle" dir="auto">
         {titleOf(s, t)}
       </h1>

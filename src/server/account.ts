@@ -1,0 +1,107 @@
+/** The account and its groups: opening one, joining, leaving, and leaving for good. */
+import { isRecord } from '../../shared/check';
+import type { GroupSummary, InviteView } from '../../shared/view';
+import { writeSaved } from '../hooks/storage';
+import { strings } from '../i18n/current';
+import { SAVED } from '../saved';
+import { typedWord } from '../ui/ask';
+import { toast } from '../ui/toast';
+import { call, type Answer } from './api';
+import { getView, goHome, leaveGroup, openGroup, refusalText } from './group';
+import { forgetInvites, keepInvite, parseInvite, saveJoining, type Invite } from './invites';
+import { readGroups, readInviteView } from './read';
+import { saveAccount } from './session';
+
+type Why = (Answer & { ok: false })['why'];
+
+export async function fetchGroups(): Promise<GroupSummary[] | Why> {
+  const answer = await call('GET', '/groups');
+  return answer.ok ? (readGroups(answer.body) ?? 'failed') : answer.why;
+}
+
+export async function createGroup(title: string, name: string): Promise<boolean> {
+  const answer = await call('POST', '/groups', { body: { title, name } });
+  if (!answer.ok) {
+    toast(refusalText(answer.why));
+    return false;
+  }
+  const { group, invite } = isRecord(answer.body) ? answer.body : {};
+  const made = parseInvite({ id: isRecord(group) ? group.id : undefined, secret: invite });
+  if (!made) return false;
+  keepInvite(made);
+  openGroup(made.id, group);
+  return true;
+}
+
+const withInvite = ({ secret }: Invite) => ({ 'X-Invite': secret });
+
+/** What an invite opens. */
+export async function fetchInvite(invite: Invite): Promise<InviteView | Why> {
+  const answer = await call('GET', `/groups/${invite.id}/invite`, { headers: withInvite(invite) });
+  return answer.ok ? (readInviteView(answer.body) ?? 'failed') : answer.why;
+}
+
+/** `claim`: the name is there already, and waits for me. */
+export async function join(invite: Invite, name: string, claim: boolean): Promise<boolean> {
+  const answer = await call('POST', `/groups/${invite.id}/members`, {
+    body: { name, claim },
+    headers: withInvite(invite),
+  });
+  if (!answer.ok) {
+    toast(refusalText(answer.why));
+    return false;
+  }
+  enter(invite.id, answer.body);
+  return true;
+}
+
+/** Into a group, from the list or from an invite. */
+export function enter(id: string, now?: unknown) {
+  saveJoining(null);
+  openGroup(id, now);
+  goHome();
+}
+
+/** Out of the group on screen, for good. */
+export async function quitGroup() {
+  const view = getView();
+  if (!view || !window.confirm(strings().group.quitAsk(view.title))) return;
+  const answer = await call('DELETE', `/groups/${view.id}/members/me`);
+  if (!answer.ok) return toast(refusalText(answer.why));
+  dropGroup();
+}
+
+/** The group on screen is no longer mine. */
+export function dropGroup() {
+  leaveGroup();
+  writeSaved(SAVED.view, null);
+  goHome();
+}
+
+export async function signOut() {
+  if (!window.confirm(strings().group.signOutAsk)) return;
+  // With no reception the session lives on at the server, but nothing here can use it.
+  await call('DELETE', '/auth/session');
+  saveAccount(null);
+  goHome();
+}
+
+export async function deleteAccount() {
+  const t = strings();
+  if (!typedWord(t.group.deleteAccountAsk)) return toast(t.nothingDeleted);
+  const answer = await call('DELETE', '/me');
+  if (!answer.ok)
+    return toast(
+      answer.why === 'owner-stays' ? t.group.deleteAccountOwner : refusalText(answer.why),
+    );
+  saveAccount(null);
+  goHome();
+  toast(t.group.accountDeleted);
+}
+
+/** Nothing of the account that was here stays on the device. */
+export function forgetAccount() {
+  leaveGroup();
+  writeSaved(SAVED.view, null);
+  forgetInvites();
+}

@@ -15,6 +15,9 @@ import { WordingDialog } from './sheets/WordingDialog';
 import { colorOf, titleOf } from './store/select';
 import { useGame } from './store/store';
 
+/** The screens with a title of their own, big, in place of the header. */
+const BARE = new Set<string>(['welcome', 'signin', 'signed', 'join']);
+
 /** The game's screen, by how far this device has come, and what opens over it by address. */
 export function App() {
   const s = useGame();
@@ -23,7 +26,7 @@ export function App() {
   const before = parts.entryStage(s, screen);
   const stage = before ?? s.game.status;
 
-  const title = titleOf(s, t);
+  const title = stage === 'groups' ? t.brand : titleOf(s, t);
   useEffect(() => {
     document.title = title;
   }, [title]);
@@ -33,15 +36,15 @@ export function App() {
     document.documentElement.style.setProperty('--me', color);
   }, [color]);
   // Opening the welcome screen or leaving it starts at the top.
-  const welcome = stage === 'welcome';
+  const bare = BARE.has(stage);
   useEffect(() => {
     // In braces: newer browsers answer with a promise, which React would take for a cleanup.
     window.scrollTo(0, 0);
-  }, [welcome]);
+  }, [bare]);
 
   return (
     <>
-      {!welcome && <Header />}
+      {!bare && <Header playing={!before} />}
       <main id="app" data-stage={stage}>
         {before && <parts.EntryScreen stage={before} />}
         {!before && s.me !== null && <Screen status={s.game.status} me={s.me} />}

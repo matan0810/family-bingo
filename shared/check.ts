@@ -67,17 +67,20 @@ type AllowedKeys<T> = {
 /**
  * An object of exactly these fields: those in `required` must be there, those in `optional`
  * may be, and nothing else may. An optional field left out stays out (never `undefined`).
+ * `open` drops a field it does not know instead: for answers of a server newer than the site.
  */
 export const shape =
   <T extends object>(
     required: Readers<Pick<T, RequiredKeys<T>>>,
     optional: Readers<Pick<T, OptionalKeys<T> & AllowedKeys<T>>>,
+    { open = false }: { open?: boolean } = {},
   ): Read<T> =>
   (value, path) => {
     if (!isRecord(value)) return fail(path, 'not an object');
     const readers: Record<string, Read<unknown>> = { ...required, ...optional };
     for (const k of Object.keys(value))
-      if (!(k in readers)) fail(path, `unexpected field ${JSON.stringify(k).slice(0, 40)}`);
+      if (!open && !(k in readers))
+        fail(path, `unexpected field ${JSON.stringify(k).slice(0, 40)}`);
     const out: Record<string, unknown> = {};
     for (const [k, read] of Object.entries<Read<unknown>>(required))
       out[k] = read(value[k], `${path}.${k}`);

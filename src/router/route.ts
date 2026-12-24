@@ -4,7 +4,17 @@ import { readRoute, type Route } from './address';
 
 /** The addresses of the site: '' is the game; the others open over it and close back to it. */
 export type Path =
-  '' | 'welcome' | 'how' | 'settings' | 'settings/me' | 'settings/admin' | 'settings/game';
+  | ''
+  | 'welcome'
+  | 'how'
+  | 'settings'
+  | 'settings/me'
+  | 'settings/admin'
+  | 'settings/game'
+  // With the game's own server
+  | 'groups'
+  | 'groups/new'
+  | 'join';
 const addressOf = (path: Path) => `#/${path}`;
 
 const shown = createValue(window.location.hash);

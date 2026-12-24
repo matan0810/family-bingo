@@ -41,6 +41,8 @@ export interface State {
   /** The code of a connection error that leaves nothing to show. */
   failure: string | null;
   wrongCode: boolean;
+  /** What is on screen may be old: the server could not be reached. */
+  offline: boolean;
 
   // The shared game (Firestore)
   /** Every source has delivered at least once. */
@@ -82,7 +84,7 @@ export interface State {
 /** The author of a prediction, when this player may not know who it is. */
 export const UNTOLD = '';
 
-const START: State = {
+export const START: State = {
   me: null,
   uid: null,
   member: false,
@@ -90,6 +92,7 @@ const START: State = {
   welcomed: false,
   failure: null,
   wrongCode: false,
+  offline: false,
   live: false,
   config: LEGACY,
   items: [],

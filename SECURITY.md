@@ -17,6 +17,17 @@ Update it whenever any of these change (CLAUDE.md, section 4). The move to a ser
 | Firestore cache         | A copy of the game (IndexedDB), so it opens with no reception |
 | Firebase Auth           | The device's anonymous sign-in                                |
 
+A build for the server (below) saves these instead of the Firebase ones. Signing out removes them:
+
+| Name                   | What                                                                    |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `family-bingo:account` | The session's token, and the first name Google gave                     |
+| `family-bingo:sign-in` | A random secret, while a sign-in is on its way                          |
+| `family-bingo:group`   | The group on screen                                                     |
+| `family-bingo:view`    | The group as this person last saw it, so it opens with no reception     |
+| `family-bingo:invites` | The invites made on this device                                         |
+| `family-bingo:joining` | An invite opened here and not answered yet (stays until it is answered) |
+
 The first three were `bingo-me`, `bingo-welcome` and `bingo-tab` until 0.3.0; `src/saved.ts` moves
 the old values over.
 
@@ -42,8 +53,8 @@ Old-format items that still have `text` in the item are migrated by their author
 
 ## What the server stores
 
-The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. Not deployed yet, and nothing
-uses it (`CLAUDE.md`, section 13). The tables, and what each holds, are in `worker/migrations/`.
+The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. Not deployed yet, and the
+site that ships does not use it (`CLAUDE.md`, section 13). The tables, and what each holds, are in `worker/migrations/`.
 
 - **Of a person:** a keyed hash of Google's id, and when they were last here. No email, no Google name.
   In a group: the name they typed, their emoji, their role, and what they wrote, rated and marked.
@@ -62,6 +73,7 @@ uses it (`CLAUDE.md`, section 13). The tables, and what each holds, are in `work
 | Two writes at once, or a late one            | One transaction, which checks the phase itself                                                            | `game.test.ts`, `tests/worker/run.mjs`            |
 | Listening to a group's live line             | A signed ticket, for one member, one group and a minute; the site's origin only; the line carries no data | `live.test.ts`, `tests/worker/run.mjs`            |
 | Stolen or forged sign-in                     | The code flow with PKCE, a one-time code tied to the browser that began                                   | `accounts.test.ts`                                |
+| An invite leaking from the address           | It leaves the address and the history at once, and is never part of the way to Google                     | browser test (`sign-in`)                          |
 | Flooding                                     | Limits on every write, by account or by address                                                           | `groups.test.ts`, `accounts.test.ts`              |
 
 Accepted: a live ticket works more than once within its minute, and tells only that something changed.
@@ -71,6 +83,8 @@ Accepted: a live ticket works more than once within its minute, and tells only t
 | Host                                                                                       | Why                                   | Until   |
 | ------------------------------------------------------------------------------------------ | ------------------------------------- | ------- |
 | `firestore.googleapis.com`, `identitytoolkit.googleapis.com`, `securetoken.googleapis.com` | The game's data and anonymous sign-in | Stage 5 |
+
+A build with `api` in `package.json` speaks to that host alone, over https and wss, and to none of these.
 
 The stages are in `CLAUDE.md`, section 13. A Content Security Policy (`vite.config.ts`) allows the
 site's own files and these three hosts, no inline script and no form; Trusted Types refuse any HTML

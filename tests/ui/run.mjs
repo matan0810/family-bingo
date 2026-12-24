@@ -8,8 +8,13 @@ import { fileURLToPath } from 'url';
 const ALL = [
   'screens-phone',
   'screens-desktop',
+  'group-screens-phone',
+  'group-screens-desktop',
   'play',
   'rating',
+  'group-game',
+  'group-tab',
+  'sign-in',
   'game-settings',
   'settings',
   'remove-player',
@@ -26,6 +31,11 @@ const ALL = [
   'addresses',
 ];
 const AT_ONCE = 4;
+/** The builds the scenarios open, besides the one that ships: on invented data, and on a server. */
+const BUILDS = [
+  ['mock', {}],
+  ['api', { API_URL: 'http://localhost:65001' }],
+];
 const only = process.argv.slice(2);
 
 if (process.env.UI_SCENARIO) {
@@ -36,6 +46,26 @@ if (process.env.UI_SCENARIO) {
 
 const unknown = only.filter((n) => !ALL.includes(n));
 if (unknown.length) throw new Error(`no such scenario: ${unknown.join(', ')}`);
+await Promise.all(
+  BUILDS.map(
+    ([mode, more]) =>
+      new Promise((done, fail) => {
+        const vite = [
+          'node_modules/vite/bin/vite.js',
+          'build',
+          '--mode',
+          mode,
+          '--logLevel',
+          'warn',
+        ];
+        spawn(process.execPath, vite, { env: { ...process.env, ...more }, stdio: 'inherit' }).on(
+          'close',
+          (code) => (code ? fail(new Error(`the ${mode} build failed`)) : done()),
+        );
+      }),
+  ),
+);
+
 const queue = ALL.filter((n) => !only.length || only.includes(n)),
   failed = [];
 let pass = 0,

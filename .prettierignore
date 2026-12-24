@@ -1,5 +1,6 @@
 dist
 dist-mock
+dist-api
 node_modules
 package-lock.json
 CHANGELOG.md

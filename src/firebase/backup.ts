@@ -11,6 +11,7 @@ import {
 } from '../game/parse';
 import { strings } from '../i18n/current';
 import { typedWord } from '../ui/ask';
+import { download } from '../ui/download';
 import { toast } from '../ui/toast';
 import { getDoc, newRef, ref, serverTimestamp, type Collection } from './firebase';
 import { textOf } from '../store/select';
@@ -55,12 +56,7 @@ export async function downloadBackup() {
     ratings: s.ratings,
     history: s.pastGames,
   };
-  const link = document.createElement('a');
-  const file = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-  link.href = URL.createObjectURL(file);
-  link.download = `bingo-backup-${backup.at.slice(0, 10)}.json`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  download(`bingo-backup-${backup.at.slice(0, 10)}.json`, backup);
   toast(strings().backupDone);
 }
 

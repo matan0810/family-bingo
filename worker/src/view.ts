@@ -246,7 +246,8 @@ export async function viewOf(sql: Sql, who: Who): Promise<GroupView> {
         return {
           member,
           cells: card.length,
-          marked: marked.length,
+          // A cell whose prediction was deleted is free: it counts, so a full card says so.
+          marked: marked.length + card.filter((cell) => !cell.prediction).length,
           ...(bingoAt && { bingoAt: bingoAt.seconds * 1000 }),
           ...(blackoutAt && { fullAt: blackoutAt.seconds * 1000 }),
         };

@@ -1,0 +1,123 @@
+// Signing in with Google, opening a group, and joining one by its invite: the whole way, on the
+// real Worker.
+import { NEW_PLAYER, PLAYERS, TITLE, UNKNOWN } from '../../fixtures.mjs';
+import { check, done, isOpen, scenario, settled, sheet } from '../harness.mjs';
+import { as, checkStage, db, group, inviteTo, SITE, visit } from '../server.mjs';
+
+const [OWNER, FRIEND, WAITS] = PLAYERS;
+const signIn = async (p, name) => {
+  // Only on the way to Google: on the site's own requests the server's CORS would refuse it.
+  await p.route(/\/auth\/google\?/, (route) =>
+    route.continue({ headers: { ...route.request().headers(), 'x-person': name } }),
+  );
+  await p.click('.google');
+};
+
+console.log('— signing in, groups, the invite');
+await scenario(async () => {
+  const p = await visit();
+  await checkStage('a new visitor is asked to sign in', p, 'signin');
+  await signIn(p, 'cancels');
+  await checkStage('a sign-in that was cancelled says so', p, 'signed');
+  await p.waitForSelector('[role="alert"]');
+  await signIn(p, OWNER);
+  await checkStage('…and works the next time: no groups yet', p, 'groups');
+  check('nothing of the sign-in stays in the address', !p.url().includes('signed-in'), p.url());
+  await p.click('[data-act="new-group"]');
+  await settled(p);
+  check('my name from Google is offered', (await p.inputValue('#groupName')) === OWNER);
+  await p.fill('#groupTitle', TITLE);
+  await p.click('form button[type="submit"]');
+  await checkStage('a new group opens on its game', p, 'entry');
+  await p.waitForSelector('#grp [data-link]');
+  check('…with its invite in sight', await isOpen(p, 'setDlg'));
+  const link = await p.getAttribute('#grp [data-link]', 'data-link');
+  check('the invite is an address of the site', link.startsWith(`${SITE}#/join/`), link);
+  await p.fill('#grpNew', WAITS);
+  await p.click('[data-grp="add"]');
+  await p.waitForSelector('#grpPeople li >> nth=1');
+
+  const q = await visit({ path: link.slice(link.indexOf('#/') + 2) });
+  await checkStage('the invite opens for someone not signed in', q, 'join');
+  check('…with the name of the group', (await q.textContent('h1')) === TITLE);
+  check('…and leaves the address at once', q.url().endsWith('#/join'), q.url());
+  await signIn(q, FRIEND);
+  await q.waitForSelector(`[data-name="${WAITS}"]`);
+  check(
+    'after signing in, only the free names can be chosen',
+    (await q.locator('[data-name]').count()) === 1,
+  );
+  await q.click('[data-act="new-name"]');
+  await q.fill('#myName', OWNER);
+  await q.click('.newname button');
+  await q.waitForSelector('#toast.show');
+  await checkStage('a name someone has is refused', q, 'join');
+  await q.fill('#myName', FRIEND);
+  await q.click('.newname button');
+  await checkStage('a new name goes in', q, 'entry');
+  check('…as that player', (await q.textContent('#who')).includes(FRIEND));
+
+  await p.waitForSelector(`#grpPeople li:has-text("${FRIEND}")`);
+  check('the owner sees them come in, with nothing to refresh', true);
+
+  const r = await visit({ path: link.slice(link.indexOf('#/') + 2) });
+  await signIn(r, UNKNOWN);
+  await r.waitForSelector(`[data-name="${WAITS}"]`);
+  r.refuse = true;
+  await r.click(`[data-name="${WAITS}"]`);
+  await checkStage('taking a name asks first', r, 'join');
+  await r.click(`[data-name="${WAITS}"]`);
+  await checkStage('a name that waited is taken', r, 'entry');
+  check('…by its own name', (await r.textContent('#who')).includes(WAITS));
+  for (const page of [p, q, r]) await done(page);
+});
+await scenario(async () => {
+  // Two who are in no other group.
+  const g = await group(PLAYERS.slice(3, 5));
+  const friend = g.people[1];
+  const p = await visit({ who: friend });
+  await checkStage('with one group, it opens by itself', p, 'entry');
+  await sheet(p, 'me');
+  await p.click('[data-set="groups"]');
+  await checkStage('my groups are reached from the settings', p, 'groups');
+  await p.click(`[data-group="${g.title}"] button`);
+  await checkStage('…and go back into the game', p, 'entry');
+  await p.goto(`${SITE}#/${inviteTo(g)}`);
+  await checkStage('an invite to a group I am in goes in', p, 'entry');
+  await p.goto(`${SITE}#/join/${g.id}/wrong`);
+  await checkStage('a broken invite says so', p, 'join');
+  await p.click('[data-act="home"]');
+  await checkStage('…and leads back', p, 'entry');
+  await sheet(p, 'me');
+  await p.click('[data-set="logout"]');
+  await checkStage('signing out asks for a sign-in again', p, 'signin');
+  const kept = await p.evaluate(() =>
+    ['account', 'group', 'view', 'invites'].filter((k) =>
+      localStorage.getItem(`family-bingo:${k}`),
+    ),
+  );
+  check('…and leaves nothing on the device', !kept.length, kept);
+  check(
+    '…nor a session at the server',
+    (await as(friend, 'GET', '/me').catch(() => null)) === null,
+  );
+  await done(p);
+});
+await scenario(async () => {
+  const g = await group([OWNER, FRIEND, NEW_PLAYER], 'other');
+  const [, friend, leaver] = g.people;
+  const p = await visit({ who: friend, group: g });
+  db.prepare('DELETE FROM sessions').run();
+  await p.reload();
+  await checkStage('a session that ended asks for a sign-in', p, 'signin');
+  const q = await visit({ who: leaver, group: g });
+  await checkStage('and so on every phone', q, 'signin');
+  check('nobody left the group for it', (await countIn(g)) === 3);
+  await done(p);
+  await done(q);
+});
+async function countIn(g) {
+  return db
+    .prepare('SELECT COUNT(*) AS n FROM members WHERE group_id = ? AND user IS NOT NULL')
+    .get(g.id).n;
+}

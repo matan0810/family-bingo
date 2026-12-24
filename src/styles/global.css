@@ -20,6 +20,10 @@
   /* On the coloured surfaces, in both themes. */
   --on-hot: #fff;
   --on-sun: #26213d;
+  /* Google's own colours for its button, in both themes. */
+  --google: #fff;
+  --on-google: #1f1f1f;
+  --google-line: #dadce0;
   --shadow: 0 6px 0 rgb(38 33 61 / 8%), 0 10px 24px rgb(38 33 61 / 8%);
   /* The player's own colour (App.tsx). */
   --me: var(--hot);

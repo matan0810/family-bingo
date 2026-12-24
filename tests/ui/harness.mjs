@@ -24,8 +24,9 @@ const TYPES = {
   '.woff2': 'font/woff2',
   '.webmanifest': 'application/manifest+json',
 };
-const servers = [];
-async function serve(dir) {
+export const servers = [];
+/** Serves a build; `change` is made to its text on the way. */
+export async function serve(dir, change = (text) => text) {
   const root = new URL(`../../${dir}/`, import.meta.url).pathname;
   if (!existsSync(join(root, 'index.html'))) throw new Error(`${dir}/ is not built`);
   const server = createServer((req, res) => {
@@ -34,7 +35,8 @@ async function serve(dir) {
     if (!pathname.startsWith(BASE) || !file.startsWith(root) || !existsSync(file))
       return res.writeHead(404).end();
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-    return res.end(readFileSync(file));
+    const text = /\.(html|js)$/.test(file);
+    return res.end(text ? change(readFileSync(file, 'utf8')) : readFileSync(file));
   });
   await new Promise((done) => server.listen(0, done));
   servers.push(server);

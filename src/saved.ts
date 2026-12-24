@@ -17,6 +17,19 @@ export const SAVED = {
   welcomed: saved('welcomed'),
   /** The last tab open in the settings. */
   tab: saved('tab'),
+
+  // With the game's own server (src/server/)
+  /** The session of the account signed in. */
+  account: saved('account'),
+  /** The secret of a sign-in on its way. */
+  signIn: saved('sign-in'),
+  /** The group on screen, and how it last looked: shown while there is no reception. */
+  group: saved('group'),
+  view: saved('view'),
+  /** The invites to the groups opened here: the server keeps only their hashes. */
+  invites: saved('invites'),
+  /** An invite that was opened here and not answered yet. */
+  joining: saved('joining'),
 };
 
 /** What 0.2.0 and earlier saved under, before the names began with the repository's. */

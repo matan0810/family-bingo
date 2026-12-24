@@ -1,0 +1,184 @@
+/** The server's answers, checked field by field like anything else from outside. */
+import { isAudit, type AuditEntry } from '../../shared/audit';
+import { ROLES } from '../../shared/capabilities';
+import { bool, isRecord, list, num, shape, str, type Read } from '../../shared/check';
+import { STATUSES, WINS } from '../../shared/game/config';
+import { ID } from '../../shared/ids';
+import { oneOf } from '../../shared/requests';
+import type {
+  GroupSummary,
+  GroupView,
+  InviteView,
+  MemberView,
+  PastGameView,
+  PlayView,
+  PredictionView,
+  RatingView,
+  RevealView,
+} from '../../shared/view';
+
+const OPEN = { open: true };
+const id = str({ max: 22, pattern: ID });
+const text = str({ max: 1000 });
+const count = num({ min: 0, int: true });
+const time = num({ min: 0, max: 1e14 });
+const yes: Read<true> = oneOf([true]);
+const orNull =
+  <T>(read: Read<T>): Read<T | null> =>
+  (value, path) =>
+    value === null ? null : read(value, path);
+const record =
+  <T>(read: Read<T>): Read<Record<string, T>> =>
+  (value, path) =>
+    isRecord(value)
+      ? Object.fromEntries(
+          Object.entries(value).map(([key, one]) => [id(key, path), read(one, `${path}.${key}`)]),
+        )
+      : {};
+
+const member = shape<MemberView>(
+  { id, name: text, role: oneOf(ROLES) },
+  { emoji: text, away: yes, waiting: yes },
+  OPEN,
+);
+const prediction = shape<PredictionView>(
+  { id, about: list(id), text, at: time },
+  { author: id },
+  OPEN,
+);
+const rating = shape<RatingView>(
+  {
+    progress: list(
+      shape<RatingView['progress'][number]>({ member: id, done: count, total: count }, {}, OPEN),
+    ),
+    mine: list(shape<RatingView['mine'][number]>({ prediction: id, stars: count }, {}, OPEN)),
+    received: list(
+      shape<RatingView['received'][number]>({ id, prediction: id, from: id, text }, {}, OPEN),
+    ),
+    sent: list(id),
+  },
+  {
+    drawing: list(
+      shape<NonNullable<RatingView['drawing']>[number]>(
+        { id, about: list(id), stars: orNull(num({ min: 0 })) },
+        {},
+        OPEN,
+      ),
+    ),
+  },
+  OPEN,
+);
+const play = shape<PlayView>(
+  {
+    card: list(orNull(id)),
+    scores: list(
+      shape<PlayView['scores'][number]>(
+        { member: id, cells: count, marked: count },
+        { bingoAt: time, fullAt: time },
+        OPEN,
+      ),
+    ),
+    also: list(shape<PlayView['also'][number]>({ member: id, prediction: id, at: time }, {}, OPEN)),
+    mine: list(shape<PlayView['mine'][number]>({ prediction: id, at: time }, {}, OPEN)),
+  },
+  {},
+  OPEN,
+);
+const reveal = shape<RevealView>(
+  {
+    cards: record(
+      list(
+        shape<RevealView['cards'][string][number]>(
+          { prediction: orNull(id), at: orNull(time) },
+          {},
+          OPEN,
+        ),
+      ),
+    ),
+    ratings: list(
+      shape<RevealView['ratings'][number]>({ prediction: id, member: id, stars: count }, {}, OPEN),
+    ),
+  },
+  {},
+  OPEN,
+);
+const past = shape<PastGameView>(
+  {
+    id,
+    at: time,
+    title: text,
+    size: count,
+    results: list(
+      shape<PastGameView['results'][number]>(
+        { p: id, place: count, n: count, bingo: bool, blackout: bool },
+        {},
+        OPEN,
+      ),
+    ),
+    prophets: list(shape<PastGameView['prophets'][number]>({ p: id, n: count }, {}, OPEN)),
+  },
+  {},
+  OPEN,
+);
+const group = shape<GroupView>(
+  {
+    id,
+    title: text,
+    version: count,
+    me: id,
+    members: list(member),
+    status: oneOf(STATUSES),
+    win: oneOf(WINS),
+    counts: shape<GroupView['counts']>({ about: record(count), general: count }, {}, OPEN),
+    predictions: list(prediction),
+    history: list(past),
+  },
+  { offeredTo: id, size: count, startedAt: time, rating, play, reveal },
+  OPEN,
+);
+const summary = shape<GroupSummary>(
+  {
+    id,
+    title: text,
+    status: oneOf(STATUSES),
+    members: list(shape<GroupSummary['members'][number]>({ name: text }, { emoji: text }, OPEN)),
+  },
+  {},
+  OPEN,
+);
+const invite = shape<InviteView>(
+  {
+    title: text,
+    open: bool,
+    names: list(
+      shape<InviteView['names'][number]>({ name: text, free: bool }, { emoji: text }, OPEN),
+    ),
+  },
+  {},
+  OPEN,
+);
+const logged = shape<{ at: number; actor: string | null; action: string; subject: string | null }>(
+  { at: time, actor: orNull(id), action: text, subject: orNull(id) },
+  {},
+  OPEN,
+);
+
+/** What `read` makes of a value, or undefined when it is not that. */
+const safely =
+  <T>(read: Read<T>) =>
+  (value: unknown): T | undefined => {
+    try {
+      return read(value, '');
+    } catch (e) {
+      console.warn('answer', e);
+      return undefined;
+    }
+  };
+export const readGroup = safely(group);
+export const readGroups = safely(list(summary));
+export const readInviteView = safely(invite);
+/** Without what this version of the site has no words for. */
+export const readLog = (value: unknown): AuditEntry[] | undefined =>
+  safely(list(logged))(value)?.flatMap(({ action, ...entry }) =>
+    isAudit(action) ? [{ ...entry, action }] : [],
+  );

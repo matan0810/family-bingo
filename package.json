@@ -18,7 +18,7 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
     "rules": "firebase emulators:exec --config tests/firebase.json --only firestore --project demo-bingo \"node tests/rules/test.mjs\"",
-    "e2e": "vite build --mode mock --logLevel warn && node tests/ui/run.mjs",
+    "e2e": "node tests/ui/run.mjs",
     "worker:build": "wrangler deploy --dry-run --config worker/wrangler.jsonc",
     "worker:test": "node tests/worker/run.mjs",
     "bump": "node scripts/bump.ts"

@@ -158,7 +158,7 @@ export default defineConfig(({ mode }) => ({
   base: BASE,
   resolve: { alias: { '@backend': BACKEND, ...(mode === 'mock' ? mocked : {}) } },
   build: {
-    outDir: mode === 'mock' ? 'dist-mock' : 'dist',
+    outDir: ['mock', 'api'].includes(mode) ? `dist-${mode}` : 'dist',
     // Fonts and pictures stay files: the page's policy allows no data: fonts.
     assetsInlineLimit: 0,
     // One file, on purpose: the first screen needs React and Firebase both (scripts/size.ts).

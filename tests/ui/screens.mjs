@@ -45,18 +45,23 @@ const SCREENS = [
     },
   ],
 ];
+const MOCKED_SCREENS = SCREENS.map(([name, query, options, then]) => [
+  name,
+  async (ctx) => {
+    const p = await open(query, { ...options, ctx });
+    await then?.(p);
+    return p;
+  },
+]);
 const DEVICES = {
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 },
   desktop: { viewport: { width: 1280, height: 800 } },
 };
 
-async function screen([name, query, options, then], device, colorScheme, locale) {
+/** `show` opens the screen, in the browser context it is given. */
+async function look([name, show], device, colorScheme, locale) {
   const where = `${name}, ${device}, ${colorScheme}, ${locale}`;
-  const p = await open(query, {
-    ...options,
-    ctx: { ...DEVICES[device], colorScheme, locale, reducedMotion: 'reduce' },
-  });
-  await then?.(p);
+  const p = await show({ ...DEVICES[device], colorScheme, locale, reducedMotion: 'reduce' });
   await settled(p);
   const found = [...(await axe(p)), ...p.errors];
   if (!(await noOverflow(p))) found.push('wider than the screen');
@@ -70,16 +75,16 @@ async function screen([name, query, options, then], device, colorScheme, locale)
 }
 
 /** On one device: a process of its own (screens-phone.mjs, screens-desktop.mjs). */
-export async function everyScreen(device) {
+export async function everyScreen(device, screens = MOCKED_SCREENS) {
   console.log(`— every screen, ${device}`);
-  const all = SCREENS.flatMap((s) =>
+  const all = screens.flatMap((s) =>
     ['light', 'dark'].flatMap((c) => ['he-IL', 'en-US'].map((l) => [s, device, c, l])),
   );
   await Promise.all(
     Array.from({ length: 3 }, async () => {
       for (let next = all.shift(); next; next = all.shift()) {
         const now = next;
-        await scenario(() => screen(...now));
+        await scenario(() => look(...now));
       }
     }),
   );

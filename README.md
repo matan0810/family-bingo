@@ -22,8 +22,8 @@ Node 22; the rules' tests also need Java.
 - `npm run worker:test`: a whole game on the server, on Cloudflare's own engine on this machine;
   `npm run worker:build` checks that the server bundles.
 - `npm run build`: what the site serves, into `dist/`; `npm run size` checks it stays light.
-- `npm run e2e`: the browser test, after a build; `npm run e2e -- rating play` runs some of it, and
-  `SHOTS=<folder>` with `screens-phone` or `screens-desktop` saves a picture of every screen.
+- `npm run e2e`: the browser test, after a build; `npm run e2e -- rating play` runs some of it (`group-…` and `sign-in` are the site on the real server, in memory), and
+  `SHOTS=<folder>` with one of the `…screens-…` saves a picture of every screen.
 - `node scripts/brand.ts`: draws the link card and the web manifest from `brand.json`.
 - `npm run bump -- patch|minor|major`: prepare a release.
 
@@ -51,7 +51,8 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 | `shared/`                                               | What the site and the server both use: the game's rules, limits, roles |
 | `worker/`                                               | The server (`DESIGN.md`, section 6), its database and its tests        |
 | `src/game/`                                             | The parsing of the game's data: pure, tested                           |
-| `src/store/`                                            | The state, its selectors, and everything that speaks to Firebase       |
+| `src/store/`                                            | The state, its selectors, what the players do; `backend.ts`, the seam  |
+| `src/firebase/`, `src/server/`                          | What keeps the game: today, and next; a build has one of them          |
 | `src/i18n/`, `src/styles/`, `src/theme/`, `src/router/` | Texts, styles, light and dark, addresses                               |
 | `public/`                                               | The service worker, the icons, the link card, the manifest             |
 | `firestore.rules`                                       | The database's rules; `FAMILY_CODE` in it is a placeholder             |

@@ -296,9 +296,9 @@ The move to the owner's standard goes in stages, each released only on the owner
    fonts served by the site, a Content Security Policy, English, and a choice of light or dark:
    on `dev`.
 4. The server: a Cloudflare Worker with D1, Google sign-in and groups, as in Douze (the owner,
-   2026-12-24), live updates through a Durable Object, an audit log: on `dev`, not deployed. The
-   site's side of it (sign-in, groups, the invite, the log) is still to be built.
-5. The switch: the data brought over, Firebase read-only for one release, then off.
+   2026-12-24), live updates through a Durable Object, an audit log; and the site's side of it (sign-in, groups, the
+   invite, the log): on `dev`, not deployed and not switched on.
+5. The switch: `api` in `package.json` filled in, the data brought over, Firebase read-only for one release, then off.
 
 Rules above that do not hold yet, and the stage that brings them:
 
@@ -327,11 +327,17 @@ Rules above that do not hold yet, and the stage that brings them:
   action in `store/` (one module per area), outside React, using `strings()` for its messages.
 - **A value kept outside React** (the state, the address, the toast) is made with `createValue()` in
   `hooks/value.ts`; no module keeps listeners of its own.
-- **`store/firebase.ts`** is the only module that imports Firebase. `vite build --mode mock` puts
+- **The backend.** `store/backend.ts` says what keeps the game must give; `src/firebase/` gives it
+  today and `src/server/` next. `@backend` is the one a build is made with: the server when
+  `package.json`'s `api` (or `API_URL`) is set. Nothing else imports from either folder.
+- **`src/server/`:** `read.ts` checks every answer, `state.ts` turns a group into the state (names for
+  ids, stand-ins for what is only counted), `group.ts` reads and sends (in order, the last answer
+  wins), `live.ts` follows. A new field of an answer goes in `shared/view.ts` and `read.ts` both.
+- **`firebase/firebase.ts`** is the only module that imports Firebase. `vite build --mode mock` puts
   `tests/ui/mock.js` in its packages' place.
 - **What comes from outside** passes `game/parse.ts`. Times keep the very object that came: the
   rules compare them when they are written back. An undefined field is never written.
-- **Writes** go through `store/write.ts` (`set`, `remove`, `inBatch`), which shows a toast on failure
+- **Writes** to Firestore go through `firebase/write.ts` (`set`, `remove`, `inBatch`), which shows a toast on failure
   and resolves to whether it worked. One batch for a change of several documents.
 - **The game's logic** goes in `game/logic.ts`, pure, with a unit test; randomness comes in.
 - **`router/route.ts`**: what opens over the game has an address (`DESIGN.md`, section 4) and closes
@@ -372,8 +378,9 @@ Rules above that do not hold yet, and the stage that brings them:
 - `worker/test/`: the Worker on Node's SQLite, through its addresses (`family.ts` opens a group).
   `tests/worker/run.mjs` plays a game on Cloudflare's engine, for what only it can show.
 - `tests/ui/`: `run.mjs` runs each file of `scenarios/` in a process and a browser of its own, a few
-  at a time, on `harness.mjs`, which serves the mocked build and the one that ships. A new screen or
-  dialog is added to `screens.mjs`: axe and overflow, in both themes, languages and sizes. Every page
+  at a time, on `harness.mjs`, which serves the mocked build and the one that ships. `server.mjs` serves the
+  build for the server, with the real Worker in memory and a stand-in for Google. A new screen or
+  dialog is added to `screens.mjs` (`groupScreens.mjs` for the server's): axe and overflow, in both themes, languages and sizes. Every page
   also fails on an error or on anything the Content Security Policy blocked.
 - Wait with `settled(p)`: everything the mock had to send has come, and the page has painted.
 - **No hardcoded test data.** Names, roles, titles, codes, predictions, ratings and history live only in `tests/fixtures.mjs` (made-up names, not the family), which the mock and every suite import. Values the app owns are read from it by `tests/source.mjs`. Every expectation (counts, who sees what) is computed from these, never typed in. Don't write test counts in the docs either.

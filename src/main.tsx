@@ -1,3 +1,4 @@
+// First: a backend's own styles (src/server/) come after these.
 import './styles/index.css';
 import { backend } from '@backend';
 import { StrictMode } from 'react';

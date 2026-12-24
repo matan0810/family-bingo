@@ -14,8 +14,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 - A choice of light or dark, in the settings; until then the site follows the device.
 - A link card: a chat shows the game's name and picture for its address.
 - The phone's back button closes the settings and "how to play".
-- The server of the game's next stage: sign-in with Google, a group for each family, roles, a log
-  and live updates. Nothing uses it yet; the game stays on Firebase.
+- The game's next stage, server and site: sign-in with Google, a group for each family with its
+  invite link, roles, a log and live updates. Built and not switched on: the game stays on Firebase.
 
 ### Changed
 
@@ -25,6 +25,7 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ### Fixed
 
+- A long game title wraps on the welcome screen, instead of running off it.
 - A long message at the bottom of the screen wraps, instead of running off it.
 - Installing the game no longer clears the offline copies of the owner's other sites.
 - The cards show the last wording of a prediction, not the one a rater read before it was changed.

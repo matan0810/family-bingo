@@ -49,6 +49,12 @@ The admin can move backwards with a confirmation each time: rate → entry, entr
 `#/welcome` (the logo), `#/how` (how to play) and `#/settings`, with a tab each: `/me`, `/admin`,
 `/game`. A cell, an emoji or a wording is chosen in a dialog with no address.
 
+On the server (section 6) there are also `#/groups` (my groups) and `#/groups/new`,
+`#/join/<group>/<secret>` (an invite: kept on the device and at once replaced by `#/join`, so the
+secret stays out of the history and of the way to Google) and `#/signed-in`, where Google's sign-in
+comes back. `#/` is then the game of the group last opened here; with none it is my groups, and with
+one group only, that group.
+
 ## 5. People and settings
 
 - **No names or codes are hard-coded** in the code, the rules or UI text. Title, players, founders and admins all live in `config/settings` (`{title, players, founders, admins}`). A game without a title shows the site's name.
@@ -70,8 +76,8 @@ The admin can move backwards with a confirmation each time: rate → entry, entr
 
 ## 6. The server
 
-The next home of the game (issue #1), by the template's `SERVER.md`. It is built and tested, and
-nothing uses it until stage 5 (`CLAUDE.md`, section 13): until then sections 3 to 5 are what is live.
+The next home of the game (issue #1), by the template's `SERVER.md`. The server and the site's
+side of it are built and tested, and nothing uses them until stage 5 (`CLAUDE.md`, section 13): until then sections 3 to 5 are what is live.
 The game's rules are section 3's, with the changes below.
 
 **Who.** Everyone signs in with Google. A family is a _group_, opened by one person, its _owner_,
@@ -105,7 +111,13 @@ server's: nobody can claim one.
 **Moving on.** Each write is for a phase, and is refused whole if the game has left it, even in the
 middle of the request. Moving names the phase the person saw, so two admins cannot undo each other.
 
-**Without reception** nothing can be marked (the owner, 2026-11-27).
+**Without reception** nothing can be marked (the owner, 2026-11-27). The game still opens as it was
+last seen on the device, and the header says there is no reception.
+
+**The group's tab** is for everyone, and shows each only what their role may do: who is in it; for
+admins the log; for the owner the name, the invite, the members and, folded, the danger zone, where
+a wipe takes the group's name, typed. An invite's link is known only on the device that made it (the
+server keeps its hash): elsewhere the owner makes a new one, which ends the last.
 
 **Live.** A group's devices hold an open connection to its room, which only says that something
 changed; each then reads the group again as its person may see it. A rater's stars are told once,

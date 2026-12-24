@@ -23,4 +23,5 @@ export const parts: Parts = {
   GameTab,
   gameTabName: (t) => t.tabs.game,
   maySeeGameTab: (s) => isFounder(s, s.me),
+  mayFree: () => true,
 };
