@@ -223,6 +223,8 @@ and checked by a test, and is shown in the interface.
 A release is a push to `master` whose version has no tag yet. After the deploy, the deploy
 workflow tags the commit `vX.Y.Z` and publishes a GitHub release with the version's
 CHANGELOG section. Tags are created only by that workflow; never push one by hand.
+The workflow's token cannot tag an old commit whose workflow files differ from today's: such a
+past release is reported and skipped, and the owner creates it once, in the browser.
 
 **Before:** CI on `dev` is green; `## [Unreleased]` describes everything in
 `git log origin/master..origin/dev`, plus any lines marked live without a version (if it
