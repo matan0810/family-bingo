@@ -8,6 +8,25 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Added
+
+- Sign-in with Google, instead of the family code: a name belongs to its person, on any phone.
+- Groups: whoever opens one invites the family with a link, chooses who else runs the game, and can
+  hand the group over. A person can be in several.
+- A log of who did what in the group, for those who run it.
+
+### Changed
+
+- The game moved from Firebase to a server of its own, and starts there anew. What was in Firebase
+  stays there.
+- With no reception the card opens as it was last seen, and marking waits for reception.
+- The site's code is half the size to download.
+
+### Security
+
+- Each player is sent only what they may see, and only the server says who won and when.
+- The page speaks only to the game's server.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

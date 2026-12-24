@@ -20,6 +20,10 @@ export const pageCheck: Check = (status, body) =>
       ? undefined
       : 'answered with another page';
 
+/** The server's `/health` (worker/src/health.ts). */
+export const serverCheck: Check = (status, body) =>
+  status === 200 && body.includes('"ok":true') ? undefined : `answered ${status}`;
+
 /** What to do with the outage's issue: open one, close the open one, or nothing. */
 export const nextStep = (down: boolean, open: boolean): 'open' | 'close' | 'none' =>
   down === open ? 'none' : down ? 'open' : 'close';
@@ -31,9 +35,12 @@ export interface Target {
 }
 
 /** What to ask for: nothing before the first release, when there is no site yet. */
-export function targets(pkg: { version: string; homepage: string }): Target[] {
+export function targets(pkg: { version: string; homepage: string; api: string }): Target[] {
   if (pkg.version === '0.0.0') return [];
-  return [{ name: 'The site', url: `${pkg.homepage.replace(/\/$/, '')}/`, check: pageCheck }];
+  return [
+    { name: 'The site', url: `${pkg.homepage.replace(/\/$/, '')}/`, check: pageCheck },
+    { name: 'The server', url: `${pkg.api}/health`, check: serverCheck },
+  ];
 }
 
 async function problemOf({ name, url, check }: Target): Promise<string[]> {

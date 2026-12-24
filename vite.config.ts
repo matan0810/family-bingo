@@ -11,12 +11,13 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 const { name, version } = pkg;
 
 /**
- * The game's own server: package.json's `api`, empty until the switch to it (CLAUDE.md, section
- * 13), or API_URL for a build against another one (the browser test's local Worker). With it the
- * game is kept there (src/server/); without it, on Firebase (src/firebase/).
+ * The game's own server: package.json's `api`, or API_URL for a build against another one (the
+ * browser test's local Worker). With it the game is kept there (src/server/); empty, on Firebase
+ * (src/firebase/), the way back (CLAUDE.md, section 13).
  */
-const API_ORIGIN = serverOrigin(process.env.API_URL ?? pkg.api) ?? '';
-if (pkg.api && !API_ORIGIN) throw new Error('package.json: api must be an https address or empty');
+const API = process.env.API_URL ?? pkg.api;
+const API_ORIGIN = serverOrigin(API) ?? '';
+if (API && !API_ORIGIN) throw new Error('package.json: api must be an https address or empty');
 const BACKEND = fileURLToPath(
   new URL(`./src/${API_ORIGIN ? 'server' : 'firebase'}/index.ts`, import.meta.url),
 );

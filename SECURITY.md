@@ -1,8 +1,9 @@
 # Security
 
 What there is to protect, what the site stores and talks to, and how each threat is answered.
-Update it whenever any of these change (CLAUDE.md, section 4). The move to a server of our own
-(issue #1) replaces most of this file.
+Update it whenever any of these change (CLAUDE.md, section 4). The game is kept on the owner's server;
+what is said of Firestore and its rules is about the way back to Firebase (CLAUDE.md, section 13),
+and goes with its code.
 
 ## What the site stores on a device
 
@@ -17,7 +18,7 @@ Update it whenever any of these change (CLAUDE.md, section 4). The move to a ser
 | Firestore cache         | A copy of the game (IndexedDB), so it opens with no reception |
 | Firebase Auth           | The device's anonymous sign-in                                |
 
-A build for the server (below) saves these instead of the Firebase ones. Signing out removes them:
+The site that ships saves these, and not the Firebase ones. Signing out removes them:
 
 | Name                   | What                                                                    |
 | ---------------------- | ----------------------------------------------------------------------- |
@@ -53,8 +54,7 @@ Old-format items that still have `text` in the item are migrated by their author
 
 ## What the server stores
 
-The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. Not deployed yet, and the
-site that ships does not use it (`CLAUDE.md`, section 13). The tables, and what each holds, are in `worker/migrations/`.
+The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables, and what each holds, are in `worker/migrations/`.
 
 - **Of a person:** a keyed hash of Google's id, and when they were last here. No email, no Google name.
   In a group: the name they typed, their emoji, their role, and what they wrote, rated and marked.
@@ -80,11 +80,12 @@ Accepted: a live ticket works more than once within its minute, and tells only t
 
 ## Hosts
 
-| Host                                                                                       | Why                                   | Until   |
-| ------------------------------------------------------------------------------------------ | ------------------------------------- | ------- |
-| `firestore.googleapis.com`, `identitytoolkit.googleapis.com`, `securetoken.googleapis.com` | The game's data and anonymous sign-in | Stage 5 |
+| Host                                                                                       | Why                                   | Until         |
+| ------------------------------------------------------------------------------------------ | ------------------------------------- | ------------- |
+| `firestore.googleapis.com`, `identitytoolkit.googleapis.com`, `securetoken.googleapis.com` | The first game's data and its sign-in | Its code goes |
 
-A build with `api` in `package.json` speaks to that host alone, over https and wss, and to none of these.
+These three are only for a build with an empty `api` in `package.json`. The site that ships speaks to
+`family-bingo-api.mey-apps.workers.dev` alone, over https and wss, for the game and the sign-in.
 
 The stages are in `CLAUDE.md`, section 13. A Content Security Policy (`vite.config.ts`) allows the
 site's own files and these three hosts, no inline script and no form; Trusted Types refuse any HTML
@@ -115,14 +116,13 @@ written from script, and any script address but the service worker's.
 | Someone reading guesses about themselves | The rules refuse the text until the game has ended                                                                                                    | rules tests                                                             |
 | A player acting as an admin              | `isAdmin()` and `isFounder()` in the rules                                                                                                            | rules tests                                                             |
 | A forged time of winning                 | Only the server's time is accepted                                                                                                                    | rules tests                                                             |
-| A compromised dependency                 | Few ship (React, Firebase, two fonts), from the lockfile, with no install scripts; `npm audit` in CI; the policy lets the page speak to Firebase only | CI, browser test (`shipped`)                                            |
+| A compromised dependency                 | Few ship (React, two fonts), from the lockfile, with no install scripts; `npm audit` in CI; the policy lets the page speak to the owner's server only | CI, browser test (`shipped`)                                            |
 | A compromised workflow step              | Read-only permissions by default; checkouts keep no token                                                                                             | review                                                                  |
 | A forged release                         | Releases only from the deploy workflow; version, commit and date checked                                                                              | unit (`changelog.test.ts`)                                              |
 
 ## Known limits, accepted
 
-- Anyone with the family code can take over any name, a founder's too, until sign-in with Google
-  (issue #1).
+- Anyone with the family code can take over any name, a founder's too, in the first game, kept in Firebase. Not on the server.
 - The Firebase web key in `src/config.ts` is public by design. It opens nothing by itself: the rules
   and the code do the guarding.
 - Every Pages project of an account shares one origin, and with it `localStorage` and the caches:

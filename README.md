@@ -29,7 +29,7 @@ Node 22; the rules' tests also need Java.
 
 ## The server's one-time setup
 
-In a browser, once. Until it is done the server's deploy is skipped and the site is as it was.
+In a browser, once. Done; kept for the next time.
 The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 
 1. [Google Cloud → Clients](https://console.cloud.google.com/auth/clients), in the project
@@ -52,7 +52,7 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 | `worker/`                                               | The server (`DESIGN.md`, section 6), its database and its tests        |
 | `src/game/`                                             | The parsing of the game's data: pure, tested                           |
 | `src/store/`                                            | The state, its selectors, what the players do; `backend.ts`, the seam  |
-| `src/firebase/`, `src/server/`                          | What keeps the game: today, and next; a build has one of them          |
+| `src/firebase/`, `src/server/`                          | The way back, and what keeps the game now; a build has one of them     |
 | `src/i18n/`, `src/styles/`, `src/theme/`, `src/router/` | Texts, styles, light and dark, addresses                               |
 | `public/`                                               | The service worker, the icons, the link card, the manifest             |
 | `firestore.rules`                                       | The database's rules; `FAMILY_CODE` in it is a placeholder             |

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextStep, pageCheck, targets } from './uptime';
+import { nextStep, pageCheck, serverCheck, targets } from './uptime';
 describe('the uptime check', () => {
   it('takes the site for up only when it is the site', () => {
     expect(pageCheck(200, '<body><div id="root"></div></body>')).toBeUndefined();
@@ -7,10 +7,19 @@ describe('the uptime check', () => {
     expect(pageCheck(404, '<div id="root">')).toBe('answered 404');
   });
 
+  it('takes the server for up only when it says so', () => {
+    expect(serverCheck(200, '{"ok":true}')).toBeUndefined();
+    expect(serverCheck(500, '{"ok":false}')).toBe('answered 500');
+  });
+
   it('asks for nothing before the first release', () => {
     const homepage = 'https://me.github.io/site';
-    expect(targets({ version: '0.0.0', homepage })).toEqual([]);
-    expect(targets({ version: '0.1.0', homepage }).map((t) => t.url)).toEqual([`${homepage}/`]);
+    const api = 'https://api.example.com';
+    expect(targets({ version: '0.0.0', homepage, api })).toEqual([]);
+    expect(targets({ version: '0.1.0', homepage, api }).map((t) => t.url)).toEqual([
+      `${homepage}/`,
+      `${api}/health`,
+    ]);
   });
 
   it('opens one issue for an outage and closes it once over', () => {

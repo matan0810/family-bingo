@@ -34,7 +34,7 @@ const ALL = [
 const AT_ONCE = 4;
 /** The builds the scenarios open, besides the one that ships: on invented data, and on a server. */
 const BUILDS = [
-  ['mock', {}],
+  ['mock', { API_URL: '' }],
   ['api', { API_URL: 'http://localhost:65001' }],
 ];
 const only = process.argv.slice(2);

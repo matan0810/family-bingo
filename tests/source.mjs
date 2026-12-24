@@ -9,7 +9,7 @@ const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf
 export const RULES = read('firestore.rules');
 export const EMOJIS = LOOKS.map(([emoji]) => emoji);
 export const BRAND = JSON.parse(read('brand.json'));
-export const { version: VERSION, homepage: HOMEPAGE } = JSON.parse(read('package.json'));
+export const { version: VERSION, homepage: HOMEPAGE, api: API } = JSON.parse(read('package.json'));
 
 const found = (pattern) => {
   const match = RULES.match(pattern);

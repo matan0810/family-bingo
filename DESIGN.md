@@ -50,7 +50,7 @@ The admin can move backwards with a confirmation each time: rate → entry, entr
 `#/welcome` (the logo), `#/how` (how to play) and `#/settings`, with a tab each: `/me`, `/admin`,
 `/game`. A cell, an emoji or a wording is chosen in a dialog with no address.
 
-On the server (section 6) there are also `#/groups` (my groups) and `#/groups/new`,
+There are also `#/groups` (my groups) and `#/groups/new`,
 `#/join/<group>/<secret>` (an invite: kept on the device and at once replaced by `#/join`, so the
 secret stays out of the history and of the way to Google) and `#/signed-in`, where Google's sign-in
 comes back. `#/` is then the game of the group last opened here; with none it is my groups, and with
@@ -77,9 +77,9 @@ one group only, that group.
 
 ## 6. The server
 
-The next home of the game (issue #1), by the template's `SERVER.md`. The server and the site's
-side of it are built and tested, and nothing uses them until stage 5 (`CLAUDE.md`, section 13): until then sections 3 to 5 are what is live.
-The game's rules are section 3's, with the changes below.
+The home of the game, by the template's `SERVER.md`. The game's rules are section 3's, with the
+changes below. Section 5 is Firebase's, and goes with its code; where the two differ, this section
+is what is live.
 
 **Who.** Everyone signs in with Google. A family is a _group_, opened by one person, its _owner_,
 who invites the others with a link. A person types their name on joining; a name someone holds is

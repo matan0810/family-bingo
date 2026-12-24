@@ -298,18 +298,19 @@ The move to the owner's standard goes in stages, each released only on the owner
 4. The server: a Cloudflare Worker with D1, Google sign-in and groups, as in Douze (the owner,
    2026-12-24), live updates through a Durable Object, an audit log; and the site's side of it (sign-in, groups, the
    invite, the log): on `dev`, not deployed and not switched on.
-5. The switch: `api` in `package.json` filled in, the data brought over, Firebase read-only for one release, then off.
+5. The switch: `api` in `package.json` filled in. The first game's data stays in Firebase, not
+   brought over and not deleted (nobody was playing; the owner, 2026-12-24). Firebase's code and
+   tests stay for one release, so that emptying `api` is the way back, and then go.
 
 Rules above that do not hold yet, and the stage that brings them:
 
-- Hosts outside the site: Firebase (`SECURITY.md`; stage 5).
 - `LEGACY` in `src/config.ts` holds real first names, the seed of the first game. It goes with
-  Firebase (stage 5). Add no more names.
+  Firebase's code (after stage 5). Add no more names.
 
 ### Facts
 
-- **Stack:** React 19, strict TypeScript, Vite; plain CSS. Data: Firebase 11 (project
-  `family-bingo-4c8e7`), from npm. Node 22 (`.nvmrc`); the rules' tests need Java.
+- **Stack:** React 19, strict TypeScript, Vite; plain CSS. Data: the Worker `family-bingo-api` with D1; until its code
+  goes, also Firebase 11 (project `family-bingo-4c8e7`), which the built site does not hold. Node 22 (`.nvmrc`); the rules' tests need Java.
 - **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `master`.
   Settings → Pages → Source is **GitHub Actions**.
 - **Commands:** in `README.md`. Beyond section 7, CI also runs `npm run rules` and
@@ -327,8 +328,8 @@ Rules above that do not hold yet, and the stage that brings them:
   action in `store/` (one module per area), outside React, using `strings()` for its messages.
 - **A value kept outside React** (the state, the address, the toast) is made with `createValue()` in
   `hooks/value.ts`; no module keeps listeners of its own.
-- **The backend.** `store/backend.ts` says what keeps the game must give; `src/firebase/` gives it
-  today and `src/server/` next. `@backend` is the one a build is made with: the server when
+- **The backend.** `store/backend.ts` says what keeps the game must give; `src/server/` gives it
+  now and `src/firebase/` did before. `@backend` is the one a build is made with: the server when
   `package.json`'s `api` (or `API_URL`) is set. Nothing else imports from either folder.
 - **`src/server/`:** `read.ts` checks every answer, `state.ts` turns a group into the state (names for
   ids, stand-ins for what is only counted), `group.ts` reads and sends (in order, the last answer
@@ -359,7 +360,7 @@ Rules above that do not hold yet, and the stage that brings them:
 - **What a person may see** is decided in `view.ts` alone; every answer about a group is made there.
 - **A column that refers to a person** needs a line in `forgetUsers` (`me.ts`).
 - **Migrations are append-only** once deployed.
-- Until stage 5, a rule of the game that changes is changed in `firestore.rules` and here both.
+- Until Firebase's code goes, a rule of the game that changes is changed in `firestore.rules` and here both.
 
 ### Style
 
