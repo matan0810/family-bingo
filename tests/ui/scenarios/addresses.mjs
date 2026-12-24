@@ -1,10 +1,10 @@
 // The addresses and the back button, the theme, the language, and what an earlier version saved.
-import { ROLE } from '../../fixtures.mjs';
-import { check, choice, devices, isOpen, open, scenario, settled, sheet } from '../harness.mjs';
+import { check, choice, devices, done, isOpen, scenario, settled, sheet } from '../harness.mjs';
+import { open } from '../server.mjs';
 
 console.log('— addresses, theme, language, upgrade');
 await scenario(async () => {
-  const p = await open('m=entry', { ctx: devices['Pixel 7'] });
+  const p = await open('entry', { ctx: devices['Pixel 7'] });
   await sheet(p, 'game');
   await p.goBack();
   await settled(p);
@@ -13,33 +13,23 @@ await scenario(async () => {
     !(await isOpen(p, 'setDlg')) && (await p.isVisible('#add')),
   );
   await sheet(p, 'game');
-  await p.fill('#cfgTitle', 'x');
-  p.refuse = true;
-  await p.goBack();
-  await settled(p);
-  check(
-    '…but asks first about unsaved changes',
-    (await isOpen(p, 'setDlg')) && (await p.inputValue('#cfgTitle')) === 'x',
-  );
   await p.keyboard.press('Escape');
   await settled(p);
-  check('Escape asks too, and closes', !(await isOpen(p, 'setDlg')));
-  await sheet(p, 'game');
-  check('…and what was not saved is gone', (await p.inputValue('#cfgTitle')) === '');
-  await p.click('[data-tab="me"]');
+  check('Escape closes them too', !(await isOpen(p, 'setDlg')));
+  await sheet(p, 'me');
   await p.click('[data-set="howto"]');
   await settled(p);
+  check('how to play opens from the settings', await isOpen(p, 'howDlg'));
   await p.goBack();
   await settled(p);
   check(
-    'how to play, opened from the settings, closes back to the game',
+    '…and closes back to the game',
     !(await isOpen(p, 'howDlg')) && !(await isOpen(p, 'setDlg')),
   );
-  check('no page errors', !p.errors.length, p.errors);
-  await p.context().close();
+  await done(p);
 });
 await scenario(async () => {
-  const p = await open('m=play', { ctx: { colorScheme: 'light' } });
+  const p = await open('play', { ctx: { colorScheme: 'light' } });
   const dark = () => p.evaluate(() => document.documentElement.hasAttribute('data-dark'));
   await sheet(p, 'me');
   await p.click(choice('theme', 2));
@@ -48,25 +38,21 @@ await scenario(async () => {
   check(
     'the language changes at once, direction too',
     (await p.getAttribute('html', 'dir')) === 'ltr' &&
-      (await p.textContent('#setTabs')).includes('Settings'),
+      (await p.textContent('#setTabs')).includes('Group'),
     await p.textContent('#setTabs'),
   );
   await p.reload();
   await settled(p);
   check('both are kept', (await dark()) && (await p.getAttribute('html', 'lang')) === 'en');
-  await p.context().close();
+  await done(p);
 });
 await scenario(async () => {
-  const p = await open('m=entry', {
-    me: null,
-    welcome: true,
-    saved: { 'bingo-me': ROLE.founder, 'bingo-welcome': '1', 'bingo-tab': 'admin' },
+  const p = await open('entry', {
+    saved: { 'bingo-me': 'x', 'bingo-tab': 'admin', 'family-bingo:me': 'x' },
   });
-  check('a phone that played before 0.3.0 goes straight to its game', await p.isVisible('#add'));
-  await sheet(p);
-  const names = await p.evaluate(() =>
-    Object.keys(localStorage).filter((k) => k.startsWith('bingo-')),
+  const old = await p.evaluate(() =>
+    Object.keys(localStorage).filter((k) => /^bingo-|:me$/.test(k)),
   );
-  check('…and the old names are gone', !names.length, names);
-  await p.context().close();
+  check('what versions before the server saved here is gone', !old.length, old);
+  await done(p);
 });

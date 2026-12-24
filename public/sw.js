@@ -1,5 +1,5 @@
 // Service worker: keeps a copy of the site on the device, so the game opens with no reception
-// and can be installed. The game's data is not its business: Firestore keeps its own copy.
+// and can be installed. The game's data is not its business: the site keeps it (src/server/group.ts).
 //
 // - The page is taken from the network when it answers within 2.5 seconds, so a release shows on
 //   the next visit; otherwise the saved copy is used.

@@ -1,22 +1,22 @@
 import type { Status, Win } from './config';
 
-/** A Firestore server time; missing while a write made offline is still on its way. */
+/** A time, as the server told it; null while it is not known. */
 export interface Stamp {
   readonly seconds: number;
 }
 export type MaybeStamp = Stamp | null;
 
-/** config/settings */
+/** The group, by its people's names. */
 export interface Config {
   title: string;
   players: string[];
-  founders: string[];
+  owners: string[];
   admins: string[];
 }
 
 /**
- * items/{id}. `about` is [subject, ...involved], or [] for a general event. `text` only on a
- * prediction of the first version, until its author's device moves it (store/predictions.ts).
+ * A prediction. `about` is [subject, ...involved], or [] for a general event. `text` only where
+ * this player may read it.
  */
 export interface Item {
   id: string;

@@ -1,6 +1,5 @@
 import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { CARD, CARD_SIZE, readBrand } from './scripts/brandFacts.ts';
@@ -10,26 +9,12 @@ import { POLICY } from './src/serviceWorker.ts';
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 const { name, version } = pkg;
 
-/**
- * The game's own server: package.json's `api`, or API_URL for a build against another one (the
- * browser test's local Worker). With it the game is kept there (src/server/); empty, on Firebase
- * (src/firebase/), the way back (CLAUDE.md, section 13).
- */
-const API = process.env.API_URL ?? pkg.api;
-const API_ORIGIN = serverOrigin(API) ?? '';
-if (API && !API_ORIGIN) throw new Error('package.json: api must be an https address or empty');
-const BACKEND = fileURLToPath(
-  new URL(`./src/${API_ORIGIN ? 'server' : 'firebase'}/index.ts`, import.meta.url),
-);
+/** The game's server: package.json's `api`, or API_URL (the browser test's own). */
+const API_ORIGIN = serverOrigin(process.env.API_URL ?? pkg.api);
+if (!API_ORIGIN) throw new Error('package.json: api must be an https address');
 
 /** The outside hosts the page may talk to: where the game is kept, and nothing else. */
-const HOSTS = API_ORIGIN
-  ? [API_ORIGIN, API_ORIGIN.replace(/^http/, 'ws')]
-  : [
-      'https://firestore.googleapis.com',
-      'https://identitytoolkit.googleapis.com',
-      'https://securetoken.googleapis.com',
-    ];
+const HOSTS = [API_ORIGIN, API_ORIGIN.replace(/^http/, 'ws')];
 
 /**
  * What the built page may load and run. GitHub Pages cannot send headers, so the policy is
@@ -143,12 +128,6 @@ function brandMeta(): Plugin {
 // GitHub Pages serves a project site at /<repository>/; package.json's name is the repository.
 const BASE = `/${name}/`;
 
-/** `vite build --mode mock`: the same site on invented data, for the browser test. */
-const MOCK = fileURLToPath(new URL('./tests/ui/mock.js', import.meta.url));
-const mocked = Object.fromEntries(
-  ['app', 'auth', 'firestore'].map((part) => [`firebase/${part}`, MOCK]),
-);
-
 export default defineConfig(({ mode }) => ({
   plugins: [react(), themeInit(), securityMeta(), brandMeta()],
   define: {
@@ -157,12 +136,11 @@ export default defineConfig(({ mode }) => ({
     __SITE_NAME__: JSON.stringify(name),
   },
   base: BASE,
-  resolve: { alias: { '@backend': BACKEND, ...(mode === 'mock' ? mocked : {}) } },
   build: {
-    outDir: ['mock', 'api'].includes(mode) ? `dist-${mode}` : 'dist',
+    outDir: mode === 'api' ? 'dist-api' : 'dist',
     // Fonts and pictures stay files: the page's policy allows no data: fonts.
     assetsInlineLimit: 0,
-    // One file, on purpose: the first screen needs React and Firebase both (scripts/size.ts).
+    // One file, on purpose: the first screen needs all of it (scripts/size.ts).
     chunkSizeWarningLimit: 800,
   },
   test: { environment: 'node' },

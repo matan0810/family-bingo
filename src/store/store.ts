@@ -1,9 +1,8 @@
 /**
- * The app's state: one object, never changed in place. Firestore's listeners (data.ts) and the
+ * The app's state: one object, never changed in place. The group (server/group.ts) and the
  * actions replace parts of it with update(); components read it with useGame().
  */
 import { type Tuning, type Win } from '../../shared/game/config';
-import { LEGACY } from '../config';
 import type {
   Config,
   Game,
@@ -14,9 +13,7 @@ import type {
   Rating,
   Suggestion,
 } from '../../shared/game/types';
-import { readSaved, writeSaved } from '../hooks/storage';
 import { createValue } from '../hooks/value';
-import { SAVED } from '../saved';
 
 /** The dialog open over the screen. The settings and how to play have addresses instead. */
 export type OpenDialog =
@@ -29,23 +26,15 @@ export interface Nudge {
 
 export interface State {
   // This device
-  /** The name it plays as. */
+  /** Whether an account is signed in. */
+  signedIn: boolean;
+  /** The name I play as in the group. */
   me: string | null;
-  /** Its anonymous sign-in. */
-  uid: string | null;
-  /** Whether it entered the family code. */
-  member: boolean;
-  /** The name recorded in members/{uid}, by which the rules know the player. */
-  memberName: string | null;
-  welcomed: boolean;
-  /** The code of a connection error that leaves nothing to show. */
-  failure: string | null;
-  wrongCode: boolean;
   /** What is on screen may be old: the server could not be reached. */
   offline: boolean;
 
-  // The shared game (Firestore)
-  /** Every source has delivered at least once. */
+  // The group's game (server/state.ts)
+  /** It has come. */
   live: boolean;
   config: Config;
   items: Item[];
@@ -56,17 +45,14 @@ export interface State {
   ratings: Rating[];
   pastGames: PastGame[];
   events: Record<string, MarkEvent>;
-  /** Which device (uid) holds each name. */
+  /** The names someone has joined by, with the member's id. */
   claims: Record<string, string>;
-  /** Suggested wordings: for this device's predictions, and sent from it. */
+  /** Suggested wordings: for my predictions, and those I sent. */
   suggestionsIn: Suggestion[];
   suggestionsOut: Suggestion[];
-  /** Texts of predictions by id, fetched one by one: 'loading', or null when not readable. */
-  texts: Record<string, { text: string | null } | 'loading'>;
-
   /**
    * What the server tells instead of what this player may not see: how far each rater has come,
-   * and the average stars the cards are drawn by. Null where everything is here to count.
+   * and the average stars the cards are drawn by.
    */
   hidden: {
     progress: Record<string, { done: number; total: number }>;
@@ -85,16 +71,11 @@ export interface State {
 export const UNTOLD = '';
 
 export const START: State = {
+  signedIn: false,
   me: null,
-  uid: null,
-  member: false,
-  memberName: null,
-  welcomed: false,
-  failure: null,
-  wrongCode: false,
   offline: false,
   live: false,
-  config: LEGACY,
+  config: { title: '', players: [], owners: [], admins: [] },
   items: [],
   game: { status: 'entry', cards: {} },
   marks: {},
@@ -105,7 +86,6 @@ export const START: State = {
   claims: {},
   suggestionsIn: [],
   suggestionsOut: [],
-  texts: {},
   hidden: null,
   dialog: null,
   nudges: [],
@@ -116,17 +96,5 @@ const state = createValue(START);
 export const { get: getState, subscribe, useValue: useGame } = state;
 export const update = (change: Partial<State>) => state.set({ ...state.get(), ...change });
 
-/** What this device remembers. */
-export const readDevice = () =>
-  update({ me: readSaved(SAVED.me), welcomed: readSaved(SAVED.welcomed) !== null });
-
-export function setMe(me: string | null) {
-  writeSaved(SAVED.me, me);
-  update({ me });
-}
-export function setWelcomed() {
-  writeSaved(SAVED.welcomed, '1');
-  update({ welcomed: true });
-}
 export const openDialog = (dialog: OpenDialog) => update({ dialog });
 export const closeDialog = () => update({ dialog: null });

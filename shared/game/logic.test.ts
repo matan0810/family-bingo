@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BINGO_AT,
   ITEMS as RAW,
   PLAYERS,
   PLAY_AT,
@@ -12,11 +11,14 @@ import {
 } from '../../tests/fixtures.mjs';
 import { EMOJIS, GOOD, SIZES, TUNE, type Level } from './config';
 import * as L from './logic';
-import { parseItem } from '../../src/game/parse';
 import type { Cards, Item } from './types';
 
 // What the tests know comes from the shared fixtures; randomness is seeded, so every run is the same.
-const ITEMS = RAW.flatMap((i) => parseItem(i.id, i) ?? []);
+const ITEMS: Item[] = RAW.map((i) => ({
+  ...i,
+  weight: 1,
+  at: { seconds: i.at },
+}));
 const byId = new Map(ITEMS.map((i) => [i.id, i]));
 const item = (id: string): Item => {
   const found = byId.get(id);
@@ -64,13 +66,6 @@ describe('who is in a prediction', () => {
     const all = PLAYERS.map((p) => looks[p] ?? L.autoEmoji(p, PLAYERS, looks));
     expect(new Set(all).size).toBe(PLAYERS.length);
   });
-
-  it('finds names that left the game and still have data', () => {
-    const rest = PLAYERS.filter((p) => p !== ROLE.removed);
-    expect(L.formerPlayers(ITEMS, {}, {}, rest)).toEqual([ROLE.removed]);
-    expect(L.formerPlayers([], { a: {} }, { b: '🚀' }, PLAYERS)).toEqual(['a', 'b']);
-    expect(L.formerPlayers(ITEMS, {}, {}, PLAYERS)).toEqual([]);
-  });
 });
 
 describe('lines, bingo and places', () => {
@@ -84,7 +79,7 @@ describe('lines, bingo and places', () => {
   });
 
   it.each(SIZES)('knows a bingo and a full card of %i', (n) => {
-    const card = cardFor(ROLE.founder, n);
+    const card = cardFor(ROLE.owner, n);
     const cells = range(n).map((k) => k * n + k);
     const diagonal = card.filter((_, k) => cells.includes(k));
     expect([...L.bingoCells(card, new Set(diagonal), n)].sort((a, b) => a - b)).toEqual(cells);
@@ -116,7 +111,7 @@ describe('lines, bingo and places', () => {
   it('puts a bingo whose time is still on its way after those with a time', () => {
     const marks = {
       a: { marked: ['x'], bingo: true, bingoAt: null },
-      b: { marked: ['x'], bingo: true, bingoAt: at(BINGO_AT) },
+      b: { marked: ['x'], bingo: true, bingoAt: at(50) },
     };
     expect(L.scoreRows(['a', 'b'], marks, 'line').map((r) => r.p)).toEqual(['b', 'a']);
   });

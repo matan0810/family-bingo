@@ -2,30 +2,26 @@
 import { PLAYERS as P, ROLE } from '../../fixtures.mjs';
 import { EMOJIS, VERSION } from '../../source.mjs';
 import {
-  check,
   ME,
-  open,
-  ready,
-  writes,
-  sheet,
+  check,
   closeSheet,
-  scenario,
   done,
   isOpen,
+  ready,
+  scenario,
   settled,
+  sheet,
 } from '../harness.mjs';
+import { open, row } from '../server.mjs';
+
+const tabs = (p) =>
+  p.locator('#setTabs [data-tab]:visible').evaluateAll((b) => b.map((x) => x.dataset.tab));
 
 console.log('— settings, dialogs, emoji, logo');
 await scenario(async () => {
-  const p = await open('m=entry');
+  const p = await open('entry');
   await p.click('#who');
   check('settings open from the header', await isOpen(p, 'setDlg'));
-  check(
-    'settings items (my tab)',
-    JSON.stringify(await p.locator('#setMenu [data-set]').allTextContents()) ===
-      JSON.stringify(['🎨 שינוי אימוג׳י', '❓ איך משחקים?', '🔄 החלפת שחקן', '🚪 התנתקות']),
-    await p.locator('#setMenu [data-set]').allTextContents(),
-  );
   check(
     'the version is shown in the settings',
     (await p.locator('#version').textContent()) === `v${VERSION}`,
@@ -47,10 +43,9 @@ await scenario(async () => {
   );
   const free = EMOJIS[P.length]; // nobody has it: players get emojis by their place in the list
   await p.click(`[data-e="${free}"]`);
-  check(
-    'emoji saved to looks/{me}',
-    (await writes(p)).some(([r, d]) => r === `looks/${ME}` && d.e === free),
-  );
+  await settled(p);
+  const { emoji } = row('SELECT emoji FROM members WHERE id = ?', p.game.who[ME].id);
+  check('the emoji is kept', emoji === free, emoji);
   await p.click('[data-act="howto"]');
   check(
     'how-to opens as a dialog with steps',
@@ -70,17 +65,15 @@ await scenario(async () => {
   await done(p);
 });
 // one settings sheet: a tab per role, and nothing about running the game on the page itself
-const tabs = (p) =>
-  p.locator('#setTabs [data-tab]:visible').evaluateAll((b) => b.map((x) => x.dataset.tab));
 await scenario(async () => {
-  const p = await open('m=entry', { once: true });
+  const p = await open('entry');
   check(
     'no admin panel on the page',
     !(await p.locator('#app [data-act=rate], #app .stepper').count()),
   );
   await sheet(p);
   check(
-    'founder: my tab, running the game, game settings',
+    'an admin: my tab, running the game, the group',
     JSON.stringify(await tabs(p)) === JSON.stringify(['me', 'admin', 'game']),
   );
   await sheet(p, 'admin');
@@ -88,7 +81,7 @@ await scenario(async () => {
     'the admin tab shows only its own pane',
     (await p.isVisible('#adm .stepper')) &&
       !(await p.isVisible('#setMenu')) &&
-      !(await p.isVisible('#cfgTitle')),
+      !(await p.isVisible('#grp')),
   );
   await closeSheet(p);
   await p.reload();
@@ -96,73 +89,15 @@ await scenario(async () => {
   await p.click('#who');
   await settled(p);
   check('the last tab is remembered on this device', await p.isVisible('#adm .stepper'));
-  await sheet(p, 'game');
-  await p.fill('#cfgTitle', 'x');
-  p.refuse = true;
-  await p.click('#setDlg .dlg-head .x');
-  await settled(p);
-  check('closing with unsaved game settings asks first, and can stay', await isOpen(p, 'setDlg'));
-  await sheet(p, 'me');
-  p.refuse = true;
-  await p.click('[data-set="howto"]');
-  await settled(p);
-  check(
-    '…also when leaving through my tab',
-    (await isOpen(p, 'setDlg')) && !(await isOpen(p, 'howDlg')),
-  );
   await done(p);
 });
 await scenario(async () => {
-  const p = await open('m=entry&cfg=full', { me: ROLE.admin });
+  const p = await open('entry', { me: ROLE.player });
   await sheet(p);
   check(
-    'extra admin: my tab and running the game, no game settings',
-    JSON.stringify(await tabs(p)) === JSON.stringify(['me', 'admin']),
-  );
-  await done(p);
-});
-await scenario(async () => {
-  const p = await open('m=entry', { me: ROLE.player });
-  await sheet(p);
-  check(
-    'a player: just the menu, no tabs',
-    (await p.isVisible('#setMenu')) &&
-      !(await p.isVisible('#setTabs')) &&
+    'a player: my tab and the group',
+    JSON.stringify(await tabs(p)) === JSON.stringify(['me', 'game']) &&
       !(await p.isVisible('#adm')),
   );
-  await done(p);
-});
-await scenario(async () => {
-  const p = await open('m=entry');
-  await p.click('#who');
-  await p.click('[data-set="switch"]');
-  await settled(p);
-  const claims = await p.evaluate(
-    (me) => (sessionStorage.claims || '').split(';').filter((x) => x === me).length,
-    ME,
-  );
-  check(
-    'switch player frees the name (no re-claim)',
-    claims === 0 && !(await p.locator(`[data-me="${ME}"].taken`).count()),
-    claims,
-  );
-  await done(p);
-});
-await scenario(async () => {
-  const p = await open('m=entry', { once: true });
-  await p.click('#who');
-  await p.click('[data-set="logout"]');
-  await p.waitForSelector('#join');
-  const s = await p.evaluate(() => ({
-    del: sessionStorage.del || '',
-    claims: (sessionStorage.claims || '').split(';'),
-    me: localStorage.getItem('family-bingo:me'),
-  }));
-  check(
-    'logout frees the name without re-claiming',
-    s.del.includes(`players/${ME};`) && !s.claims.includes(ME) && s.me === null,
-    s,
-  );
-  check('logout returns to the code screen', await p.isVisible('#join'));
   await done(p);
 });

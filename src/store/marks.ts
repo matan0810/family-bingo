@@ -1,5 +1,5 @@
 /** Marking cells, and the "also on your card" offers. */
-import { backend } from '@backend';
+import * as server from '../server/actions';
 import { cardOf, marksOf } from './select';
 import { getState, update, type State } from './store';
 
@@ -13,7 +13,7 @@ export function toggle(id: string) {
   if (!ids.includes(id)) return;
   // Missing on iPhones, whatever the types say.
   if ('vibrate' in navigator) navigator.vibrate(25);
-  void backend.mark(id, !marksOf(s, me).has(id));
+  void server.mark(id, !marksOf(s, me).has(id));
 }
 
 /** Offered once a cell in each game. */

@@ -38,7 +38,7 @@ function show(next: GroupView) {
   const before = getState();
   view.set(next);
   writeStored(SAVED.view, next);
-  update({ ...stateOf(next, strings().group.former), texts: {}, offline: false });
+  update({ ...stateOf(next, strings().group.former), offline: false });
   if (last?.id !== next.id) return;
   announceGame(before.game, getState().game);
   announceMarks(before.marks, getState().marks);
@@ -122,7 +122,6 @@ export function openGroup(id: string, now?: unknown) {
   follow(id, refresh);
 }
 
-const NOBODY = { title: '', players: [], founders: [], admins: [] };
 /** Stops showing the group on screen. */
 export function leaveGroup() {
   stopFollowing();
@@ -130,8 +129,8 @@ export function leaveGroup() {
   waiting = null;
   view.set(null);
   writeSaved(SAVED.group, null);
-  const { member, offline } = getState();
-  update({ ...START, config: NOBODY, member, offline });
+  const { signedIn, offline } = getState();
+  update({ ...START, signedIn, offline });
 }
 
 /** To the first screen, whatever is open. */

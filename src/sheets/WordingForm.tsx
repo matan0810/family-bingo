@@ -11,7 +11,7 @@ export function WordingForm({ kind, item }: { kind: 'edit' | 'suggest'; item: It
   const { t } = useI18n();
   // Until something is typed, the text itself: it may still be on its way.
   const [typed, setTyped] = useState<string | null>(null);
-  const text = typed ?? textOf(s, item) ?? '';
+  const text = typed ?? textOf(item) ?? '';
   return (
     <>
       <p className="muted" id="editSub">

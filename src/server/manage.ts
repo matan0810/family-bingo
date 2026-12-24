@@ -20,6 +20,13 @@ export function removeMember(m: MemberView) {
   if (window.confirm(strings().group.removeAsk(m.name))) void send('DELETE', `/members/${m.id}`);
 }
 
+/** The name waits for its person, who joins again by the invite. */
+export async function freeName(m: MemberView) {
+  const { group } = strings();
+  if (!window.confirm(group.freeAsk(m.name))) return;
+  if (await send('POST', `/members/${m.id}/release`)) toast(group.freed(m.name));
+}
+
 /** The owner offers, and the other accepts: a group never changes hands by one tap. */
 export function offer(m: MemberView | null) {
   const { group } = strings();

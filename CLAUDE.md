@@ -6,8 +6,7 @@ bingo card as things happen.
 Live at https://matan0810.github.io/family-bingo/.
 
 Sections 1 to 12 are the working method from `matan0810/project-template`, the same in every
-project. **The code is on its way there** (issue #1): where a rule does not hold yet, section 13
-says so, and section 13 wins until then.
+project. Where section 13 says otherwise, it wins.
 
 This file is binding. Follow it on every task, in every session.
 
@@ -286,38 +285,18 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 
 ## 13. This project
 
-### Where it stands
-
-The move to the owner's standard goes in stages, each released only on the owner's order:
-
-1. The win condition, the new card and the one settings sheet: live (0.1.0).
-2. The working method: `dev`, CI, versions, documents: live (0.2.0).
-3. The code: React, strict TypeScript and Vite in the same look; with it the fonts served by the
-   site, a Content Security Policy, English, and a choice of light or dark: live (0.3.0).
-4. The server: a Cloudflare Worker with D1, Google sign-in and groups, as in Douze (the owner,
-   2026-12-24), live updates through a Durable Object, an audit log; and the site's side of it
-   (sign-in, groups, the invite, the log): live (0.3.0 the server, 0.4.0 the site).
-5. The switch: `api` in `package.json` filled in: live (0.4.0). The first game's data is
-   brought over by hand, once, with `scripts/import/` (README.md), and not deleted from Firebase
-   (the owner, 2026-12-24). That tool goes with Firebase's code. Firebase's code and
-   tests stay for one release, so that emptying `api` is the way back, and then go.
-
-Rules above that do not hold yet, and the stage that brings them:
-
-- `LEGACY` in `src/config.ts` holds real first names, the seed of the first game. It goes with
-  Firebase's code (after stage 5). Add no more names.
-
 ### Facts
 
-- **Stack:** React 19, strict TypeScript, Vite; plain CSS. Data: the Worker `family-bingo-api` with D1; until its code
-  goes, also Firebase 11 (project `family-bingo-4c8e7`), which the built site does not hold. Node 22 (`.nvmrc`); the rules' tests need Java.
+- **Stack:** React 19, strict TypeScript, Vite; plain CSS. Data: the Worker `family-bingo-api` with D1 and a
+  Durable Object. Node 22 (`.nvmrc`). The first game was on Firebase (project `family-bingo-4c8e7`,
+  until 0.5.0); its data there is not deleted without the owner's yes.
 - **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `master`.
   Settings → Pages → Source is **GitHub Actions**.
-- **Commands:** in `README.md`. Beyond section 7, CI also runs `npm run rules` and
-  `npm run worker:test`.
+- **Commands:** in `README.md`. Beyond section 7, CI also runs `npm run worker:test`.
 - **The service worker** (`public/sw.js`) keeps the page and its hashed files; there is no list to
-  keep in step. It never touches the Firestore or sign-in APIs, nor another site's caches.
-- **Offline (road trip):** Firestore uses `persistentLocalCache` (multi-tab), so the game opens without reception and offline writes survive the app being closed. Server timestamps are set when a write reaches the server, so a pending `bingoAt` reads as `null`: `toggle` asks for `serverTimestamp()` again instead of writing `null`. An offline bingo is timed when it syncs (accepted: the rules only trust `request.time`).
+  keep in step. It never touches the server's answers, nor another site's caches.
+- **Offline (road trip):** the group as last seen is kept on the device (`SAVED.view`), so the game
+  opens without reception; nothing can be marked until there is one (`DESIGN.md`, section 6).
 - **The home page** of the owner's sites (`matan0810.github.io`) shows `icons/icon-192.png` from
   this site: the file keeps its address.
 
@@ -328,21 +307,13 @@ Rules above that do not hold yet, and the stage that brings them:
   action in `store/` (one module per area), outside React, using `strings()` for its messages.
 - **A value kept outside React** (the state, the address, the toast) is made with `createValue()` in
   `hooks/value.ts`; no module keeps listeners of its own.
-- **The backend.** `store/backend.ts` says what keeps the game must give; `src/server/` gives it
-  now and `src/firebase/` did before. `@backend` is the one a build is made with: the server when
-  `package.json`'s `api` (or `API_URL`) is set. Nothing else imports from either folder.
 - **`src/server/`:** `read.ts` checks every answer, `state.ts` turns a group into the state (names for
   ids, stand-ins for what is only counted), `group.ts` reads and sends (in order, the last answer
   wins), `live.ts` follows. A new field of an answer goes in `shared/view.ts` and `read.ts` both.
-- **`firebase/firebase.ts`** is the only module that imports Firebase. `vite build --mode mock` puts
-  `tests/ui/mock.js` in its packages' place.
-- **What comes from outside** passes `game/parse.ts`. Times keep the very object that came: the
-  rules compare them when they are written back. An undefined field is never written.
-- **Writes** to Firestore go through `firebase/write.ts` (`set`, `remove`, `inBatch`), which shows a toast on failure
-  and resolves to whether it worked. One batch for a change of several documents.
+- **What comes from outside** is parsed: answers and what is saved in `server/read.ts`.
 - **The game's logic** goes in `game/logic.ts`, pure, with a unit test; randomness comes in.
 - **`router/route.ts`**: what opens over the game has an address (`DESIGN.md`, section 4) and closes
-  with `close()`; a screen that must ask before leaving uses `guardLeaving`.
+  with `close()`.
 - **Dialogs:** `components/Dialog.tsx`, a native `<dialog>` with its title and ✕ always in sight; a
   save button sits in a sticky `.row.save`. Questions are the browser's own `confirm` and `prompt`.
 - **Effects** that call a browser function use braces: newer browsers return promises from calls such
@@ -360,7 +331,6 @@ Rules above that do not hold yet, and the stage that brings them:
 - **What a person may see** is decided in `view.ts` alone; every answer about a group is made there.
 - **A column that refers to a person** needs a line in `forgetUsers` (`me.ts`).
 - **Migrations are append-only** once deployed.
-- Until Firebase's code goes, a rule of the game that changes is changed in `firestore.rules` and here both.
 
 ### Style
 
@@ -374,16 +344,16 @@ Rules above that do not hold yet, and the stage that brings them:
 
 ### Tests
 
-- Unit tests (Vitest) sit next to the code; `tests/rules/test.mjs` has allow and deny cases for
-  `firestore.rules`: every rule touched gets both.
+- Unit tests (Vitest) sit next to the code.
 - `worker/test/`: the Worker on Node's SQLite, through its addresses (`family.ts` opens a group).
   `tests/worker/run.mjs` plays a game on Cloudflare's engine, for what only it can show.
 - `tests/ui/`: `run.mjs` runs each file of `scenarios/` in a process and a browser of its own, a few
-  at a time, on `harness.mjs`, which serves the mocked build and the one that ships. `server.mjs` serves the
-  build for the server, with the real Worker in memory and a stand-in for Google. A new screen or
-  dialog is added to `screens.mjs` (`groupScreens.mjs` for the server's): axe and overflow, in both themes, languages and sizes. Every page
-  also fails on an error or on anything the Content Security Policy blocked.
-- Wait with `settled(p)`: everything the mock had to send has come, and the page has painted.
-- **No hardcoded test data.** Names, roles, titles, codes, predictions, ratings and history live only in `tests/fixtures.mjs` (made-up names, not the family), which the mock and every suite import. Values the app owns are read from it by `tests/source.mjs`. Every expectation (counts, who sees what) is computed from these, never typed in. Don't write test counts in the docs either.
+  at a time. `server.mjs` serves the site with the real Worker in memory and a stand-in for Google;
+  `open(phase, …)` writes the fixtures' game to its database and opens it on a phone (`p.game` has
+  its people and ids), and a check reads the page or the database. A new screen or dialog is added
+  to `screens.mjs` (`groupScreens.mjs` for those around the game): axe and overflow, in both themes,
+  languages and sizes. Every page also fails on an error or on anything the Content Security Policy blocked.
+- Wait with `settled(p)`: every request has its answer, and the page has painted.
+- **No hardcoded test data.** Names, roles, titles, codes, predictions, ratings and history live only in `tests/fixtures.mjs` (made-up names, not the family), which every suite imports. Values the app owns are read from it by `tests/source.mjs`. Every expectation (counts, who sees what) is computed from these, never typed in. Don't write test counts in the docs either.
 - Dialogs are accepted; prompts get `p.promptAnswer`, and `p.refuse = true` cancels the next confirm.
-- The mock's fixtures are chosen by the address's query, listed at the top of `tests/ui/mock.js`. Extend the fixtures and the mock when the app reads or writes something new.
+- Extend the fixtures and `game()` in `server.mjs` when the server keeps something new.

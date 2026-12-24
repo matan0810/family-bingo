@@ -5,7 +5,7 @@ import { colorOf, marksOf, sizeOf, who } from '../store/select';
 import { useGame } from '../store/store';
 import { toast } from '../ui/toast';
 
-/** A founder gives one player a new card in the middle of a game. */
+/** The owner gives one player a new card in the middle of a game. */
 export function NewCards({ fold }: { fold: FoldState }) {
   const s = useGame();
   const { t } = useI18n();

@@ -20,7 +20,7 @@ export function Cell({ item, on, inLine }: { item: Item; on: boolean; inLine: bo
       onClick={() => openDialog({ kind: 'cell', id: item.id })}
     >
       <span className="txt" dir="auto">
-        {shownText(s, item, t)}
+        {shownText(item, t)}
       </span>
       <span className="tag" style={{ '--c': whoColor(s, item) }}>
         <i>{whoEmoji(s, item)}</i>

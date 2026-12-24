@@ -24,7 +24,9 @@ await scenario(async () => {
   await sheet(a, 'game');
   check(
     'an admin sees the log too',
-    (await a.locator('#grpLog').count()) === 1 && !(await a.locator('#grpDanger, .inv').count()),
+    (await a.locator('#grpLog').count()) === 1 &&
+      (await a.locator('#grp [data-do="free"]').count()) === FAMILY.length - 2 &&
+      !(await a.locator('#grpDanger, .inv').count()),
   );
 
   const p = await visit({ who: owner, group: g });
@@ -47,6 +49,15 @@ await scenario(async () => {
   await p.click('#grpLog summary');
   await p.waitForSelector('.log li');
   check('the log says it', (await p.textContent('.log li >> nth=0')).includes(player.name));
+
+  const [, , , other] = g.people;
+  await act(other, 'free');
+  check('a name is freed for its person to join again', (await member(other)).waiting === true);
+  await a.click(`[data-member="${player.name}"] summary`).catch(() => undefined);
+  check(
+    '…by an admin only when it is not an admin’s',
+    !(await a.locator(`[data-member="${player.name}"] [data-do="free"]`).count()),
+  );
 
   await p.fill('#grpNew', NEW_PLAYER);
   await p.click('[data-grp="add"]');

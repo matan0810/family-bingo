@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { can, type Role } from '../../shared/capabilities';
 import { MAX_LENGTH, MAX_PLAYERS } from '../../shared/game/config';
-import type { GroupView } from '../../shared/view';
+import type { GroupView, MemberView } from '../../shared/view';
 import { useI18n } from '../i18n/context';
 import { addName, offer } from './manage';
 import { MemberRow } from './MemberRow';
@@ -14,6 +14,12 @@ export function Members({ view, role }: { view: GroupView; role: Role }) {
   const manages = can(role, 'settings.write');
   const writing = view.status === 'entry';
   const room = playing.length < MAX_PLAYERS;
+  // An admin's name is freed by the owner alone.
+  const mayFree = (m: MemberView) =>
+    can(role, 'member.release') &&
+    m.id !== view.me &&
+    !m.waiting &&
+    (m.role === 'member' || (m.role === 'admin' && role === 'owner'));
   const offered = can(role, 'group.handover')
     ? view.members.find((m) => m.id === view.offeredTo)
     : undefined;
@@ -22,7 +28,7 @@ export function Members({ view, role }: { view: GroupView; role: Role }) {
       <p className="label">{t.group.members}</p>
       <ul className="people" id="grpPeople">
         {playing.map((m) => (
-          <MemberRow key={m.id} member={m} manages={manages} writing={writing} />
+          <MemberRow key={m.id} member={m} manages={manages} writing={writing} frees={mayFree(m)} />
         ))}
       </ul>
       {offered && (

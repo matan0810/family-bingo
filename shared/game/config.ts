@@ -1,17 +1,15 @@
 /**
- * The numbers of the game, for the site and the Worker both. No imports, so the tests and the
- * Firestore rules' tests (Node) read it as it is. What they mean is in DESIGN.md.
+ * The numbers of the game, for the site and the Worker both. No imports, so the
+ * browser test (Node) reads it as it is. What they mean is in DESIGN.md.
  */
 
 export const MAX_PLAYERS = 12;
 export const MIN_PLAYERS = 2;
-export const MIN_CODE = 3;
-/** The longest prediction, title, player's name and family code. */
-export const MAX_LENGTH = { text: 140, title: 40, name: 12, code: 40 } as const;
+/** The longest prediction, title, and player's name. */
+export const MAX_LENGTH = { text: 140, title: 40, name: 12 } as const;
 
 /**
- * The avatars a player can choose (looks/{player}), each with its colour. The same list is in
- * firestore.rules (until stage 5): change both.
+ * The avatars a player can choose, each with its colour.
  */
 export const EMOJIS: readonly (readonly [emoji: string, color: string])[] = [
   ['🦁', '#f59e0b'],
@@ -53,7 +51,7 @@ export const GENERAL = { emoji: '🌍', color: '#0ea5e9' } as const;
 export const SIZES = [2, 3, 4, 5] as const;
 export const DEFAULT_SIZE = 3;
 
-/** How a game is won (game/state.win; no field means full, as before the choice existed). */
+/** How a game is won. */
 export const WINS = ['full', 'line'] as const;
 export type Win = (typeof WINS)[number];
 

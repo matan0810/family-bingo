@@ -1,73 +1,68 @@
 // UI checks: editing wording and suggestions
-import {
-  ROLE,
-  ME_UID,
-  OTHER_UID,
-  ITEMS,
-  OTHERS_ITEM,
-  NO_DEVICE_ITEM,
-  SUGGESTION,
-} from '../../fixtures.mjs';
-import {
-  check,
-  ME,
-  typed,
-  open,
-  writes,
-  lastBatch,
-  scenario,
-  done,
-  isOpen,
-  settled,
-} from '../harness.mjs';
+import { ITEMS, ROLE, SUGGESTION, byId, rateableFor } from '../../fixtures.mjs';
+import { ME, check, done, isOpen, scenario, settled, typed } from '../harness.mjs';
+import { open, row } from '../server.mjs';
+
+const textOf = (g, id) => row('SELECT text FROM predictions WHERE id = ?', g.key(id)).text;
+const suggestions = (g) =>
+  row(
+    'SELECT COUNT(*) AS n FROM suggestions WHERE prediction IN (SELECT id FROM predictions WHERE group_id = ?)',
+    g.id,
+  ).n;
+const by = (author) => rateableFor(ME).find((i) => i.author === author);
 
 console.log('— editing wording and suggestions');
 await scenario(async () => {
-  const p = await open('m=entry');
-  await p.click('[data-edit] >> nth=0');
-  const before = await p.inputValue('#editText');
+  const p = await open('entry');
+  const mine = ITEMS.find((i) => i.author === ME);
+  await p.click(`[data-edit="${p.game.key(mine.id)}"]`);
   check(
     'edit opens with the current text',
-    (await isOpen(p, 'editDlg')) && ITEMS.some((i) => i.author === ME && i.text === before),
-    before,
+    (await isOpen(p, 'editDlg')) && (await p.inputValue('#editText')) === mine.text,
   );
+  // a selection dragged out of the box is not a tap outside
+  const box = await p.locator('#editText').boundingBox();
+  await p.mouse.move(box.x + box.width / 2, box.y + 10);
+  await p.mouse.down();
+  await p.mouse.move(5, 5);
+  await p.mouse.up();
+  check('dragging out of the text does not close the editor', await isOpen(p, 'editDlg'));
+  await p.mouse.click(5, 5);
+  await settled(p);
+  check('…a tap outside does', !(await isOpen(p, 'editDlg')));
+  await p.click(`[data-edit="${p.game.key(mine.id)}"]`);
   await p.fill('#editText', typed);
   await p.click('#editSave');
   await settled(p);
-  const [r, d] = (await writes(p)).at(-1);
-  check(
-    'author edit updates texts/{id} only',
-    r.startsWith('texts/') && JSON.stringify(d) === JSON.stringify({ text: typed }),
-  );
-  check('edited text shows in my list', (await p.textContent('#list')).includes(typed));
+  check('an author’s edit is kept', textOf(p.game, mine.id) === typed);
+  check('…and shows in my list', (await p.textContent('#list')).includes(typed));
   await done(p);
 });
 await scenario(async () => {
-  const p = await open('m=rate');
-  await p.click(`[data-suggest="${OTHERS_ITEM.id}"]`);
+  const p = await open('rate', { waiting: ROLE.player });
+  const theirs = by(ROLE.other);
+  await p.click(`[data-suggest="${p.game.key(theirs.id)}"]`);
   check(
     'rater: suggestion dialog names the author',
-    (await p.textContent('#editSub')).includes(OTHERS_ITEM.author),
+    (await p.textContent('#editSub')).includes(theirs.author),
   );
   await p.fill('#editText', typed);
   await p.click('#editSave');
   await settled(p);
-  const [r, d] = (await writes(p)).at(-1);
   check(
-    "suggestion goes to the author's device",
-    r.startsWith('suggestions/') &&
-      d.item === OTHERS_ITEM.id &&
-      d.from === ME &&
-      d.fromUid === ME_UID &&
-      d.toUid === OTHER_UID &&
-      d.text === typed,
-    d,
+    'the suggestion waits for its author, and the text stays',
+    suggestions(p.game) === 1 && textOf(p.game, theirs.id) === theirs.text,
   );
-  await p.click(`[data-suggest="${NO_DEVICE_ITEM.id}"]`);
+  check(
+    '…and the row says it was sent',
+    !(await p.locator(`[data-suggest="${p.game.key(theirs.id)}"]`).count()),
+  );
+  await p.click(`[data-suggest="${p.game.key(by(ROLE.player).id)}"]`);
   await settled(p);
   check(
-    'no suggestion when the author has no device',
+    'no suggestion when the author has yet to join',
     (await p.textContent('#toast')).includes('אין טלפון מחובר') && !(await isOpen(p, 'editDlg')),
+    await p.textContent('#toast'),
   );
   await p.click('.mine summary');
   check(
@@ -78,45 +73,33 @@ await scenario(async () => {
   await done(p);
 });
 await scenario(async () => {
-  const p = await open('m=rate&sugg=1', { me: ROLE.founder2 });
+  const p = await open('rate', { suggested: true, me: ROLE.other });
   check('suggestions box is only for their author', !(await p.isVisible('#sugBox')));
   await done(p);
 });
+for (const [button, wanted] of [
+  ['accept', SUGGESTION.text],
+  ['reject', byId(SUGGESTION.item).text],
+])
+  await scenario(async () => {
+    const p = await open('rate', { suggested: true });
+    check(
+      'author sees the suggestion: old and new wording',
+      (await p.isVisible('#sugBox')) && (await p.textContent('#sugList')).includes(SUGGESTION.text),
+    );
+    await p.click(`[data-${button}]`);
+    await settled(p);
+    check(
+      `${button}: the wording is as it should be, and the suggestion goes`,
+      textOf(p.game, SUGGESTION.item) === wanted && suggestions(p.game) === 0,
+      textOf(p.game, SUGGESTION.item),
+    );
+    await done(p);
+  });
 await scenario(async () => {
-  const p = await open('m=rate&sugg=1');
-  check(
-    'author sees the suggestion: old and new wording',
-    (await p.isVisible('#sugBox')) && (await p.textContent('#sugList')).includes(SUGGESTION.text),
-  );
-  await p.click(`[data-accept="${SUGGESTION.id}"]`);
-  await settled(p);
-  const b = await lastBatch(p);
-  check(
-    'accept = update text + delete suggestion in one batch',
-    JSON.stringify(b) ===
-      JSON.stringify([
-        ['set', `texts/${SUGGESTION.item}`, { text: SUGGESTION.text }],
-        ['del', `suggestions/${SUGGESTION.id}`],
-      ]),
-    b,
-  );
-  await done(p);
-});
-await scenario(async () => {
-  const p = await open('m=rate&sugg=1');
-  await p.click(`[data-reject="${SUGGESTION.id}"]`);
-  await settled(p);
-  check(
-    'reject deletes the suggestion',
-    (await p.evaluate(() => sessionStorage.del || '')).includes(`suggestions/${SUGGESTION.id};`),
-  );
-  await done(p);
-});
-await scenario(async () => {
-  const p = await open('m=play&sugg=1');
-  check(
-    'suggestions are cleared once the rating phase is over',
-    (await p.evaluate(() => sessionStorage.del || '')).includes(`suggestions/${SUGGESTION.id};`),
-  );
+  const p = await open('rate', { suggested: true, admin: true });
+  await p.click('[data-act="gen"]');
+  await p.waitForSelector('#app[data-stage="play"]');
+  check('suggestions are cleared once the rating phase is over', suggestions(p.game) === 0);
   await done(p);
 });

@@ -1,4 +1,4 @@
-// UI tests: the app against a mocked Firebase (mock.js), driven by Playwright/Chromium.
+// UI tests: the site on the real Worker, in memory (server.mjs), driven by Playwright/Chromium.
 // `npm run e2e` runs every scenario, a few at a time, each in a process and a browser of its own;
 // `npm run e2e -- rating play` runs some. Exits 1 if any check fails. Each file in scenarios/ is one area of the app.
 import { spawn } from 'child_process';
@@ -8,35 +8,23 @@ import { fileURLToPath } from 'url';
 const ALL = [
   'screens-phone',
   'screens-desktop',
-  'group-screens-phone',
-  'group-screens-desktop',
   'play',
   'rating',
   'group-game',
   'group-tab',
   'sign-in',
-  'game-settings',
   'settings',
-  'remove-player',
-  'entering',
   'wording',
   'predictions',
   'summary',
-  'entry',
   'meanwhile',
   'admin',
-  'upgrade',
   'offline',
   'shipped',
   'addresses',
   'layout',
 ];
 const AT_ONCE = 4;
-/** The builds the scenarios open, besides the one that ships: on invented data, and on a server. */
-const BUILDS = [
-  ['mock', { API_URL: '' }],
-  ['api', { API_URL: 'http://localhost:65001' }],
-];
 const only = process.argv.slice(2);
 
 if (process.env.UI_SCENARIO) {
@@ -47,25 +35,14 @@ if (process.env.UI_SCENARIO) {
 
 const unknown = only.filter((n) => !ALL.includes(n));
 if (unknown.length) throw new Error(`no such scenario: ${unknown.join(', ')}`);
-await Promise.all(
-  BUILDS.map(
-    ([mode, more]) =>
-      new Promise((done, fail) => {
-        const vite = [
-          'node_modules/vite/bin/vite.js',
-          'build',
-          '--mode',
-          mode,
-          '--logLevel',
-          'warn',
-        ];
-        spawn(process.execPath, vite, { env: { ...process.env, ...more }, stdio: 'inherit' }).on(
-          'close',
-          (code) => (code ? fail(new Error(`the ${mode} build failed`)) : done()),
-        );
-      }),
-  ),
-);
+// The site as it ships, but speaking to the test's own server (server.mjs).
+await new Promise((done, fail) => {
+  const vite = ['node_modules/vite/bin/vite.js', 'build', '--mode', 'api', '--logLevel', 'warn'];
+  const env = { ...process.env, API_URL: 'http://localhost:65001' };
+  spawn(process.execPath, vite, { env, stdio: 'inherit' }).on('close', (code) =>
+    code ? fail(new Error('the build failed')) : done(),
+  );
+});
 
 const queue = ALL.filter((n) => !only.length || only.includes(n)),
   failed = [];

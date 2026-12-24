@@ -14,7 +14,7 @@ export function NudgeBar() {
     <div id="nudge" role="status">
       <div>{t.nudgeWho(who(s, now.player))}</div>
       <div className="nt" dir="auto">
-        {shownText(s, item, t)}
+        {shownText(item, t)}
       </div>
       <div className="muted">{t.nudgeMine}</div>
       <div className="row">

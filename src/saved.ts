@@ -1,4 +1,4 @@
-import { readSaved, writeSaved } from './hooks/storage';
+import { writeSaved } from './hooks/storage';
 
 /**
  * The names the site saves under on the device. Every one starts with the repository's name:
@@ -11,14 +11,8 @@ export const SAVED = {
   language: saved('language'),
   /** Also read by public/theme-init.js, through its tag (vite.config.ts). */
   theme: saved('theme'),
-  /** The name this device plays as. */
-  me: saved('me'),
-  /** Whether the welcome screen was seen. */
-  welcomed: saved('welcomed'),
   /** The last tab open in the settings. */
   tab: saved('tab'),
-
-  // With the game's own server (src/server/)
   /** The session of the account signed in. */
   account: saved('account'),
   /** The secret of a sign-in on its way. */
@@ -32,19 +26,16 @@ export const SAVED = {
   joining: saved('joining'),
 };
 
-/** What 0.2.0 and earlier saved under, before the names began with the repository's. */
-export const OLD_NAMES: Record<string, string> = {
-  'bingo-me': SAVED.me,
-  'bingo-welcome': SAVED.welcomed,
-  'bingo-tab': SAVED.tab,
-};
+/** What earlier versions left on the device, the copy of the first game among it. */
+export const OLD_NAMES = ['bingo-me', 'bingo-welcome', 'bingo-tab', saved('me'), saved('welcomed')];
+export const OLD_DATABASE = 'firestore/[DEFAULT]/family-bingo-4c8e7/main';
 
-/** Moves what an earlier version saved to today's names; what is there already wins. */
-export function moveOldNames() {
-  for (const [old, now] of Object.entries(OLD_NAMES)) {
-    const value = readSaved(old);
-    if (value === null) continue;
-    if (readSaved(now) === null) writeSaved(now, value);
-    writeSaved(old, null);
+/** Clears it: nothing reads it any more. */
+export function forgetOld() {
+  for (const name of OLD_NAMES) writeSaved(name, null);
+  try {
+    indexedDB.deleteDatabase(OLD_DATABASE);
+  } catch {
+    // A browser that refuses storage has kept none.
   }
 }

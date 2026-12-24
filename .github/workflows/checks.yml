@@ -32,24 +32,6 @@ jobs:
       - name: The Worker builds
         run: npm run worker:build
 
-  rules:
-    name: Firestore rules (emulator)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - run: npm ci
-      - run: npm run rules
-
   worker:
     name: Server test (local Workers engine)
     runs-on: ubuntu-latest

@@ -1,58 +1,64 @@
 // Every screen: phone and desktop, both languages, both themes: accessible, and never wider than the screen.
 // With SHOTS=<folder> it also saves a picture of each.
-import { ROLE } from '../fixtures.mjs';
-import { axe, check, noOverflow, open, scenario, settled } from './harness.mjs';
+import { ROLE, SIZE, nudgeFor } from '../fixtures.mjs';
+import { GROUP_SCREENS } from './groupScreens.mjs';
+import { axe, check, noOverflow, scenario, settled } from './harness.mjs';
+import { as, open } from './server.mjs';
 
 const fold =
   (...ids) =>
   async (p) => {
     for (const id of ids) await p.click(`#${id} summary`);
   };
-const SCREENS = [
-  ['code', 'member=0', { me: null, welcome: true }],
-  ['welcome', '', { path: 'welcome' }],
-  ['pick', '', { me: null }],
-  ['failed', 'noauth=1', { me: null }],
-  ['entry', 'm=entry'],
-  ['rate', 'm=rate&sugg=1'],
-  ['rate-player', 'm=rate', { me: ROLE.player }],
-  ['play', 'm=play'],
-  ['play-5', 'm=play&size=5'],
+const { player } = ROLE;
+/** The game's own: a name, the phase, and as open() takes them. */
+const GAME = [
+  ['welcome', 'entry', { path: 'welcome' }],
+  ['entry', 'entry', { past: true }],
+  ['rate', 'rate', { suggested: true }],
+  ['rate-player', 'rate', { me: player }],
+  ['play', 'play'],
+  ['play-5', 'play', { size: 5 }],
   [
     'ended',
-    'm=ended',
-    {},
+    'ended',
+    { past: true },
     async (p) => {
       for (const x of await p.locator('.mine summary').all()) await x.click();
     },
   ],
-  ['how', 'm=entry', { path: 'how' }],
-  ['cell', 'm=play', {}, (p) => p.click('.cell >> nth=0')],
-  ['nudge', 'm=play&nudge=1', {}, (p) => p.evaluate(() => window.nudgeNow())],
-  ['wording', 'm=entry', {}, (p) => p.click('[data-edit] >> nth=0')],
-  ['emoji', 'm=entry', {}, (p) => p.click('.hello .av')],
-  ['settings-me', 'm=entry', { path: 'settings/me' }],
-  ['settings-admin-entry', 'm=entry', { path: 'settings/admin' }],
-  ['settings-admin-rate', 'm=rate', { path: 'settings/admin' }, fold('pool', 'tune')],
-  ['settings-admin-play', 'm=play', { path: 'settings/admin' }, fold('cards', 'free', 'danger')],
+  ['how', 'entry', { path: 'how' }],
+  ['cell', 'play', {}, (p) => p.click('.cell >> nth=0')],
   [
-    'settings-game',
-    'm=entry&cfg=full',
-    { path: 'settings/game' },
+    'nudge',
+    'play',
+    {},
     async (p) => {
-      await p.click('#cfgCodeBox summary');
-      await p.click('#cfgBox .danger summary');
+      const { id, key, who } = p.game;
+      const cell = key(nudgeFor(SIZE));
+      await as(who[ROLE.other], 'POST', `/groups/${id}/predictions/${cell}/mark`, { on: true });
+      await p.waitForSelector('#nudge');
     },
   ],
+  ['wording', 'entry', {}, (p) => p.click('[data-edit] >> nth=0')],
+  ['emoji', 'entry', {}, (p) => p.click('.hello .av')],
+  ['settings-me', 'entry', { path: 'settings/me' }],
+  ['settings-admin-entry', 'entry', { path: 'settings/admin' }],
+  ['settings-admin-rate', 'rate', { path: 'settings/admin' }, fold('pool', 'tune')],
+  ['settings-admin-play', 'play', { path: 'settings/admin' }, fold('cards', 'danger')],
+  ['settings-admin-ended', 'ended', { path: 'settings/admin' }],
 ];
-const MOCKED_SCREENS = SCREENS.map(([name, query, options, then]) => [
-  name,
-  async (ctx) => {
-    const p = await open(query, { ...options, ctx });
-    await then?.(p);
-    return p;
-  },
-]);
+const SCREENS = [
+  ...GAME.map(([name, status, options, then]) => [
+    name,
+    async (ctx) => {
+      const p = await open(status, { ...options, ctx });
+      await then?.(p);
+      return p;
+    },
+  ]),
+  ...GROUP_SCREENS,
+];
 const DEVICES = {
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 },
   desktop: { viewport: { width: 1280, height: 800 } },
@@ -75,9 +81,9 @@ async function look([name, show], device, colorScheme, locale) {
 }
 
 /** On one device: a process of its own (screens-phone.mjs, screens-desktop.mjs). */
-export async function everyScreen(device, screens = MOCKED_SCREENS) {
+export async function everyScreen(device) {
   console.log(`— every screen, ${device}`);
-  const all = screens.flatMap((s) =>
+  const all = SCREENS.flatMap((s) =>
     ['light', 'dark'].flatMap((c) => ['he-IL', 'en-US'].map((l) => [s, device, c, l])),
   );
   await Promise.all(

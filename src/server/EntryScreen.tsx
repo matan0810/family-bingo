@@ -1,12 +1,12 @@
 import { useI18n } from '../i18n/context';
 import { Loading } from '../screens/Waiting';
 import { Welcome } from '../screens/Welcome';
-import type { EntryStage } from '../store/backend';
 import { useGame } from '../store/store';
 import { GroupsScreen } from './GroupsScreen';
 import { JoinScreen } from './JoinScreen';
 import { SignedScreen } from './SignedScreen';
 import { SignInScreen } from './SignInScreen';
+import type { EntryStage } from './stage';
 
 export function EntryScreen({ stage }: { stage: EntryStage }) {
   const { offline } = useGame();

@@ -54,8 +54,7 @@ export function Awards({ summary }: { summary: ReturnType<typeof endStats> }) {
             {item && (
               <>
                 <br />
-                <bdi>{shownText(s, item, t)}</bdi>{' '}
-                <span className="muted">({whoName(item, t)})</span>
+                <bdi>{shownText(item, t)}</bdi> <span className="muted">({whoName(item, t)})</span>
               </>
             )}
             <br />

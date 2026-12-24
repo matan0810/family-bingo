@@ -17,7 +17,6 @@ export const en: Strings = {
 
   general: 'General',
   withOthers: (subject, others) => `${subject} (with ${others})`,
-  textLoading: '…',
   textLocked: '🔒',
   deleted: '(deleted)',
   now: 'now',
@@ -25,26 +24,11 @@ export const en: Strings = {
   errorTitle: 'Something went wrong',
   errorText: 'This screen ran into a problem. Go back to the first screen and try again.',
   errorHome: 'To the first screen',
-  noConnection: (code) => `⚠️ Connection error (${code}). Try to refresh.`,
-  denied: '⚠️ Not allowed',
-  deniedLine:
-    '⚠️ Not allowed. "First line" needs the new rules in Firebase (a full card works without them)',
-  failed: '⚠️ Something failed',
 
   bingoShout: 'Bingo!',
   welcomeGuess: 'Guess what will happen on the trip 🔮',
   welcomeMark: 'and mark it when it does ✅',
   letsGo: "Let's go! 🚀",
-  codeTitle: '🔐 Family code',
-  codeNote: 'Once on each device.',
-  code: 'The code',
-  enter: 'Enter',
-  wrongCode: '❌ Wrong code',
-  whoPlays: 'Who is playing? 👋',
-  takenIsItYou: 'Taken · is it you?',
-  takeOverAsk: (p) =>
-    `The name ${p} is taken on another phone.\nIs it you? The name moves to this phone, and the other one goes back to choosing a name.`,
-  nameTaken: '⚠️ The name is taken',
   hello: (p) => `Hi ${p}! 👋`,
   chooseEmoji: 'Choose an emoji',
 
@@ -167,7 +151,7 @@ export const en: Strings = {
   ],
 
   settings: 'Settings',
-  tabs: { me: '👤 Mine', admin: '🛠️ Run', game: '👑 Settings' },
+  tabs: { me: '👤 Mine', admin: '🛠️ Run', game: '👥 Group' },
   chooseEmojiTitle: '🎨 Choose an emoji',
   changeEmoji: '🎨 Change emoji',
   install: '📲 Install on the phone',
@@ -178,10 +162,7 @@ export const en: Strings = {
   themeLight: 'Light',
   themeDark: 'Dark',
   language: 'Language',
-  switchPlayer: '🔄 Switch player',
-  switchAsk: 'Switch player? Your name is freed and you can choose again.',
   logout: '🚪 Log out',
-  logoutAsk: 'Log out? To come back you type the family code again and choose a name.',
 
   stages: { entry: 'Predict', rate: 'Rate', play: 'Play', ended: 'End' },
   wins: { full: '🏆 Full card', line: '🎉 First line' },
@@ -234,11 +215,6 @@ export const en: Strings = {
   endedNext: 'The results are saved in the history',
   newGame: '🔄 New game',
   newGameAsk: 'Start a new game? The predictions and ratings are kept.',
-  stuck: '🔓 A stuck name?',
-  stuckNote: 'For someone whose old phone is out of reach: free the name, and choose it again.',
-  noneTaken: 'No names are taken',
-  freeAsk: (p) => `Free the name ${p}?`,
-  freed: (p) => `🔓 The name ${p} is free`,
 
   danger: '⚠️ Danger zone',
   typeWord: 'delete',
@@ -253,75 +229,22 @@ export const en: Strings = {
     "Reset the game without saving?\n⚠️ Everyone's cards and marks are deleted, and the results are not saved. Predictions and ratings are kept.",
   nothingDeleted: 'Nothing was deleted',
 
-  title: '🏷️ The name of the contest',
   titleExample: 'For example: Trip north 2026',
-  players: '👥 Players',
   newPlayer: "A new player's name",
   add: 'Add',
-  playersNote: (n, max) =>
-    `Players: ${n} (up to ${max}). Removing a player is in the danger zone below.`,
   playersLocked: 'Players are added, brought back and removed only while writing predictions.',
   removed: 'Removed:',
-  badName: 'This name will not do (no / . # $ [ ])',
-  nameExists: 'There is already a player with this name',
-  tooMany: (max) => `Up to ${max} players`,
-  admins: '🛠️ Admins',
-  adminsNote: (founders) =>
-    `They run the game and rate the predictions. 👑 ${founders} (the founders) are always in.`,
-  codeNow: (code) => `The current code: ${code}.`,
-  codeFromRules: 'The code set in the rules is in force.',
-  codeConnected: 'Phones already connected will not need a new code.',
-  newCode: 'New code (empty = no change)',
-  codeShort: (n) => `The code needs at least ${n} characters`,
-  codeAsk: (code) => `Save? The family code changes to "${code}"`,
-  saveChanges: '💾 Save changes',
-  saved: '✅ The settings were saved',
-  leaveAsk: 'Leave without saving the changes?',
-  dangerNote:
-    'Every action here asks first. Deleting downloads a backup file and asks you to type "delete".',
   backup: '💾 Download a backup',
   backupDone: '💾 The backup was downloaded',
-  restore: '♻️ Restore from a backup',
-  restoreUnreadable: 'The file could not be read. It takes a backup file of the bingo (json).',
-  restoreWrong: 'This is not a backup file of the bingo',
-  restoreAsk: (when, withHistory) =>
-    `Restore the backup of ${when}?\nIt brings back: the game settings, the code, the phase and the cards, the marks and the emojis${withHistory ? ", and the history (with today's date)" : ''}.\nPredictions and ratings cannot be restored from here (the rules do not let one write for others), but they are kept in the file.`,
-  restoreDone: '♻️ Restored from the backup',
-  removeNote:
-    '🚪 Removing a player (only while writing): predictions by and about the player leave the game, but nothing is deleted and "↩️" brings it back.',
-  choosePlayer: 'Choose a player…',
   removePlayer: '🚪 Remove',
-  removeChoose: 'First choose a player to remove',
-  removeUnsaved: 'Some changes are not saved. Save them first (or close without saving).',
-  removeTooFew: (n) => `At least ${n} players are needed`,
-  removePlayerAsk: (p, { wrote, about, admin, device }) =>
-    [
-      `🚪 Removing ${p}\n`,
-      `• Leaving the rating and the cards: predictions by ${p}: ${wrote}, about or involving ${p}: ${about}`,
-      ...(admin ? [`• ${p} is no longer an admin`] : []),
-      ...(device ? [`• The phone of ${p} lets go of the name`] : []),
-      `\nNothing is deleted: "↩️ ${p}" brings it all back.`,
-      `To confirm, type the name: ${p}`,
-    ].join('\n'),
-  removeMismatch: 'The name does not match. No one was removed.',
-  removeDone: (p) => `🚪 ${p} is no longer in the game`,
-  wipeNote:
-    '🧹 A new trip (only while writing) deletes predictions, ratings and suggestions. The history is deleted separately.',
   wipe: '🧹 Clear for a new trip',
-  wipeOnlyEntry: 'Clearing works only while writing predictions. First bring the game back there.',
-  wipeAsk: (items, ratings) =>
-    `Clear everything for a new trip?\nPredictions: ${items}, ratings: ${ratings}, and the suggestions are deleted, and the marks start over. The history stays.\nA backup file is downloaded first.`,
   wipeDone: '🧹 All clear for a new trip',
   wipeHistory: '🗑️ Delete the history',
-  noHistory: 'There is no history',
-  wipeHistoryAsk: (n) =>
-    `Delete the whole history (games: ${n})?\nA backup file is downloaded first.`,
   wipeHistoryDone: '🗑️ The history was deleted',
 
   offline: '📵 No reception',
   privacy: 'Privacy',
   group: {
-    tab: '👥 Group',
     signIn: 'Sign in with Google',
     signInFailed: 'You were not signed in',
     signInCancelled: 'The sign-in was cancelled. You can try again.',
@@ -376,6 +299,10 @@ export const en: Strings = {
     waiting: '⏳ Not in yet',
     addNote: 'The name waits for whoever comes in by the link.',
     makeAdmin: '🛠️ Make an admin',
+    free: '🔓 Free the name',
+    freeAsk: (p) =>
+      `Free the name ${p}?\nFor someone who lost the account they joined with: the name waits, and they choose it again from the invite link.`,
+    freed: (p) => `🔓 The name ${p} is free`,
     notAdmin: 'No longer an admin',
     removeAsk: (p) =>
       `Take ${p} out of the game?\nPredictions by ${p} and about ${p} leave the game, but are kept: ${p} can be brought back.`,

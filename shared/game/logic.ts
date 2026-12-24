@@ -1,5 +1,5 @@
 /**
- * The game's logic, pure: no page, no Firebase, no state of its own. Everything comes in as
+ * The game's logic, pure: no page, no server, no state of its own. Everything comes in as
  * arguments, randomness too, so the tests check it directly. The rules are in DESIGN.md.
  */
 import { COLORS, EMOJIS, GOOD, type Win } from './config';
@@ -354,18 +354,3 @@ export function endStats({ players, byId, cards, marks, events, ratings, startAt
     missed: missed ?? null,
   };
 }
-
-/** Players who left but still have data; adding one back brings it all back. */
-export const formerPlayers = (
-  items: readonly Item[],
-  marks: Record<string, unknown>,
-  looks: Record<string, unknown>,
-  players: readonly string[],
-) =>
-  [
-    ...new Set([
-      ...items.flatMap((i) => [i.author, ...i.about]),
-      ...Object.keys(marks),
-      ...Object.keys(looks),
-    ]),
-  ].filter((p) => p && !players.includes(p));

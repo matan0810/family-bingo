@@ -62,7 +62,7 @@ describe('the state made of a group', () => {
     const { s } = await seen(f, f.admin);
     expect(s.me).toBe(f.admin.name);
     expect(s.config.players).toEqual(f.everyone.map((p) => p.name));
-    expect([s.config.founders, s.config.admins]).toEqual([[f.owner.name], [f.admin.name]]);
+    expect([s.config.owners, s.config.admins]).toEqual([[f.owner.name], [f.admin.name]]);
     expect(Object.keys(s.claims)).toEqual(s.config.players);
   });
 

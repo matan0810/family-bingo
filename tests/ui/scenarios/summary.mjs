@@ -5,52 +5,42 @@ import {
   SIZE,
   byId,
   cardFor,
-  marksFor,
   eventsFor,
+  marksFor,
   nudgeFor,
 } from '../../fixtures.mjs';
-import { check, open, batchOps, lastBatch, markOp, scenario, done, settled } from '../harness.mjs';
+import { ME, check, done, scenario, settled } from '../harness.mjs';
+import { as, cardOf, open } from '../server.mjs';
+
+const isMarked = (g, id) => cardOf(g, ME).find((c) => c.id === id).at !== null;
+/** Another player marks a cell that I have too. */
+const otherMarks = (g, id) =>
+  as(g.who[ROLE.other], 'POST', `/groups/${g.id}/predictions/${g.key(id)}/mark`, { on: true });
 
 console.log('— "also on your card" and the end-of-game summary');
+for (const answer of ['yes', 'no'])
+  await scenario(async () => {
+    const p = await open('play');
+    const id = nudgeFor(SIZE);
+    check('no nudge on load', !(await p.isVisible('#nudge')));
+    await otherMarks(p.game, id);
+    await p.waitForSelector('#nudge');
+    const box = await p.textContent('#nudge');
+    check(
+      'another player marks a cell I have: a nudge with who and what',
+      box.includes(ROLE.other) && box.includes(byId(id).text),
+      box,
+    );
+    await p.click(`[data-nudge="${answer}"]`);
+    await settled(p);
+    check(
+      answer === 'yes' ? 'one tap marks it on my card' : "'not now' closes it without marking",
+      isMarked(p.game, id) === (answer === 'yes') && !(await p.isVisible('#nudge')),
+    );
+    await done(p);
+  });
 await scenario(async () => {
-  const p = await open('m=play&nudge=1');
-  check('no nudge on load', !(await p.isVisible('#nudge')));
-  await p.evaluate(() => window.nudgeNow());
-  await settled(p);
-  const id = nudgeFor(SIZE),
-    box = (await p.isVisible('#nudge')) ? await p.textContent('#nudge') : '';
-  check(
-    'another player marks a cell I have: a nudge with who and what',
-    box.includes(ROLE.other) && box.includes(byId(id).text),
-    box,
-  );
-  await p.click('[data-nudge="yes"]');
-  await settled(p);
-  const m = markOp(await lastBatch(p));
-  check(
-    'one tap marks it on my card',
-    m?.[2].marked.includes(id) && !(await p.isVisible('#nudge')),
-    m,
-  );
-  await done(p);
-});
-await scenario(async () => {
-  const p = await open('m=play&nudge=1');
-  await p.evaluate(() => window.nudgeNow());
-  await settled(p);
-  await p.click('[data-nudge="no"]');
-  await settled(p);
-  check(
-    "'not now' closes it without marking",
-    !(await p.isVisible('#nudge')) && !(await batchOps(p)).some(([, r]) => r.startsWith('marks/')),
-  );
-  await done(p);
-});
-await scenario(async () => {
-  const p = await open('m=ended&nudge=1');
-  await p.evaluate(() => window.nudgeNow());
-  await settled(p);
-  check('no nudges once the game has ended', !(await p.isVisible('#nudge')));
+  const p = await open('ended');
   // what the summary should say, from the fixtures
   const marked = marksFor(SIZE),
     onCards = [...new Set(P.flatMap((x) => cardFor(x, SIZE)))];
@@ -88,10 +78,5 @@ await scenario(async () => {
     'the summary sits in collapsed sections',
     !(await p.isVisible('#reveal')) && !(await p.isVisible('#journal')),
   );
-  await done(p);
-});
-await scenario(async () => {
-  const p = await open('m=play&size=4', { ctx: { colorScheme: 'dark' } });
-  check('dark mode renders', (await p.locator('.cell').count()) === 4 * 4);
   await done(p);
 });

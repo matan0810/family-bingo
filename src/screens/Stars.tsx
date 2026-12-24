@@ -1,6 +1,6 @@
 import type { Item } from '../../shared/game/types';
 import { useI18n } from '../i18n/context';
-import { rate } from '../store/predictions';
+import { rate } from '../server/actions';
 
 const LEVELS = [0, 1, 2, 3];
 

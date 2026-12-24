@@ -1,5 +1,5 @@
-// The screens of the site on its server, for screens.mjs to look at. Nothing here changes a group,
-// so all of them share these.
+// The screens around the game: signing in, joining, the groups and the group's tab, for screens.mjs
+// to look at. Nothing here changes a group, so all of them share these.
 import { PLAYERS, TITLE2 } from '../fixtures.mjs';
 import { sheet } from './harness.mjs';
 import { as, group, inviteTo, move, person, predict, visit } from './server.mjs';

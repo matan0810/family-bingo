@@ -1,19 +1,18 @@
 import { useEffect } from 'react';
 import { MiniCard } from '../components/MiniCard';
 import { useI18n } from '../i18n/context';
-import { close, useRoute } from '../router/route';
+import { close } from '../router/route';
 import { colorOf, emojiOf, titleOf } from '../store/select';
-import { getState, setWelcomed, useGame } from '../store/store';
+import { getState, useGame } from '../store/store';
 import { confetti } from '../ui/confetti';
 
 /** When the little card has marked its diagonal. */
 const BINGO_MS = 2400;
 
-/** Right after the family code, and again from the logo. */
+/** The game's front page, from the logo. */
 export function Welcome() {
   const s = useGame();
   const { t } = useI18n();
-  const byAddress = useRoute().parts[0] === 'welcome';
   useEffect(() => {
     const timer = setTimeout(() => {
       const now = getState();
@@ -24,10 +23,6 @@ export function Welcome() {
     }, BINGO_MS);
     return () => clearTimeout(timer);
   }, []);
-  const start = () => {
-    setWelcomed();
-    if (byAddress) close();
-  };
   return (
     <section className="welcome">
       <div className="fam" aria-hidden="true">
@@ -46,7 +41,7 @@ export function Welcome() {
         <br />
         {t.welcomeMark}
       </p>
-      <button type="button" className="go" data-act="start" onClick={start}>
+      <button type="button" className="go" data-act="start" onClick={close}>
         {t.letsGo}
       </button>
     </section>

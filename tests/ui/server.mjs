@@ -4,8 +4,20 @@
 // on Cloudflare's engine, is tests/worker/run.mjs).
 import { createServer } from 'node:http';
 import { runnerImport } from 'vite';
-import { TITLE } from '../fixtures.mjs';
-import { check, newPage, ready, save, serve, servers } from './harness.mjs';
+import {
+  HISTORY,
+  ITEMS,
+  PLAYERS,
+  PLAY_AT,
+  RATINGS,
+  ROLE,
+  SIZE,
+  SUGGESTION,
+  TITLE,
+  cardFor,
+  eventsFor,
+} from '../fixtures.mjs';
+import { ME, check, newPage, ready, save, serve, servers, settled, sheet } from './harness.mjs';
 
 /** The address dist-api/ was built with (run.mjs), changed to the real one as it is served. */
 export const BUILT_WITH = 'localhost:65001';
@@ -19,11 +31,14 @@ const env = localEnv();
 export const db = env.DB.raw;
 /** The pages' ends of their live connections. */
 const lines = new Set();
+const tell = () => {
+  for (const line of lines) line.send('changed');
+};
 env.ROOMS = {
   idFromName: (name) => name,
   get: () => ({
     fetch: async () => {
-      for (const line of lines) line.send('changed');
+      tell();
       return new Response();
     },
   }),
@@ -76,10 +91,10 @@ export const SITE = await serve('dist-api', (text) => text.replaceAll(BUILT_WITH
 env.SITE_URL = SITE;
 env.ALLOWED_ORIGINS = new URL(SITE).origin;
 
-/** An account signed in already, as a finished sign-in leaves it. */
-export async function person(name) {
-  const user = await hmac(env.ACCOUNT_PEPPER, `google:${name}`);
-  const token = `token-of-${name}`.padEnd(30, '-');
+/** An account signed in already, as a finished sign-in leaves it; `of` tells namesakes apart. */
+export async function person(name, of = '') {
+  const user = await hmac(env.ACCOUNT_PEPPER, `google:${name}${of}`);
+  const token = `token-of-${name}${of}`.padEnd(30, '-');
   const now = Date.now();
   db.prepare('INSERT OR IGNORE INTO users (id, created_at, last_seen_at) VALUES (?, ?, ?)').run(
     user,
@@ -112,8 +127,8 @@ export async function as({ token }, method, path, body, headers = {}) {
 }
 
 /** A group of these people, the first its owner and the second an admin. */
-export async function group(names, title = TITLE) {
-  const people = await Promise.all(names.map(person));
+export async function group(names, title = TITLE, of = '') {
+  const people = await Promise.all(names.map((name) => person(name, of)));
   const [owner, admin] = people;
   const made = await as(owner, 'POST', '/groups', { title, name: owner.name });
   const { id } = made.group;
@@ -152,6 +167,98 @@ export const move = (g, from, to, size = 2) =>
     ...(to === 'play' && { deal: { size, win: 'full', tune: { shared: 1, stars: 1, mix: 1 } } }),
   });
 export const viewOf = (g, who) => as(who, 'GET', `/groups/${g.id}`);
+
+/** Runs one statement on the database, and reads one row. */
+export const run = (sql, ...values) => db.prepare(sql).run(...values);
+export const row = (sql, ...values) => db.prepare(sql).get(...values);
+/** After the database was changed here: the group's devices read it again. */
+export function changed(g) {
+  run('UPDATE groups SET version = version + 1 WHERE id = ?', g.id);
+  tell();
+}
+
+let games = 0;
+/**
+ * The game of tests/fixtures.mjs, in any phase, written straight to the database. `who` finds a
+ * person by name, `key` a prediction's id here by its id there. `waiting` is a name whose person
+ * has yet to join; `suggested` adds the suggestion, `past` the history.
+ */
+export async function game({ status = 'entry', size = SIZE, win = 'full', waiting, ...more } = {}) {
+  run('DELETE FROM counters');
+  const others = PLAYERS.filter((p) => p !== ROLE.owner && p !== ROLE.admin);
+  // Its people are its own: an account may open only so many groups.
+  const of = games++;
+  const g = await group([ROLE.owner, ROLE.admin, ...others], TITLE, of);
+  const who = Object.fromEntries(g.people.map((p) => [p.name, p]));
+  const key = (id) => `${id}_${of}`.padEnd(22, '-');
+  const playing = status === 'play' || status === 'ended';
+  db.exec('BEGIN');
+  for (const [k, p] of PLAYERS.entries())
+    run('UPDATE members SET joined_at = ? WHERE id = ?', k, who[p].id);
+  if (waiting) run('UPDATE members SET user = NULL WHERE id = ?', who[waiting].id);
+  for (const { id, about, author, text, at } of ITEMS) {
+    run(
+      'INSERT INTO predictions (id, group_id, author, text, created_at) VALUES (?, ?, ?, ?, ?)',
+      ...[key(id), g.id, who[author].id, text, at],
+    );
+    for (const [place, p] of about.entries())
+      run('INSERT INTO about VALUES (?, ?, ?)', key(id), place, who[p].id);
+  }
+  if (status !== 'entry')
+    for (const { item, player, stars } of RATINGS)
+      run('INSERT INTO ratings VALUES (?, ?, ?)', key(item), who[player].id, stars);
+  if (more.suggested)
+    run(
+      'INSERT INTO suggestions (id, prediction, member, text, created_at) VALUES (?, ?, ?, ?, 0)',
+      ...[key('s1'), key(SUGGESTION.item), who[SUGGESTION.from].id, SUGGESTION.text],
+    );
+  if (playing) {
+    const at = new Map(eventsFor(size).map((e) => [`${e.item} ${e.player}`, e.at.seconds * 1000]));
+    for (const p of PLAYERS)
+      for (const [place, id] of cardFor(p, size).entries())
+        run(
+          'INSERT INTO cards VALUES (?, ?, ?, ?)',
+          ...[who[p].id, place, key(id), at.get(`${id} ${p}`) ?? null],
+        );
+  }
+  if (more.past)
+    for (const past of HISTORY)
+      run(
+        'INSERT INTO past_games VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ...[key('h'), g.id, past.at * 1000, past.title, past.size],
+        ...[past.results, past.prophets].map((all) =>
+          JSON.stringify(all.map((r) => ({ ...r, p: who[r.p].id }))),
+        ),
+      );
+  run(
+    'UPDATE groups SET status = ?, size = ?, win = ?, started_at = ? WHERE id = ?',
+    ...[status, playing ? size : null, win, playing ? PLAY_AT * 1000 : null, g.id],
+  );
+  db.exec('COMMIT');
+  return { ...g, who, key };
+}
+/**
+ * Opens that game on a phone; it is `p.game` there. `me` = whose phone, `admin` = on the admin's
+ * tab; the rest is as in game() and visit().
+ */
+export async function open(
+  status = 'entry',
+  { me = ME, admin = false, path, saved, ctx, ...rest } = {},
+) {
+  const g = await game({ status, ...rest });
+  const p = await visit({ who: g.who[me], group: g, path, saved, ctx });
+  p.game = g;
+  if (admin) await sheet(p, 'admin');
+  await settled(p);
+  return p;
+}
+/** What someone's card holds, by the fixtures' ids, and which of it is marked. */
+export const cardOf = (g, name) =>
+  db
+    .prepare('SELECT prediction, marked_at FROM cards WHERE member = ? ORDER BY place')
+    .all(g.who[name].id)
+    .map((c) => ({ id: c.prediction.split('_')[0], at: c.marked_at }));
+export const statusOf = (g) => row('SELECT status, size, win FROM groups WHERE id = ?', g.id);
 
 /** The site on a phone of its own: of someone signed in, in a group or not; or of nobody. */
 export async function visit({ who = null, group: g = null, path = '', saved = {}, ctx = {} } = {}) {

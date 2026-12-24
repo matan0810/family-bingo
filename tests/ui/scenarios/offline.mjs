@@ -1,6 +1,7 @@
 // Offline: the service worker keeps the site, and only ever touches its own copies.
 import { SIZE } from '../../fixtures.mjs';
-import { MOCKED, ME, check, done, newPage, save, scenario } from '../harness.mjs';
+import { ME, check, done, newPage, save, scenario } from '../harness.mjs';
+import { SITE, game } from '../server.mjs';
 
 const kept = (p) =>
   p.evaluate(async () => {
@@ -14,16 +15,22 @@ const kept = (p) =>
 console.log('— offline');
 await scenario(async () => {
   const p = await newPage({ serviceWorkers: 'allow' });
-  await save(p, { 'family-bingo:welcomed': '1', 'family-bingo:me': ME });
+  const g = await game({ status: 'play' });
+  const { token, name } = g.who[ME];
+  await save(p, {
+    'family-bingo:account': JSON.stringify({ token, name }),
+    'family-bingo:group': g.id,
+  });
   // What a phone may hold: a copy of version 0.2.0, and one of another site of the owner's.
-  await p.goto(`${MOCKED}manifest.webmanifest`);
+  await p.goto(`${SITE}manifest.webmanifest`);
   await p.evaluate(async () => {
     await caches.open('bingo-v9');
     await caches.open('hall-of-fame-v2');
   });
-  await p.goto(`${MOCKED}?m=play`);
+  await p.goto(SITE);
   await p.waitForFunction(() => navigator.serviceWorker.controller);
   await p.waitForFunction(async () => !(await caches.has('bingo-v9')));
+  await p.waitForSelector('.cell');
   const { names, urls } = await kept(p);
   check(
     "the earlier version's copy goes, another site's stays",

@@ -14,11 +14,6 @@ updates:
     ignore:
       # Pinned to the browser preinstalled in cloud sessions; see CLAUDE.md.
       - dependency-name: playwright
-      # The rules' tests go with Firebase when the server moves to Cloudflare (issue #1).
-      - dependency-name: firebase
-        update-types: ['version-update:semver-major']
-      - dependency-name: firebase-tools
-        update-types: ['version-update:semver-major']
       # typescript-eslint does not support TypeScript 7 yet. Remove once it does.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']

@@ -4,7 +4,6 @@ import { useI18n } from '../i18n/context';
 import { openSuggest } from '../store/predictions';
 import { progressOf, rateable, starsBy } from '../store/select';
 import { useGame } from '../store/store';
-import { useTexts } from '../store/texts';
 import { Stars } from './Stars';
 
 /** What this rater may rate: nothing about them, and nothing of theirs. */
@@ -15,7 +14,6 @@ export function RateList({ me }: { me: string }) {
   const { done, total } = progressOf(s, me);
   const given = starsBy(s.ratings, me);
   const sent = new Set(s.suggestionsOut.filter((x) => x.from === me).map((x) => x.item));
-  useTexts(list);
   return (
     <>
       <h2>

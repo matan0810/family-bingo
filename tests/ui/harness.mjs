@@ -1,11 +1,11 @@
-// Browser test harness: serves the two builds, starts Chromium, and gives the scenarios their helpers (open a
-// page with a fixture, read what it wrote, check). run.mjs runs the scenarios in scenarios/.
+// Browser test harness: serves the builds, starts Chromium, and gives the scenarios their helpers.
+// run.mjs runs the scenarios in scenarios/; server.mjs opens the site on a game.
 import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 import { chromium, devices } from 'playwright';
-import { ME_UID, NEW_ITEMS, ROLE, aboutOf } from '../fixtures.mjs';
+import { NEW_ITEMS, ROLE } from '../fixtures.mjs';
 import { HOMEPAGE } from '../source.mjs';
 
 const CHROMIUM = ['/opt/pw-browsers/chromium', process.env.CHROMIUM_PATH].find(
@@ -42,8 +42,7 @@ export async function serve(dir, change = (text) => text) {
   servers.push(server);
   return `http://localhost:${server.address().port}${BASE}`;
 }
-/** The site on invented data (`npm run e2e` builds it), and the build that ships. */
-export const MOCKED = await serve('dist-mock');
+/** The build that ships; server.mjs serves the one that speaks to the test's own server. */
 export const SHIPPED = await serve('dist');
 
 export const browser = await chromium.launch(CHROMIUM ? { executablePath: CHROMIUM } : {});
@@ -71,7 +70,7 @@ export async function finish() {
 
 // ---- the page ----
 export { devices };
-export const ME = ROLE.founder; // the device under test
+export const ME = ROLE.owner; // the one the test plays as
 
 /** Everything the stand-in server had to say has come, and the page has painted it. */
 export async function settled(page) {
@@ -132,32 +131,13 @@ export const save = (page, values) =>
     for (const [name, value] of Object.entries(values)) localStorage.setItem(name, value);
   }, values);
 
-/**
- * Opens the game on a fixture (mock.js). `me` = the player saved on the device (null = none); the
- * welcome screen counts as seen unless welcome: true; admin: true = on the admin tab.
- */
-export async function open(
-  query = '',
-  { me = ME, admin = false, welcome = false, saved = {}, path = '', ctx = {} } = {},
-) {
-  const page = await newPage(ctx);
-  await save(page, {
-    ...(!welcome && { 'family-bingo:welcomed': '1' }),
-    ...(me && { 'family-bingo:me': me }),
-    ...saved,
-  });
-  await page.goto(`${MOCKED}?${query}${path && `#/${path}`}`);
-  await ready(page);
-  if (admin) await sheet(page, 'admin');
-  return page;
-}
 export const done = async (p) => {
   check('no page errors', !p.errors.length, p.errors);
   await p.context().close();
 };
 
 export const isOpen = (p, id) => p.evaluate((id) => document.getElementById(id).open, id);
-/** The settings sheet (⚙️ by the name), on one of its tabs: me, admin (admins) or game (founders). */
+/** The settings sheet (⚙️ by the name), on one of its tabs: me, admin (admins) or game (the group). */
 export async function sheet(p, tab = 'me') {
   if (!(await isOpen(p, 'setDlg'))) await p.click('#who');
   if (await p.isVisible(`[data-tab="${tab}"]`)) await p.click(`[data-tab="${tab}"]`);
@@ -189,32 +169,14 @@ export async function axe(page) {
   });
 }
 
-// ---- what the page wrote (mock.js) ----
-export const writes = (p) => p.evaluate(() => window.W ?? []);
-export const batchOps = (p) => p.evaluate(() => (window.B ?? []).flat());
-export const lastBatch = (p) => p.evaluate(() => (window.B ?? []).at(-1));
-/** Picking a name = one batch: players/{name} = {uid} and members/{uid}.name */
-export const picked = async (p, name) => {
-  const ops = await batchOps(p);
-  const wrote = (ref, ok) => ops.some(([op, r, d]) => op === 'set' && r === ref && ok(d));
-  return (
-    wrote(`players/${name}`, (d) => d.uid === ME_UID) &&
-    wrote(`members/${ME_UID}`, (d) => d.name === name)
-  );
-};
-/** A mark is one batch: marks/{me} and its journal entry events/{item}_{me} */
-export const markOp = (b) => b?.find(([op, r]) => op === 'set' && r.startsWith('marks/'));
-export const eventOp = (b) => b?.find(([, r]) => r.startsWith('events/'));
-
 // ---- the fixtures ----
 /** How the app names the people of a prediction: the subject, then who else is involved. */
 export const whoName = (i) => {
-  const [subject, ...others] = aboutOf(i);
+  const [subject, ...others] = i.about;
   if (!subject) return 'כללי';
   if (!others.length) return subject;
   return `${subject} (עם ${new Intl.ListFormat('he', { type: 'conjunction' }).format(others)})`;
 };
-export const general = NEW_ITEMS.find((i) => !aboutOf(i).length);
-export const group = NEW_ITEMS.find((i) => aboutOf(i).length > 1 && !aboutOf(i).includes(ME));
+export const general = NEW_ITEMS.find((i) => !i.about.length);
+export const group = NEW_ITEMS.find((i) => i.about.length > 1 && !i.about.includes(ME));
 export const typed = 'typed prediction';
-export const without = (list, x) => list.filter((y) => y !== x);

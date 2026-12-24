@@ -15,7 +15,8 @@ export function MenuItem({ name, label, className = 'ghost', run }: Props) {
       className={className}
       data-set={name}
       onClick={() => {
-        if (close()) run();
+        close();
+        run();
       }}
     >
       {label}

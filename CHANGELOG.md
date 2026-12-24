@@ -8,6 +8,16 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Changed
+
+- Freeing a name, for someone who lost their Google account, moved from the bottom of the admin's
+  tab to the ⋯ by the name, in the group's tab.
+
+### Removed
+
+- Firebase, the first game's home: its code, its rules, their tests and the import. What it left
+  on a device is deleted at the next visit.
+
 ## [0.5.0] - 2026-12-24
 
 ### Added

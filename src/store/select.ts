@@ -16,11 +16,10 @@ import type { Strings } from '../i18n/strings';
 import { UNTOLD, type State } from './store';
 
 // ---- who is who ----
-export const isFounder = (s: State, p: string | null) =>
-  p !== null && s.config.founders.includes(p);
+export const isOwner = (s: State, p: string | null) => p !== null && s.config.owners.includes(p);
 export const isAdmin = (s: State, p: string | null) =>
-  isFounder(s, p) || (p !== null && s.config.admins.includes(p));
-/** The admins, founders included, are the raters. */
+  isOwner(s, p) || (p !== null && s.config.admins.includes(p));
+/** The admins, the owner included, are the raters. */
 export const ratersOf = (s: State) => s.config.players.filter((p) => isAdmin(s, p));
 export const titleOf = (s: State, t: Strings) => s.config.title || t.brand;
 
@@ -40,17 +39,9 @@ export const whoAll = (s: State, players: readonly string[]) =>
 // ---- predictions ----
 export const itemsById = (s: State): ReadonlyMap<string, Item> =>
   new Map(s.items.map((i) => [i.id, i]));
-/** The text, when this device has it. */
-export function textOf(s: State, i: Item): string | null {
-  if (i.text !== undefined) return i.text;
-  const held = s.texts[i.id];
-  return held && held !== 'loading' ? held.text : null;
-}
-export function shownText(s: State, i: Item, t: Strings) {
-  const held = s.texts[i.id];
-  if (i.text === undefined && (!held || held === 'loading')) return t.textLoading;
-  return textOf(s, i) ?? t.textLocked;
-}
+/** The words, when this player may read them. */
+export const textOf = (i: Item) => i.text ?? null;
+export const shownText = (i: Item, t: Strings) => textOf(i) ?? t.textLocked;
 export function whoName(i: Item, t: Strings) {
   const [subject, ...others] = i.about;
   if (subject === undefined) return t.general;

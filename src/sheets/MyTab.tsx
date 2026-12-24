@@ -1,8 +1,8 @@
-import { parts } from '@backend';
 import { Appearance } from '../components/Appearance';
 import { MenuItem } from '../components/MenuItem';
 import { useI18n } from '../i18n/context';
 import { replace } from '../router/route';
+import { Leaving } from '../server/Leaving';
 import { openDialog } from '../store/store';
 import { install, useCanInstall } from '../ui/install';
 
@@ -19,7 +19,7 @@ export function MyTab() {
       </button>
       <Appearance />
       <hr />
-      <parts.Leaving />
+      <Leaving />
       <p className="muted version" id="version" dir="ltr">
         v{__APP_VERSION__}
       </p>

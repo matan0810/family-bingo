@@ -2,8 +2,8 @@
  * Running the game: moving between the phases, making cards, ending. Every step asks first. Each
  * returns whether it went ahead, for the settings sheet to close on the new phase.
  */
-import { backend } from '@backend';
 import { strings } from '../i18n/current';
+import * as server from '../server/actions';
 import { typedWord } from '../ui/ask';
 import { nextSize, nextWin, poolFor, sizeOf } from './select';
 import { getState } from './store';
@@ -11,28 +11,28 @@ import { getState } from './store';
 export function startRating() {
   const t = strings();
   if (!window.confirm(getState().ratings.length ? t.backToRatingAsk : t.toRatingAsk)) return false;
-  void backend.moveTo('rate');
+  void server.moveTo('rate');
   return true;
 }
 export function backToEntry() {
   if (!window.confirm(strings().toEntryAsk)) return false;
-  void backend.moveTo('entry');
+  void server.moveTo('entry');
   return true;
 }
 export function backToRating() {
   if (!typedWord(strings().playToRatingAsk)) return false;
-  void backend.moveTo('rate');
+  void server.moveTo('rate');
   return true;
 }
 export function resetGame() {
   if (!typedWord(strings().resetAsk)) return false;
-  void backend.moveTo('entry');
+  void server.moveTo('entry');
   return true;
 }
 /** After the game: the results are in the history already. */
 export function newGame() {
   if (!window.confirm(strings().newGameAsk)) return false;
-  void backend.moveTo('entry');
+  void server.moveTo('entry');
   return true;
 }
 
@@ -49,13 +49,13 @@ export function startGame() {
     return false;
   }
   if (!window.confirm(t.makeCardsAsk(size, t.wins[win]))) return false;
-  void backend.deal(size, win);
+  void server.deal(size, win);
   return true;
 }
 
 export function endGame() {
   if (!window.confirm(strings().endGameAsk)) return false;
-  void backend.end();
+  void server.end();
   return true;
 }
 
@@ -71,5 +71,5 @@ export async function newCard(p: string): Promise<boolean> {
     return false;
   }
   if (!window.confirm(t.newCardAsk(p, s.marks[p]?.marked.length ?? 0))) return false;
-  return backend.newCard(p);
+  return server.newCard(p);
 }

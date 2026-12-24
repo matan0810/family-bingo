@@ -20,11 +20,10 @@ export function stateOf(view: GroupView, former: string): Partial<State> {
   return {
     live: true,
     me,
-    uid: view.me,
     config: {
       title: view.title,
       players: playing.map((m) => m.name),
-      founders: playing.filter((m) => m.role === 'owner').map((m) => m.name),
+      owners: playing.filter((m) => m.role === 'owner').map((m) => m.name),
       admins: playing.filter((m) => m.role === 'admin').map((m) => m.name),
     },
     claims: Object.fromEntries(playing.filter((m) => !m.waiting).map((m) => [m.name, m.id])),

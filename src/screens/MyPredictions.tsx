@@ -3,14 +3,12 @@ import { byTime } from '../../shared/game/logic';
 import { useI18n } from '../i18n/context';
 import { deletePrediction, openEdit } from '../store/predictions';
 import { useGame } from '../store/store';
-import { useTexts } from '../store/texts';
 
 /** Mine, the newest first: editable until the rating ends, deletable only while writing. */
 export function MyPredictions({ me, canDelete }: { me: string; canDelete: boolean }) {
   const { items } = useGame();
   const { t } = useI18n();
   const mine = items.filter((i) => i.author === me).sort((a, b) => byTime(b, a));
-  useTexts(mine);
   return (
     <ul id="list">
       {!mine.length && <li className="empty">{t.noPredictions}</li>}

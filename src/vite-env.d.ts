@@ -6,7 +6,7 @@ declare global {
   const __APP_VERSION__: string;
   /** The repository's name (package.json), which every saved name starts with. */
   const __SITE_NAME__: string;
-  /** The server's origin (vite.config.ts), or '' while the game is on Firebase. */
+  /** The server's origin (vite.config.ts). */
   const __API_ORIGIN__: string;
 }
 

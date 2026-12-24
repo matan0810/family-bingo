@@ -3,7 +3,7 @@ import { GeneralAvatar } from '../components/GeneralAvatar';
 import { GENERAL, MAX_LENGTH } from '../../shared/game/config';
 import { without } from '../../shared/game/logic';
 import { useI18n } from '../i18n/context';
-import { addPrediction } from '../store/predictions';
+import { addPrediction } from '../server/actions';
 import { useGame } from '../store/store';
 import { toast } from '../ui/toast';
 import { PlayerChip } from './PlayerChip';

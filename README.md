@@ -13,17 +13,16 @@ player gets a personal card, with nothing on it about themselves, and marks it a
 
 ## Commands
 
-Node 22; the rules' tests also need Java.
+Node 22.
 
 - `npm ci`: install the tools.
 - `npm run dev`: the site on this machine, reloading as files change.
 - `npm run check`: types, lint, format and unit tests. Must pass before any push.
-- `npm run rules`: the Firestore rules, on the emulator.
 - `npm run worker:test`: a whole game on the server, on Cloudflare's own engine on this machine;
   `npm run worker:build` checks that the server bundles.
 - `npm run build`: what the site serves, into `dist/`; `npm run size` checks it stays light.
-- `npm run e2e`: the browser test, after a build; `npm run e2e -- rating play` runs some of it (`group-…` and `sign-in` are the site on the real server, in memory), and
-  `SHOTS=<folder>` with one of the `…screens-…` saves a picture of every screen.
+- `npm run e2e`: the browser test, after a build; `npm run e2e -- rating play` runs some of it. It is the
+  site on the real server, in memory; `SHOTS=<folder>` with `screens-phone` or `screens-desktop` saves a picture of every screen.
 - `node scripts/brand.ts`: draws the link card and the web manifest from `brand.json`.
 - `npm run bump -- patch|minor|major`: prepare a release.
 
@@ -42,21 +41,6 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 4. The release that carries the server deploys it. If the secrets came later: Actions → Deploy
    Worker → Run workflow, on `master`.
 
-### The first game, from Firebase
-
-Once, and only by the owner. Firebase is read, never changed.
-
-1. On the site, open a new group under the very name you had in the old game. Add nothing to it.
-2. [Firebase → Service accounts](https://console.firebase.google.com/project/family-bingo-4c8e7/settings/serviceaccounts/adminsdk):
-   Generate new private key. The file opens the whole project: it goes nowhere but the next step.
-3. [The repository's Actions secrets](https://github.com/matan0810/family-bingo/settings/secrets/actions):
-   a new one, `FIREBASE_SERVICE_ACCOUNT`, with the file's whole text.
-4. [Import from Firebase](https://github.com/matan0810/family-bingo/actions/workflows/import-firebase.yml)
-   → Run workflow. The other players then wait in the group, each for its person to choose the name.
-5. Delete the secret, the file, and the key itself, in
-   [Google Cloud](https://console.cloud.google.com/iam-admin/serviceaccounts?project=family-bingo-4c8e7)
-   (the account → Keys).
-
 ## Layout
 
 | Path                                                    | What                                                                   |
@@ -65,12 +49,11 @@ Once, and only by the owner. Firebase is read, never changed.
 | `src/components/`, `src/ui/`                            | Pieces they share; toast, confetti, install, questions                 |
 | `shared/`                                               | What the site and the server both use: the game's rules, limits, roles |
 | `worker/`                                               | The server (`DESIGN.md`, section 6), its database and its tests        |
-| `src/game/`                                             | The parsing of the game's data: pure, tested                           |
-| `src/store/`                                            | The state, its selectors, what the players do; `backend.ts`, the seam  |
-| `src/firebase/`, `src/server/`                          | The way back, and what keeps the game now; a build has one of them     |
+| `src/game/`                                             | How times and places are written                                       |
+| `src/store/`                                            | The state, its selectors, what the players do                          |
+| `src/server/`                                           | What keeps the game: the account, the groups, the talk with the server |
 | `src/i18n/`, `src/styles/`, `src/theme/`, `src/router/` | Texts, styles, light and dark, addresses                               |
 | `public/`                                               | The service worker, the icons, the link card, the manifest             |
-| `firestore.rules`                                       | The database's rules; `FAMILY_CODE` in it is a placeholder             |
 | `scripts/`                                              | Version bump, CHANGELOG, releases, uptime, size, brand                 |
-| `tests/`                                                | Browser and rules tests, and the invented data all tests share         |
+| `tests/`                                                | The browser test, and the invented data all tests share                |
 | `.github/`                                              | Checks, deploy and releases, weekly uptime check, Dependabot           |

@@ -20,7 +20,6 @@ export const he = {
   // People and predictions
   general: 'כללי',
   withOthers: (subject: string, others: string) => `${subject} (עם ${others})`,
-  textLoading: '…',
   textLocked: '🔒',
   deleted: '(נמחק)',
   now: 'עכשיו',
@@ -29,27 +28,12 @@ export const he = {
   errorTitle: 'משהו השתבש',
   errorText: 'המסך הזה נתקל בתקלה. אפשר לחזור לדף הראשי ולנסות שוב.',
   errorHome: 'לדף הראשי',
-  noConnection: (code: string) => `⚠️ שגיאת חיבור (${code}). נסו לרענן.`,
-  denied: '⚠️ אין הרשאה',
-  deniedLine:
-    '⚠️ אין הרשאה. "שורה ראשונה" צריכה את החוקים החדשים ב־Firebase (כרטיס מלא עובד גם בלעדיהם)',
-  failed: '⚠️ שגיאה',
 
   // Entering
   bingoShout: 'בינגו!',
   welcomeGuess: 'מנחשים מה יקרה בטיול 🔮',
   welcomeMark: 'ומסמנים כשזה קורה ✅',
   letsGo: 'יאללה! 🚀',
-  codeTitle: '🔐 קוד משפחתי',
-  codeNote: 'פעם אחת בכל מכשיר.',
-  code: 'הקוד',
-  enter: 'כניסה',
-  wrongCode: '❌ קוד שגוי',
-  whoPlays: 'מי משחק? 👋',
-  takenIsItYou: 'תפוס · זה אתם?',
-  takeOverAsk: (p: string) =>
-    `השם ${p} כבר תפוס בטלפון אחר.\nזה אתם? השם יעבור לטלפון הזה, והטלפון השני יחזור למסך בחירת השם.`,
-  nameTaken: '⚠️ השם תפוס',
   hello: (p: string) => `היי ${p}! 👋`,
   chooseEmoji: 'בחירת אימוג׳י',
 
@@ -178,7 +162,7 @@ export const he = {
 
   // The settings sheet
   settings: 'הגדרות',
-  tabs: { me: '👤 שלי', admin: '🛠️ ניהול', game: '👑 הגדרות' },
+  tabs: { me: '👤 שלי', admin: '🛠️ ניהול', game: '👥 קבוצה' },
   chooseEmojiTitle: '🎨 בחרו אימוג׳י',
   changeEmoji: '🎨 שינוי אימוג׳י',
   install: '📲 התקנה בטלפון',
@@ -189,10 +173,7 @@ export const he = {
   themeLight: 'בהיר',
   themeDark: 'כהה',
   language: 'שפה',
-  switchPlayer: '🔄 החלפת שחקן',
-  switchAsk: 'להחליף שחקן? השם שלך ישוחרר ותוכלו לבחור מחדש.',
   logout: '🚪 התנתקות',
-  logoutAsk: 'להתנתק? כדי לחזור צריך להקליד שוב את הקוד המשפחתי ולבחור שם.',
 
   // Running the game
   stages: {
@@ -253,11 +234,6 @@ export const he = {
   endedNext: 'התוצאות נשמרו בהיסטוריה',
   newGame: '🔄 משחק חדש',
   newGameAsk: 'להתחיל משחק חדש? הניחושים והדירוגים נשמרים.',
-  stuck: '🔓 שם תקוע?',
-  stuckNote: 'מי שהטלפון הישן שלו לא זמין: משחררים את השם, והוא בוחר אותו מחדש.',
-  noneTaken: 'אין שמות תפוסים',
-  freeAsk: (p: string) => `לשחרר את השם ${p}?`,
-  freed: (p: string) => `🔓 השם ${p} פנוי`,
 
   // What can't be undone
   danger: '⚠️ אזור מסוכן',
@@ -274,82 +250,23 @@ export const he = {
   nothingDeleted: 'לא נמחק כלום',
 
   // Game settings
-  title: '🏷️ שם התחרות',
   titleExample: 'למשל: טיול צפון 2026',
-  players: '👥 שחקנים',
   newPlayer: 'שם של שחקן חדש',
   add: 'הוספה',
-  playersNote: (n: number, max: number) =>
-    `${n} שחקנים (עד ${max}). הסרת שחקן נמצאת באזור המסוכן למטה.`,
   playersLocked: 'הוספה, החזרה והסרה של שחקנים רק בשלב הניחושים.',
   removed: 'הוסרו:',
-  badName: 'שם לא תקין (בלי / . # $ [ ])',
-  nameExists: 'כבר יש שחקן בשם הזה',
-  tooMany: (max: number) => `אפשר עד ${max} שחקנים`,
-  admins: '🛠️ מתכללים',
-  adminsNote: (founders: string) =>
-    `מנהלים את המשחק ומדרגים את הניחושים. 👑 ${founders} (המייסדים) תמיד בפנים.`,
-  codeNow: (code: string) => `הקוד הנוכחי: ${code}.`,
-  codeFromRules: 'עכשיו בתוקף הקוד שמוגדר בחוקים.',
-  codeConnected: 'טלפונים שכבר מחוברים לא יצטרכו קוד חדש.',
-  newCode: 'קוד חדש (ריק = בלי שינוי)',
-  codeShort: (n: number) => `הקוד צריך לפחות ${n} תווים`,
-  codeAsk: (code: string) => `לשמור? הקוד המשפחתי יוחלף ל־"${code}"`,
-  saveChanges: '💾 שמירת שינויים',
-  saved: '✅ ההגדרות נשמרו',
-  leaveAsk: 'לצאת בלי לשמור את השינויים?',
-  dangerNote: 'כל פעולה כאן מבקשת אישור. מחיקות מורידות קודם קובץ גיבוי ודורשות להקליד "מחיקה".',
   backup: '💾 הורדת גיבוי',
   backupDone: '💾 הגיבוי ירד',
-  restore: '♻️ שחזור מגיבוי',
-  restoreUnreadable: 'הקובץ לא נקרא. צריך קובץ גיבוי של הבינגו (json).',
-  restoreWrong: 'זה לא קובץ גיבוי של הבינגו',
-  restoreAsk: (when: string, withHistory: boolean) =>
-    `לשחזר מהגיבוי של ${when}?\nיוחזרו: הגדרות המשחק, הקוד, שלב המשחק והכרטיסים, הסימונים והאימוג׳ים${withHistory ? ', וההיסטוריה (עם תאריך של היום)' : ''}.\nניחושים ודירוגים לא ניתן לשחזר מכאן (החוקים לא מאפשרים לכתוב בשם אחרים), אבל הם שמורים בקובץ.`,
-  restoreDone: '♻️ שוחזר מהגיבוי',
-  removeNote:
-    '🚪 הסרת שחקן (רק בשלב הניחושים): הניחושים שלו ועליו יוצאים מהמשחק, אבל שום דבר לא נמחק ואפשר להחזיר ב"↩️".',
-  choosePlayer: 'בוחרים שחקן…',
   removePlayer: '🚪 הסרה',
-  removeChoose: 'בוחרים קודם שחקן להסרה',
-  removeUnsaved: 'יש שינויים שלא נשמרו. שומרים אותם קודם (או סוגרים בלי לשמור), ואז מסירים.',
-  removeTooFew: (n: number) => `צריך לפחות ${n} שחקנים`,
-  removePlayerAsk: (
-    p: string,
-    {
-      wrote,
-      about,
-      admin,
-      device,
-    }: { wrote: number; about: number; admin: boolean; device: boolean },
-  ) =>
-    [
-      `🚪 הסרת ${p}\n`,
-      `• ${wrote} ניחושים של ${p} ו־${about} ניחושים על ${p} או שהוא מעורב בהם יצאו מהדירוג ומהכרטיסים`,
-      ...(admin ? [`• ${p} כבר לא בין המתכללים`] : []),
-      ...(device ? [`• הטלפון של ${p} יתנתק מהשם`] : []),
-      `\nשום דבר לא נמחק: מחזירים ב"↩️ ${p}" והכל חוזר.`,
-      `כדי לאשר, מקלידים את השם: ${p}`,
-    ].join('\n'),
-  removeMismatch: 'השם לא תואם. לא הוסר אף אחד.',
-  removeDone: (p: string) => `🚪 ${p} כבר לא במשחק`,
-  wipeNote: '🧹 טיול חדש (רק בשלב הניחושים) מוחק ניחושים, דירוגים והצעות. ההיסטוריה נמחקת בנפרד.',
   wipe: '🧹 ניקוי לטיול חדש',
-  wipeOnlyEntry: 'ניקוי אפשרי רק בשלב הניחושים. קודם מחזירים את המשחק לשלב הניחושים.',
-  wipeAsk: (items: number, ratings: number) =>
-    `לנקות הכול לטיול חדש?\n${items} ניחושים, ${ratings} דירוגים והצעות יימחקו, והסימונים יתאפסו. ההיסטוריה נשארת.\nלפני המחיקה יירד קובץ גיבוי.`,
   wipeDone: '🧹 הכול נקי לטיול חדש',
   wipeHistory: '🗑️ מחיקת היסטוריה',
-  noHistory: 'אין היסטוריה',
-  wipeHistoryAsk: (n: number) =>
-    `למחוק את כל ההיסטוריה (${n} משחקים)?\nלפני המחיקה יירד קובץ גיבוי.`,
   wipeHistoryDone: '🗑️ ההיסטוריה נמחקה',
 
   // With the game's own server: signing in, groups and the invite
   offline: '📵 אין קליטה',
   privacy: 'פרטיות',
   group: {
-    tab: '👥 קבוצה',
     signIn: 'כניסה עם Google',
     signInFailed: 'הכניסה לא הצליחה',
     signInCancelled: 'הכניסה בוטלה. אפשר לנסות שוב.',
@@ -403,6 +320,10 @@ export const he = {
     waiting: '⏳ עוד לא נכנס',
     addNote: 'השם מחכה למי שנכנס מהקישור.',
     makeAdmin: '🛠️ הוספה לניהול',
+    free: '🔓 שחרור השם',
+    freeAsk: (p: string) =>
+      `לשחרר את השם ${p}?\nזה למי שאין גישה לחשבון שאיתו הצטרפו: השם יחכה, ובוחרים אותו שוב מקישור ההזמנה.`,
+    freed: (p: string) => `🔓 השם ${p} פנוי`,
     notAdmin: 'הורדה מהניהול',
     removeAsk: (p: string) =>
       `להוציא את ${p} מהמשחק?\nהניחושים של ${p} ועל ${p} יוצאים מהמשחק, אבל נשמרים: אפשר להחזיר.`,

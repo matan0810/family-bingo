@@ -1,6 +1,6 @@
-import { parts } from '@backend';
 import { useI18n } from '../i18n/context';
 import { open } from '../router/route';
+import { AccountButton } from '../server/AccountButton';
 import { titleOf, who } from '../store/select';
 import { useGame } from '../store/store';
 
@@ -18,7 +18,7 @@ export function Header({ playing }: { playing: boolean }) {
             className="logo"
             id="logo"
             title={t.toWelcome}
-            onClick={() => s.member && s.welcomed && open('welcome')}
+            onClick={() => s.live && open('welcome')}
           >
             <img className="ball" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" />
             <span className="word" dir="auto">
@@ -31,7 +31,7 @@ export function Header({ playing }: { playing: boolean }) {
           {playing && s.offline && <span className="offline"> · {t.offline}</span>}
         </div>
       </div>
-      {!playing && <parts.Corner />}
+      {!playing && <AccountButton />}
       {playing && s.me !== null && (
         <button
           type="button"

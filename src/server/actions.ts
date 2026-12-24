@@ -8,9 +8,6 @@ import { cardOf, marksOf, sizeOf } from '../store/select';
 import { getState, update } from '../store/store';
 import { idOf, send } from './group';
 
-/** The texts come with the predictions: one that did not may not be read. */
-export const readText = () => Promise.resolve(null);
-
 export const addPrediction = (about: string[], text: string) =>
   send('POST', '/predictions', { about: about.map(idOf), text });
 export const deletePrediction = (id: string) => send('DELETE', `/predictions/${id}`);
@@ -18,8 +15,7 @@ export const setText = (id: string, text: string) =>
   send('POST', `/predictions/${id}/text`, { text });
 export const suggest = (item: Item, text: string) =>
   send('POST', `/predictions/${item.id}/suggestion`, { text });
-export const acceptSuggestion = ({ id }: Omit<Suggestion, 'from'>) =>
-  send('POST', `/suggestions/${id}`);
+export const acceptSuggestion = ({ id }: Suggestion) => send('POST', `/suggestions/${id}`);
 export const declineSuggestion = (id: string) => send('DELETE', `/suggestions/${id}`);
 
 /** Drawn at once: a rater goes through dozens. */
@@ -85,4 +81,3 @@ export const deal = (size: number, win: Win) =>
   move('play', { deal: { size, win, tune: getState().pick.tune } });
 export const end = () => move('ended');
 export const newCard = (player: string) => send('POST', `/members/${idOf(player)}/card`);
-export const freeName = (player: string) => send('POST', `/members/${idOf(player)}/release`);

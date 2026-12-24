@@ -1,7 +1,8 @@
 // UI checks: a wide window shows a phase's two groups side by side, a narrow one stacks them
 import { SIZE } from '../../fixtures.mjs';
 import { STATUSES } from '../../source.mjs';
-import { check, done, noOverflow, open, scenario } from '../harness.mjs';
+import { check, done, noOverflow, scenario } from '../harness.mjs';
+import { open } from '../server.mjs';
 
 /** The two groups' boxes, in the order they are read. */
 const boxes = (p) =>
@@ -16,7 +17,7 @@ console.log('— layout, wide and narrow');
 for (const phase of STATUSES)
   for (const width of [390, 899, 900, 1280, 1920])
     await scenario(async () => {
-      const p = await open(`m=${phase}`, { ctx: { viewport: { width, height: 800 } } });
+      const p = await open(phase, { ctx: { viewport: { width, height: 800 } } });
       const [first, second] = await boxes(p);
       const beside = second.top < first.bottom && second.left + second.width <= first.left;
       check(
@@ -32,7 +33,7 @@ for (const phase of STATUSES)
       await done(p);
     });
 await scenario(async () => {
-  const p = await open(`m=play&size=${SIZE}`, { ctx: { viewport: { width: 1280, height: 800 } } });
+  const p = await open('play', { size: SIZE, ctx: { viewport: { width: 1280, height: 800 } } });
   const card = await p.locator('#card').boundingBox();
   check(
     'on a computer the whole card is seen without scrolling',

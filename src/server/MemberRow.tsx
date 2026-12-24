@@ -1,17 +1,19 @@
 import type { MemberView } from '../../shared/view';
 import { Avatar } from '../components/Avatar';
 import { useI18n } from '../i18n/context';
-import { offer, removeMember, setAdmin } from './manage';
+import { freeName, offer, removeMember, setAdmin } from './manage';
 
 interface Props {
   member: MemberView;
   /** Whether I may change who is in and what they may do. */
   manages: boolean;
   writing: boolean;
+  /** Whether I may free the name, for someone who lost the account they joined with. */
+  frees: boolean;
 }
 
 /** One of the group, and behind ⋯ what may be done about them. */
-export function MemberRow({ member: m, manages, writing }: Props) {
+export function MemberRow({ member: m, manages, writing, frees }: Props) {
   const { t } = useI18n();
   const row = (
     <>
@@ -25,7 +27,8 @@ export function MemberRow({ member: m, manages, writing }: Props) {
     </>
   );
   // A role is a person's: a name still waiting has none to give it to.
-  const acts = manages && m.role !== 'owner' && (writing || !m.waiting);
+  const manage = manages && m.role !== 'owner';
+  const acts = frees || (manage && (writing || !m.waiting));
   if (!acts) return <li>{row}</li>;
   return (
     <li>
@@ -37,7 +40,7 @@ export function MemberRow({ member: m, manages, writing }: Props) {
           </span>
         </summary>
         <div className="row">
-          {!m.waiting && (
+          {manage && !m.waiting && (
             <>
               <button
                 type="button"
@@ -57,7 +60,17 @@ export function MemberRow({ member: m, manages, writing }: Props) {
               </button>
             </>
           )}
-          {writing && (
+          {frees && (
+            <button
+              type="button"
+              className="ghost small"
+              data-do="free"
+              onClick={() => void freeName(m)}
+            >
+              {t.group.free}
+            </button>
+          )}
+          {manage && writing && (
             <button
               type="button"
               className="ghost small warn"

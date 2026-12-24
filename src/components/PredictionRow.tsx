@@ -21,7 +21,7 @@ export function PredictionRow({ item, children, after }: Props) {
     <li className="pred" style={{ '--c': whoColor(s, item) }}>
       <AboutAvatars item={item} />
       <span className="t">
-        <span className="who">{whoName(item, t)}</span> · <bdi>{shownText(s, item, t)}</bdi>
+        <span className="who">{whoName(item, t)}</span> · <bdi>{shownText(item, t)}</bdi>
         {children}
       </span>
       {after}

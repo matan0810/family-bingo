@@ -1,4 +1,3 @@
-import { parts } from '@backend';
 import { useEffect } from 'react';
 import { Confetti } from './components/Confetti';
 import { Header } from './components/Header';
@@ -7,6 +6,8 @@ import { Toast } from './components/Toast';
 import { useI18n } from './i18n/context';
 import { useRoute } from './router/route';
 import { Screen } from './screens/Screen';
+import { EntryScreen } from './server/EntryScreen';
+import { entryStage } from './server/stage';
 import { CellDialog } from './sheets/CellDialog';
 import { EmojiDialog } from './sheets/EmojiDialog';
 import { HowDialog } from './sheets/HowDialog';
@@ -23,7 +24,7 @@ export function App() {
   const s = useGame();
   const { t } = useI18n();
   const screen = useRoute().parts[0];
-  const before = parts.entryStage(s, screen);
+  const before = entryStage(s, screen);
   const stage = before ?? s.game.status;
 
   const title = stage === 'groups' ? t.brand : titleOf(s, t);
@@ -46,7 +47,7 @@ export function App() {
     <>
       {!bare && <Header playing={!before} />}
       <main id="app" data-stage={stage}>
-        {before && <parts.EntryScreen stage={before} />}
+        {before && <EntryScreen stage={before} />}
         {!before && s.me !== null && <Screen status={s.game.status} me={s.me} />}
       </main>
       <Toast />

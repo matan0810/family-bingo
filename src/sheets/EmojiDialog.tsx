@@ -1,7 +1,7 @@
-import { backend } from '@backend';
 import { Dialog } from '../components/Dialog';
 import { EMOJIS } from '../../shared/game/config';
 import { useI18n } from '../i18n/context';
+import { setLook } from '../server/actions';
 import { emojiOf } from '../store/select';
 import { closeDialog, useGame } from '../store/store';
 
@@ -30,7 +30,7 @@ export function EmojiDialog() {
             disabled={emoji !== mine && taken.has(emoji)}
             onClick={() => {
               closeDialog();
-              void backend.setLook(emoji);
+              void setLook(emoji);
             }}
           >
             {emoji}

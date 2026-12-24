@@ -7,7 +7,6 @@ import { useI18n } from '../i18n/context';
 import { summaryOf } from '../store/select';
 import { emojiOf, shownText, who } from '../store/select';
 import { useGame } from '../store/store';
-import { useTexts } from '../store/texts';
 import { Awards } from './Awards';
 
 /** The end of the game: the prophets, the awards, who wrote what, and the trip's journal. */
@@ -17,7 +16,6 @@ export function Summary() {
   const summary = summaryOf(s);
   const { prophets, reveal, journal } = summary;
   const top = Math.max(1, prophets[0]?.n ?? 0);
-  useTexts(reveal.map((r) => r.item));
   return (
     <>
       <h2>{t.prophets}</h2>
@@ -50,7 +48,7 @@ export function Summary() {
               <span className="muted jt">{dayAndTime(at, t.locale, t.now)}</span>
               <Avatar player={player} />
               <span className="t" dir="auto">
-                {shownText(s, item, t)}
+                {shownText(item, t)}
               </span>
             </li>
           ))}

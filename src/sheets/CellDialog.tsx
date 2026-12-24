@@ -20,7 +20,7 @@ export function CellDialog() {
       title={item && `${whoEmoji(s, item)} ${whoName(item, t)}`}
     >
       <p className="cell-text" id="cellText" dir="auto">
-        {item && shownText(s, item, t)}
+        {item && shownText(item, t)}
       </p>
       <p className="muted">{!playing ? t.noteEnded : on ? t.noteMarked : t.noteMark}</p>
       {playing && (
