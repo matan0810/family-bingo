@@ -10,9 +10,9 @@ import {
   eventsFor,
   marksFor,
 } from '../../tests/fixtures.mjs';
-import { EMOJIS, GOOD, SIZES, TUNE, type Level } from '../config';
+import { EMOJIS, GOOD, SIZES, TUNE, type Level } from './config';
 import * as L from './logic';
-import { parseItem } from './parse';
+import { parseItem } from '../../src/game/parse';
 import type { Cards, Item } from './types';
 
 // What the tests know comes from the shared fixtures; randomness is seeded, so every run is the same.

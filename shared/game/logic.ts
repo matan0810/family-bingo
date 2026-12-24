@@ -2,7 +2,7 @@
  * The game's logic, pure: no page, no Firebase, no state of its own. Everything comes in as
  * arguments, randomness too, so the tests check it directly. The rules are in DESIGN.md.
  */
-import { COLORS, EMOJIS, GOOD, type Win } from '../config';
+import { COLORS, EMOJIS, GOOD, type Win } from './config';
 import type { Cards, Item, MarkEvent, Marks, MaybeStamp, Rating } from './types';
 
 export type Random = () => number;
@@ -240,6 +240,15 @@ export function makeCards({ players, items, N, shared, mix, weight, rand }: Card
       ];
     }),
   );
+}
+
+const TRIES = 6;
+/** Another card for one player: of a few draws, the one that differs most from the old. */
+export function anotherCard(p: string, old: readonly string[], rules: Omit<CardRules, 'players'>) {
+  const kept = new Set(old);
+  const same = (card: readonly string[]) => card.filter((id) => kept.has(id)).length;
+  const deals = Array.from({ length: TRIES }, () => makeCards({ ...rules, players: [p] })[p] ?? []);
+  return deals.reduce((best, card) => (same(card) < same(best) ? card : best));
 }
 
 const average = (list: readonly number[]) =>

@@ -1,5 +1,5 @@
-import type { endStats } from '../game/logic';
-import type { Item } from '../game/types';
+import type { endStats } from '../../shared/game/logic';
+import type { Item } from '../../shared/game/types';
 import { useI18n } from '../i18n/context';
 import { emojiOf, shownText, who, whoName } from '../store/select';
 import { useGame } from '../store/store';

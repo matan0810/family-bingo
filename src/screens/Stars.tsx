@@ -1,4 +1,4 @@
-import type { Item } from '../game/types';
+import type { Item } from '../../shared/game/types';
 import { useI18n } from '../i18n/context';
 import { rate } from '../store/predictions';
 

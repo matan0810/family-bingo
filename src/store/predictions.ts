@@ -1,5 +1,5 @@
 /** Predictions and their wording: the author edits until the rating ends, raters suggest. */
-import type { Item, Suggestion } from '../game/types';
+import type { Item, Suggestion } from '../../shared/game/types';
 import { strings } from '../i18n/current';
 import { toast } from '../ui/toast';
 import { db, newRef, ref, writeBatch } from './firebase';

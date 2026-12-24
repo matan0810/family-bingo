@@ -1,4 +1,4 @@
-import { GENERAL } from '../config';
+import { GENERAL } from '../../shared/game/config';
 
 export function GeneralAvatar() {
   return (

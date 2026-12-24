@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NEW_PLAYER, PLAYERS, ROLE, SETTINGS } from '../../tests/fixtures.mjs';
-import { MAX_PLAYERS } from '../config';
+import { MAX_PLAYERS } from '../../shared/game/config';
 import { parseBackup } from './backup';
 import { draftOf, isDirty, withAdmin, withPlayer } from './settings';
 

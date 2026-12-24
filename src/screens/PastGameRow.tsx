@@ -1,5 +1,5 @@
 import { day, medal } from '../game/format';
-import type { PastGame } from '../game/types';
+import type { PastGame } from '../../shared/game/types';
 import { useI18n } from '../i18n/context';
 import { who, whoAll } from '../store/select';
 import { useGame } from '../store/store';

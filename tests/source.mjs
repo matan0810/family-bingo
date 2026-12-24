@@ -1,8 +1,9 @@
 // Values the tests read from the app itself (Node only), so they are never copied into the tests.
 import { readFileSync } from 'node:fs';
-import { EMOJIS as LOOKS } from '../src/config.ts';
+import { EMOJIS as LOOKS } from '../shared/game/config.ts';
 
-export { LEGACY, SIZES } from '../src/config.ts';
+export { SIZES } from '../shared/game/config.ts';
+export { LEGACY } from '../src/config.ts';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 export const RULES = read('firestore.rules');

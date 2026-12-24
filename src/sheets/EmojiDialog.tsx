@@ -1,5 +1,5 @@
 import { Dialog } from '../components/Dialog';
-import { EMOJIS } from '../config';
+import { EMOJIS } from '../../shared/game/config';
 import { useI18n } from '../i18n/context';
 import { setLook } from '../store/account';
 import { emojiOf } from '../store/select';

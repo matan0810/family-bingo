@@ -1,7 +1,14 @@
 /** The questions asked of the state: pure functions of it. */
-import { COLORS, DEFAULT_SIZE, GENERAL, TUNE, type Status } from '../config';
-import { autoEmoji, averageStars, involves, isActive, scoreRows, weightOf } from '../game/logic';
-import type { Item, Rating } from '../game/types';
+import { COLORS, DEFAULT_SIZE, GENERAL, TUNE, type Status } from '../../shared/game/config';
+import {
+  autoEmoji,
+  averageStars,
+  involves,
+  isActive,
+  scoreRows,
+  weightOf,
+} from '../../shared/game/logic';
+import type { Item, Rating } from '../../shared/game/types';
 import type { Strings } from '../i18n/strings';
 import type { State } from './store';
 

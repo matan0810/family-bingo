@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Fold } from '../components/Fold';
-import { MAX_LENGTH } from '../config';
+import { MAX_LENGTH } from '../../shared/game/config';
 import { useI18n } from '../i18n/context';
 import { readCode } from '../store/backup';
 

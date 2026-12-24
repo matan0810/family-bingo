@@ -2,7 +2,8 @@
  * The app's state: one object, never changed in place. Firestore's listeners (data.ts) and the
  * actions replace parts of it with update(); components read it with useGame().
  */
-import { LEGACY, type Tuning, type Win } from '../config';
+import { type Tuning, type Win } from '../../shared/game/config';
+import { LEGACY } from '../config';
 import type {
   Config,
   Game,
@@ -12,7 +13,7 @@ import type {
   PastGame,
   Rating,
   Suggestion,
-} from '../game/types';
+} from '../../shared/game/types';
 import { readSaved, writeSaved } from '../hooks/storage';
 import { createValue } from '../hooks/value';
 import { SAVED } from '../saved';

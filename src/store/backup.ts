@@ -1,5 +1,5 @@
 /** Backup, restore and the wipes: only what the rules let this device read and write. */
-import { COLORS } from '../config';
+import { COLORS } from '../../shared/game/config';
 import {
   isRecord,
   parseConfig,

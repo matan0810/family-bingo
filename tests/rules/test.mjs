@@ -1,6 +1,6 @@
 // Firestore rules tests against ../../firestore.rules on the local emulator (needs Java).
 // Run with `npm run rules`. Names come from ../fixtures.mjs; the fallback family code,
-// the emojis and the limits are read from the rules and src/config.ts (../source.mjs). Each t() line is one allow/deny case.
+// the emojis and the limits are read from the rules and shared/game/config.ts (../source.mjs). Each t() line is one allow/deny case.
 import {
   initializeTestEnvironment,
   assertSucceeds as ok,
@@ -95,7 +95,7 @@ const noMarks = { marked: [], bingo: false, blackout: false };
 
 section('the rules and the app agree');
 await t(
-  'emojis in the rules match EMOJIS in src/config.ts',
+  'emojis in the rules match EMOJIS in shared/game/config.ts',
   JSON.stringify(RULES_EMOJIS) === JSON.stringify(EMOJIS)
     ? Promise.resolve()
     : Promise.reject(new Error('emoji lists differ')),

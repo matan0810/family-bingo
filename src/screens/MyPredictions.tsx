@@ -1,5 +1,5 @@
 import { PredictionRow } from '../components/PredictionRow';
-import { byTime } from '../game/logic';
+import { byTime } from '../../shared/game/logic';
 import { useI18n } from '../i18n/context';
 import { deletePrediction, openEdit } from '../store/predictions';
 import { useGame } from '../store/store';

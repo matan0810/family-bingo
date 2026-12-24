@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Item } from '../game/types';
+import type { Item } from '../../shared/game/types';
 import { useI18n } from '../i18n/context';
 import { shownText, whoColor, whoName } from '../store/select';
 import { useGame } from '../store/store';

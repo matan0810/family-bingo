@@ -1,5 +1,5 @@
-import { SIZES } from '../config';
-import { enough } from '../game/logic';
+import { SIZES } from '../../shared/game/config';
+import { enough } from '../../shared/game/logic';
 import { useI18n } from '../i18n/context';
 import { activeItems, poolFor } from '../store/select';
 import { useGame } from '../store/store';

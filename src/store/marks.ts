@@ -1,5 +1,5 @@
 /** Marking cells, and the "also on your card" offers. */
-import { bingoCells, isBlackout } from '../game/logic';
+import { bingoCells, isBlackout } from '../../shared/game/logic';
 import { ref, serverTimestamp } from './firebase';
 import { cardOf, marksOf, sizeOf } from './select';
 import { getState, update, type State } from './store';

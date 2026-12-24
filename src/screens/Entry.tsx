@@ -1,7 +1,7 @@
 import { GeneralAvatar } from '../components/GeneralAvatar';
 import { PlayerCounts } from '../components/PlayerCounts';
-import { GENERAL } from '../config';
-import { subjectOf } from '../game/logic';
+import { GENERAL } from '../../shared/game/config';
+import { subjectOf } from '../../shared/game/logic';
 import { useI18n } from '../i18n/context';
 import { useGame } from '../store/store';
 import { Hello } from './Hello';

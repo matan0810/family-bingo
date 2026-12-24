@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { MAX_LENGTH } from '../config';
-import type { Item } from '../game/types';
+import { MAX_LENGTH } from '../../shared/game/config';
+import type { Item } from '../../shared/game/types';
 import { useI18n } from '../i18n/context';
 import { saveWording } from '../store/predictions';
 import { textOf, whoEmoji, whoName } from '../store/select';

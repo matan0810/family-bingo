@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Item } from '../game/types';
+import type { Item } from '../../shared/game/types';
 import { useI18n } from '../i18n/context';
 import { shownText, whoColor, whoEmoji, whoName } from '../store/select';
 import { openDialog, useGame } from '../store/store';

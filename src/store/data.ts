@@ -1,6 +1,7 @@
 /** Signing in, and the live listeners that fill the state. */
-import { LEGACY, type Status } from '../config';
-import { byTime } from '../game/logic';
+import { type Status } from '../../shared/game/config';
+import { LEGACY } from '../config';
+import { byTime } from '../../shared/game/logic';
 import {
   parseConfig,
   parseEvent,
@@ -12,7 +13,7 @@ import {
   parseSuggestion,
   str,
 } from '../game/parse';
-import type { Game, Marks } from '../game/types';
+import type { Game, Marks } from '../../shared/game/types';
 import { strings } from '../i18n/current';
 import { toast } from '../ui/toast';
 import { announceGame, announceMarks } from './announce';

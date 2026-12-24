@@ -1,5 +1,5 @@
 /** What the player is told when the game moves on: toasts, confetti, "also on your card". */
-import type { Game, Marks } from '../game/types';
+import type { Game, Marks } from '../../shared/game/types';
 import { strings } from '../i18n/current';
 import { confetti } from '../ui/confetti';
 import { toast } from '../ui/toast';

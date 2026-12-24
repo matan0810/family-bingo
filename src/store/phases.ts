@@ -2,9 +2,9 @@
  * Running the game: moving between the phases, making cards, ending. Every step asks first. Each
  * returns whether it went ahead, for the settings sheet to close on the new phase.
  */
-import { TUNE, type Win } from '../config';
-import { cardStats, endStats, makeCards } from '../game/logic';
-import type { Cards } from '../game/types';
+import { TUNE, type Win } from '../../shared/game/config';
+import { anotherCard, cardStats, endStats, makeCards } from '../../shared/game/logic';
+import type { Cards } from '../../shared/game/types';
 import { strings } from '../i18n/current';
 import { typedWord } from '../ui/ask';
 import { newRef, ref, serverTimestamp } from './firebase';
@@ -60,15 +60,15 @@ export function newGame() {
 // A full card is stored as no field at all, so it works under rules from before the choice.
 const winField = (win: Win) => (win === 'line' ? { win } : {});
 
-const deal = (s: State, N: number, players: readonly string[] = s.config.players): Cards =>
-  makeCards({
-    players,
-    items: activeItems(s),
-    N,
-    shared: TUNE.shared[s.pick.tune.shared],
-    mix: TUNE.mix[s.pick.tune.mix],
-    weight: weightIn(s),
-  });
+const rulesOf = (s: State, N: number) => ({
+  items: activeItems(s),
+  N,
+  shared: TUNE.shared[s.pick.tune.shared],
+  mix: TUNE.mix[s.pick.tune.mix],
+  weight: weightIn(s),
+});
+const deal = (s: State, N: number): Cards =>
+  makeCards({ players: s.config.players, ...rulesOf(s, N) });
 
 export function startGame() {
   const s = getState();
@@ -132,7 +132,6 @@ export function endGame() {
   return true;
 }
 
-const TRIES = 6;
 /** A new card for one player in the middle of a game: too hard, say. Their marks start over. */
 export async function newCard(p: string): Promise<boolean> {
   const s = getState();
@@ -145,12 +144,7 @@ export async function newCard(p: string): Promise<boolean> {
     return false;
   }
   if (!window.confirm(t.newCardAsk(p, s.marks[p]?.marked.length ?? 0))) return false;
-  // A few tries, for the card that differs most from the old one.
-  const same = (card: readonly string[]) => card.filter((id) => old.includes(id)).length;
-  const card = Array.from({ length: TRIES }, () => deal(s, N, [p])[p] ?? []).sort(
-    (a, b) => same(a) - same(b),
-  )[0];
-  if (!card) return false;
+  const card = anotherCard(p, old, rulesOf(s, N));
   return inBatch((b) => {
     b.set(ref('game', 'state'), { ...s.game, cards: { ...s.game.cards, [p]: card } });
     b.set(ref('marks', p), EMPTY_MARKS);

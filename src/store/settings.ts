@@ -1,7 +1,7 @@
 /** The founders' settings: a draft, written by "save". Removing a player acts at once. */
-import { MAX_PLAYERS, MIN_CODE, MIN_PLAYERS } from '../config';
-import { involves, without } from '../game/logic';
-import type { Config } from '../game/types';
+import { MAX_PLAYERS, MIN_CODE, MIN_PLAYERS } from '../../shared/game/config';
+import { involves, without } from '../../shared/game/logic';
+import type { Config } from '../../shared/game/types';
 import { strings } from '../i18n/current';
 import { toast } from '../ui/toast';
 import { getState } from './store';

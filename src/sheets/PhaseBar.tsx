@@ -1,4 +1,4 @@
-import { STATUSES } from '../config';
+import { STATUSES } from '../../shared/game/config';
 import { useI18n } from '../i18n/context';
 import { useGame } from '../store/store';
 

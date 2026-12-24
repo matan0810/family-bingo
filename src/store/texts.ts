@@ -4,7 +4,7 @@
  */
 import { useEffect } from 'react';
 import { str } from '../game/parse';
-import type { Item } from '../game/types';
+import type { Item } from '../../shared/game/types';
 import { getDoc, ref } from './firebase';
 import { getState, update, useGame, type State } from './store';
 

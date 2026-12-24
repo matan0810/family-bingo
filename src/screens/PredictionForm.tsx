@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { GeneralAvatar } from '../components/GeneralAvatar';
-import { GENERAL, MAX_LENGTH } from '../config';
-import { without } from '../game/logic';
+import { GENERAL, MAX_LENGTH } from '../../shared/game/config';
+import { without } from '../../shared/game/logic';
 import { useI18n } from '../i18n/context';
 import { addPrediction } from '../store/predictions';
 import { useGame } from '../store/store';

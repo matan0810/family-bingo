@@ -1,4 +1,4 @@
-import type { Status, TuneKey, Win } from '../config';
+import type { Status, TuneKey, Win } from '../../shared/game/config';
 
 /** Every piece of interface text, in Hebrew. English (en.ts) must provide the same keys. */
 export const he = {

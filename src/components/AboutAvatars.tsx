@@ -1,4 +1,4 @@
-import type { Item } from '../game/types';
+import type { Item } from '../../shared/game/types';
 import { Avatar } from './Avatar';
 import { GeneralAvatar } from './GeneralAvatar';
 

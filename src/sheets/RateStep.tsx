@@ -1,7 +1,7 @@
 import { Choice } from '../components/Choice';
 import { Fold, type FoldState } from '../components/Fold';
 import { PlayerCounts } from '../components/PlayerCounts';
-import { SIZES, WINS } from '../config';
+import { SIZES, WINS } from '../../shared/game/config';
 import { useI18n } from '../i18n/context';
 import { backToEntry, startGame } from '../store/phases';
 import { nextSize, nextWin, poolFor, ratersOf, whoAll } from '../store/select';

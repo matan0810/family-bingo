@@ -1,4 +1,4 @@
-import type { Status, Win } from '../config';
+import type { Status, Win } from './config';
 
 /** A Firestore server time; missing while a write made offline is still on its way. */
 export interface Stamp {

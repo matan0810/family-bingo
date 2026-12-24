@@ -1,5 +1,5 @@
 /** Every write goes through safe(); one that changes several documents is one batch. */
-import type { Config, Game } from '../game/types';
+import type { Config, Game } from '../../shared/game/types';
 import { isRecord } from '../game/parse';
 import { strings } from '../i18n/current';
 import { toast } from '../ui/toast';

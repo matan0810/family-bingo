@@ -1,4 +1,4 @@
-import type { MaybeStamp } from './types';
+import type { MaybeStamp } from '../../shared/game/types';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 export const medal = (place: number) => MEDALS[place - 1] ?? `${place}.`;
