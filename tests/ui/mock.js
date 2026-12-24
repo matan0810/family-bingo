@@ -15,7 +15,7 @@
 //   sugg=1                    SUGGESTION waits for its author
 //   pending=1                 the founder's bingo time is still pending (made offline): it reads as null
 //   noauth=1                  anonymous sign-in is off in the console
-//   lag=1                     the phase is still a pending local write: texts are refused until the server confirms it
+//   lag=1                     the phase is still a pending local write: texts are refused until window.confirmPhase()
 //                             (a second game snapshot, 800ms later)
 //   nudge=1                   window.nudgeNow(): ROLE.other marks nudgeFor(size), which is also on the founder's card
 // Writes are recorded for assertions: window.W (setDoc), window.B (batches), window.FS (Firestore options),
@@ -102,7 +102,8 @@ export const onSnapshot = (ref, cb) => setTimeout(() => {
     default: // game/state
       if (!q.get("lag")) return cb({ data: () => state, metadata: { hasPendingWrites: false } });
       cb({ data: () => state, metadata: { hasPendingWrites: true } });
-      return setTimeout(() => { lagging = false; cb({ data: () => state, metadata: { hasPendingWrites: false } }); }, 800);
+      window.confirmPhase = () => { lagging = false; cb({ data: () => state, metadata: { hasPendingWrites: false } }); };
+      return;
   }
 });
 export const getAuth = () => ({});

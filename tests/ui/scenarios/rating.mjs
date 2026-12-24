@@ -49,7 +49,7 @@ await scenario(async () => {
   const onCards = id => cards.filter(([, ids]) => ids.includes(id)).length;
   check("some predictions are shared by several cards", cards.some(([, ids]) => ids.some(id => onCards(id) > 1)));
   await sheet(p, "admin"); await p.click('[data-act="back"]'); await p.waitForTimeout(100);
-  check("back to entry", (await writes(p)).filter(([r, d]) => d.status).at(-1)[1].status === "entry");
+  check("back to entry", (await writes(p)).filter(([, d]) => d.status).at(-1)[1].status === "entry");
   await done(p);
 });
 
@@ -87,7 +87,8 @@ await scenario(async () => {
 await scenario(async () => {
   const p = await open("m=rate&lag=1");
   check("a text refused before the server has the new phase shows 🔒 at first", (await p.textContent("#rate")).includes("🔒"));
-  await p.waitForTimeout(900);
+  await p.evaluate(() => window.confirmPhase());
+  await p.waitForFunction(() => !document.querySelector("#rate").textContent.includes("🔒"), null, { timeout: 5000 }).catch(() => {});
   const shown = await p.textContent("#rate");
   check("…and is read again once the server confirms the phase", !shown.includes("🔒") && rateableFor(ME).every(i => shown.includes(i.text)), shown.slice(0, 200));
   await done(p);

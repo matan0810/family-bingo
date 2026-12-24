@@ -64,7 +64,7 @@ await scenario(async () => {
   await p.setInputFiles("#cfgFile", { name: "backup.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(bk2)) });
   await p.waitForTimeout(400);
   const r = await lastBatch(p);
-  check("restore writes settings, code, game state, marks", r.some(([op, k, d]) => k === "config/settings" && d.title === TITLE3) && r.some(([, k]) => k === "config/secret") && r.some(([, k]) => k === "game/state") && r.filter(([, k]) => k.startsWith("marks/")).length === Object.keys(bk.marks).length, r.map(x => x[1]));
+  check("restore writes settings, code, game state, marks", r.some(([, k, d]) => k === "config/settings" && d.title === TITLE3) && r.some(([, k]) => k === "config/secret") && r.some(([, k]) => k === "game/state") && r.filter(([, k]) => k.startsWith("marks/")).length === Object.keys(bk.marks).length, r.map(x => x[1]));
   check("restore asks first and explains the limits", p.dialogs.some(m => m.includes("לשחזר") && m.includes("ניחושים ודירוגים לא ניתן")));
   await p.setInputFiles("#cfgFile", { name: "x.json", mimeType: "application/json", buffer: Buffer.from("{}") });
   await p.waitForTimeout(200);
