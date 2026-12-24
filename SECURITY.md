@@ -122,6 +122,9 @@ written from script, and any script address but the service worker's.
 
 ## Known limits, accepted
 
+- While the first game is brought over (`scripts/import/`, once), a key that opens all of the Firebase
+  project is an Actions secret. Only a workflow run by hand on this repository reads it; its public log
+  has counts alone, it keeps no artifact, and the key is deleted afterwards (README.md).
 - Anyone with the family code can take over any name, a founder's too, in the first game, kept in Firebase. Not on the server.
 - The Firebase web key in `src/config.ts` is public by design. It opens nothing by itself: the rules
   and the code do the guarding.

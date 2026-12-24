@@ -2,7 +2,7 @@
  * Everything that comes from outside (Firestore, a backup file) passes here: checked field by
  * field, never cast. A document that makes no sense is left out; a bad field gets its default.
  */
-import { STATUSES, WINS } from '../../shared/game/config';
+import { STATUSES, WINS } from '../../shared/game/config.ts';
 import type {
   Cards,
   Config,

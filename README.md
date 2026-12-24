@@ -42,6 +42,21 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 4. The release that carries the server deploys it. If the secrets came later: Actions → Deploy
    Worker → Run workflow, on `master`.
 
+### The first game, from Firebase
+
+Once, and only by the owner. Firebase is read, never changed.
+
+1. On the site, open a new group under the very name you had in the old game. Add nothing to it.
+2. [Firebase → Service accounts](https://console.firebase.google.com/project/family-bingo-4c8e7/settings/serviceaccounts/adminsdk):
+   Generate new private key. The file opens the whole project: it goes nowhere but the next step.
+3. [The repository's Actions secrets](https://github.com/matan0810/family-bingo/settings/secrets/actions):
+   a new one, `FIREBASE_SERVICE_ACCOUNT`, with the file's whole text.
+4. [Import from Firebase](https://github.com/matan0810/family-bingo/actions/workflows/import-firebase.yml)
+   → Run workflow. The other players then wait in the group, each for its person to choose the name.
+5. Delete the secret, the file, and the key itself, in
+   [Google Cloud](https://console.cloud.google.com/iam-admin/serviceaccounts?project=family-bingo-4c8e7)
+   (the account → Keys).
+
 ## Layout
 
 | Path                                                    | What                                                                   |

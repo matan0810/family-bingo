@@ -1,0 +1,41 @@
+# Brings the first game, kept in Firebase, into the group its owner opened for it on the server.
+# Run by hand, once, from the Actions tab; scripts/import/ does it, and README.md says how.
+#
+# Needs, beside the Cloudflare secrets of the Worker's deploy, one more for as long as it takes:
+#   FIREBASE_SERVICE_ACCOUNT  a service account's key, the whole JSON file. Delete it afterwards.
+# The log is public, so it holds counts alone.
+name: Import from Firebase
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never beside a deploy of the Worker, which migrates the same database.
+concurrency:
+  group: worker
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Find the database
+        run: node scripts/ensure-d1.ts "$(node -p 'require("./package.json").name')" worker/wrangler.jsonc
+      - name: Bring the game over
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node scripts/import/run.ts

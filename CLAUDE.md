@@ -297,8 +297,9 @@ The move to the owner's standard goes in stages, each released only on the owner
 4. The server: a Cloudflare Worker with D1, Google sign-in and groups, as in Douze (the owner,
    2026-12-24), live updates through a Durable Object, an audit log; and the site's side of it
    (sign-in, groups, the invite, the log): live (0.3.0 the server, 0.4.0 the site).
-5. The switch: `api` in `package.json` filled in: live (0.4.0). The first game's data stays in Firebase, not
-   brought over and not deleted (nobody was playing; the owner, 2026-12-24). Firebase's code and
+5. The switch: `api` in `package.json` filled in: live (0.4.0). The first game's data is
+   brought over by hand, once, with `scripts/import/` (README.md), and not deleted from Firebase
+   (the owner, 2026-12-24). That tool goes with Firebase's code. Firebase's code and
    tests stay for one release, so that emptying `api` is the way back, and then go.
 
 Rules above that do not hold yet, and the stage that brings them:
