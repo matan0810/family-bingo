@@ -16,8 +16,7 @@ await scenario(async () => {
   await p.goto(SHIPPED);
   await p.waitForSelector('#app[data-stage="signin"]');
   check('it asks nobody anything before the sign-in', !outside.length, outside);
-  await p.click('.google');
-  await p.waitForEvent('requestfailed');
+  await Promise.all([p.waitForEvent('requestfailed'), p.click('.google')]);
   check(
     "the sign-in goes to the owner's server, and nowhere else",
     outside.length > 0 && outside.every((u) => u.startsWith(`${API}/auth/google?`)),
