@@ -13,7 +13,7 @@ export const firebaseConfig = {
 // LEGACY is only a one-time migration from the first version, where they were fixed in the code: if config/settings
 // doesn't exist yet, the app creates it from these values so the running game carries on unchanged.
 export const LEGACY = { title: "", players: ["אבא", "אמא", "מתן", "אורי", "עדי", "הדר"], founders: ["מתן", "אורי"], admins: [] };
-export const VERSION = "0.1.0"; // written by `npm run bump`, with package.json
+export const VERSION = "0.2.0"; // written by `npm run bump`, with package.json
 export const APP_NAME = "בינגו משפחתי";
 export const MAX_PLAYERS = 12;
 
