@@ -114,11 +114,6 @@ describe('the project files', () => {
     expect(lock.packages[''].version).toBe(pkg.version);
   });
 
-  it('show the same version in the app', () => {
-    const config = readFileSync(new URL('../js/config.js', import.meta.url), 'utf8');
-    expect(config).toContain(`export const VERSION = "${pkg.version}";`);
-  });
-
   it('have a CHANGELOG section for the current version and every past release', () => {
     const documented = releasedSections(changelog).map((section) => section.version);
     if (pkg.version !== '0.0.0') expect(documented).toContain(pkg.version);

@@ -1,0 +1,220 @@
+/* play */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+@property --p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.ring {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--me) calc(var(--p) * 1%), var(--line) 0);
+  transition: --p 0.4s;
+}
+.ring span {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--card);
+  font-family: var(--display);
+  font-size: 19px;
+}
+.banner {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  text-align: center;
+  font-family: var(--display);
+  font-size: 20px;
+  color: var(--on-sun);
+  background: linear-gradient(90deg, var(--sun), #ffdf7e, var(--sun));
+  background-size: 200%;
+  animation: shine 2.5s linear infinite;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--me) 16%, var(--card));
+  border: 2px solid color-mix(in srgb, var(--me) 40%, var(--line));
+  box-shadow: var(--shadow);
+}
+.grid.full {
+  background: linear-gradient(
+    135deg,
+    var(--hot),
+    var(--orange),
+    var(--sun),
+    var(--sky),
+    #8b5cf6,
+    var(--hot)
+  );
+  background-size: 300% 300%;
+  animation: shine 5s linear infinite;
+  border-color: transparent;
+}
+/* cells grow taller than wide when the text needs it; rows stay equal (grid-auto-rows:1fr) */
+.cell {
+  position: relative;
+  min-height: 108px;
+  min-width: 0;
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 6px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  font-size: clamp(14px, 4vw, 16px);
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 3px 0 var(--line);
+  transition:
+    transform 0.12s,
+    background 0.2s,
+    border-color 0.2s;
+}
+/* the title beside the ring */
+.mycard {
+  margin: 0;
+  font-size: 22px;
+}
+.cell:active {
+  box-shadow: 0 1px 0 var(--line);
+  transform: scale(0.95);
+}
+.cell .txt {
+  margin-block: auto;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.cell .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  font-size: 0.74em;
+  font-weight: 600;
+  line-height: 1.5;
+  padding-inline: 3px 7px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--c) 22%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  color: var(--ink);
+  max-width: 100%;
+}
+.cell .tag b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cell .tag i {
+  font-style: normal;
+  white-space: nowrap;
+}
+/* marked: a colored cell with a check sticker on its bottom corner (clear of the text), so the text stays clear */
+.cell.on {
+  background: color-mix(in srgb, var(--me) 20%, var(--card));
+  border-color: var(--me);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--me) 60%, #000);
+}
+.cell.on::after {
+  content: '✓';
+  position: absolute;
+  z-index: 2;
+  bottom: -7px;
+  inset-inline-end: -7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--me);
+  color: var(--on-hot);
+  border: 2px solid var(--card);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.cell.pop {
+  animation: stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.cell.line {
+  border-color: var(--sun);
+  background: color-mix(in srgb, var(--sun) 24%, var(--card));
+  animation: glow 1.4s ease-in-out infinite alternate;
+}
+.score li {
+  align-items: center;
+  padding: 10px 12px;
+}
+.score .n {
+  font-weight: 700;
+  min-width: 2.5em;
+  text-align: center;
+}
+.bar {
+  flex: 1;
+  height: 12px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c));
+  transition: width 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.score .name {
+  width: 3.4em;
+  font-weight: 700;
+}
+.award .ae {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 12px;
+  font-size: 22px;
+  background: color-mix(in srgb, var(--sun) 28%, var(--card));
+}
+.journal .jt {
+  flex: none;
+  font-size: 13px;
+  min-width: 4.6em;
+}
+.win {
+  font-size: 13px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--sun);
+  color: var(--on-sun);
+  white-space: nowrap;
+}

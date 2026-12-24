@@ -1,0 +1,9 @@
+/* In this order: later files win over the base rules. */
+@import './fonts.css';
+@import './global.css';
+@import './screens.css';
+@import './play.css';
+@import './phases.css';
+@import './dialogs.css';
+@import './misc.css';
+@import './welcome.css';

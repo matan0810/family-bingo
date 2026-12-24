@@ -1,40 +1,55 @@
-// UI checks: offline (service worker + Firestore cache)
-import { readFileSync } from "fs";
-import { join } from "path";
-import { SIZE } from "../../fixtures.mjs";
-import { browser, ORIGIN, root, check, ME, scenario, done } from "../harness.mjs";
+// Offline: the service worker keeps the site, and only ever touches its own copies.
+import { SIZE } from '../../fixtures.mjs';
+import { MOCKED, ME, check, done, newPage, save, scenario } from '../harness.mjs';
 
-console.log("— offline (service worker + Firestore cache)");
-await scenario(async () => {
-  // the real index.html; the CDNs are stood in for (Firebase = the mock, fonts = empty css), and every request that
-  // reaches them is counted, so after going offline nothing may get through
-  const context = await browser.newContext({ serviceWorkers: "allow" }), cdn = [];
-  await context.route(/^https:\/\/(www\.gstatic\.com|fonts\.googleapis\.com)\//, r => {
-    cdn.push(r.request().url());
-    const headers = { "access-control-allow-origin": "*" };
-    return r.request().url().includes("gstatic")
-      ? r.fulfill({ contentType: "text/javascript", headers, body: readFileSync(join(root, "tests/ui/mock.js"), "utf8").replaceAll("../fixtures.mjs", `${ORIGIN}/tests/fixtures.mjs`) })
-      : r.fulfill({ contentType: "text/css", headers, body: "" });
+const kept = (p) =>
+  p.evaluate(async () => {
+    const names = await caches.keys();
+    const urls = await Promise.all(
+      names.map(async (name) => (await (await caches.open(name)).keys()).map((r) => r.url)),
+    );
+    return { names, urls: urls.flat() };
   });
-  const p = await context.newPage();
-  p.errors = []; p.on("pageerror", e => p.errors.push(e.message));
-  await p.addInitScript(me => { try { localStorage.setItem("bingo-welcome", "1"); localStorage.setItem("bingo-me", me); } catch {} }, ME);
-  // wait for conditions, not for time: CI machines are slower
-  await p.goto(`${ORIGIN}/#m=play`);
-  await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 });
-  // one more load while online, now through the service worker (like any phone that opened the app before),
-  // so everything the page loads is in its cache, not only in the browser's HTTP cache
+
+console.log('— offline');
+await scenario(async () => {
+  const p = await newPage({ serviceWorkers: 'allow' });
+  await save(p, { 'family-bingo:welcomed': '1', 'family-bingo:me': ME });
+  // What a phone may hold: a copy of version 0.2.0, and one of another site of the owner's.
+  await p.goto(`${MOCKED}manifest.webmanifest`);
+  await p.evaluate(async () => {
+    await caches.open('bingo-v9');
+    await caches.open('hall-of-fame-v2');
+  });
+  await p.goto(`${MOCKED}?m=play`);
+  await p.waitForFunction(() => navigator.serviceWorker.controller);
+  await p.waitForFunction(async () => !(await caches.has('bingo-v9')));
+  const { names, urls } = await kept(p);
+  check(
+    "the earlier version's copy goes, another site's stays",
+    names.includes('hall-of-fame-v2') && !names.includes('bingo-v9'),
+    names,
+  );
+  const want = [/assets\/.+\.js$/, /assets\/.+\.css$/, /rubik-hebrew.+\.woff2$/, /icon-192\.png$/];
+  check(
+    'the page, its code, style, fonts and icons are kept',
+    want.every((x) => urls.some((u) => x.test(u))),
+    urls,
+  );
+  // The browser's own cache must not stand in for the worker.
+  await p.context().setOffline(true);
   await p.reload();
-  await p.waitForSelector(".cell", { timeout: 15000 });
-  const want = ["/style.css", "/js/main.js", "/js/views.js", "firebase-app.js", "firebase-auth.js", "firebase-firestore.js", "fonts.googleapis.com"];
-  const cachedUrls = () => p.evaluate(async () => (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => r.url)))).flat());
-  await p.waitForFunction(async want => { const urls = (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => r.url)))).flat(); return want.every(x => urls.some(u => u.includes(x))); }, want, { timeout: 15000 }).catch(() => {});
-  const cached = await cachedUrls();
-  check("the service worker keeps the app's files, Firebase's code and the fonts", want.every(x => cached.some(u => u.includes(x))), cached);
-  cdn.length = 0;
-  await context.setOffline(true);
-  await p.reload();
-  await p.waitForSelector(".cell", { timeout: 15000 }).catch(() => {});
-  check("offline: the app opens with the board, without reaching the CDNs", await p.locator(".cell").count() === SIZE * SIZE && !cdn.length, { cells: await p.locator(".cell").count(), cdn, app: (await p.textContent("#app").catch(() => ""))?.slice(0, 120) });
+  await p.waitForSelector('.cell');
+  check(
+    'with no reception the game opens with the card',
+    (await p.locator('.cell').count()) === SIZE * SIZE,
+  );
+  check(
+    '…in its own typeface',
+    await p.evaluate(async () => {
+      await document.fonts.ready;
+      return document.fonts.check('16px Rubik', 'א');
+    }),
+  );
   await done(p);
 });

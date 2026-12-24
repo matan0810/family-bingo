@@ -1,0 +1,60 @@
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useI18n } from '../i18n/context';
+
+interface Props {
+  id: string;
+  title: ReactNode;
+  open: boolean;
+  /** Asked to close: by ✕, a tap outside or Escape. `false` when it stays open. */
+  onClose: () => unknown;
+  /** Under the title, in the part that stays in sight. */
+  head?: ReactNode;
+  className?: string | undefined;
+  children: ReactNode;
+}
+
+/** A dialog with its title and ✕ always in sight. It closes only when its owner says so. */
+export function Dialog({ id, title, open, onClose, head, className, children }: Props) {
+  const { t } = useI18n();
+  const titleId = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    if (open && !dialog.current?.open) dialog.current?.showModal();
+    if (!open && dialog.current?.open) dialog.current.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={dialog}
+      id={id}
+      className={className}
+      aria-labelledby={titleId}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      onCancel={(e) => {
+        // A file picker inside sends one of its own.
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        onClose();
+      }}
+      onClose={() => {
+        // The browser may close it on a second Escape without asking.
+        if (open && onClose() === false) dialog.current?.showModal();
+      }}
+    >
+      {open && (
+        <div className="dlg">
+          <div className="dlg-head">
+            <h2 id={titleId}>{title}</h2>
+            <button type="button" className="ghost x" aria-label={t.close} onClick={onClose}>
+              ✕
+            </button>
+            {head}
+          </div>
+          {children}
+        </div>
+      )}
+    </dialog>
+  );
+}

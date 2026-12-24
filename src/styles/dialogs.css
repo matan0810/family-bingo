@@ -1,0 +1,340 @@
+/* dialogs: a sticky header with the title and ✕, and a sticky save row where there is one */
+dialog {
+  border: 0;
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 0;
+  width: min(380px, calc(100% - 32px));
+  max-height: 90vh;
+  overflow: auto;
+  box-shadow: var(--shadow);
+}
+dialog::backdrop {
+  background: rgb(20 16 40 / 55%);
+}
+dialog h3 {
+  font-size: 16px;
+  margin: 18px 0 6px;
+}
+.dlg {
+  padding: 16px;
+}
+.dlg-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--card);
+  margin: -16px -16px 8px;
+  padding: 12px 16px 8px;
+}
+.dlg-head h2 {
+  margin: 0;
+}
+.dlg-head .x {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 18px;
+  border-radius: 50%;
+}
+.row.save {
+  position: sticky;
+  bottom: -16px;
+  background: var(--card);
+  padding: 10px 0;
+  margin-top: 18px;
+}
+.row.save button {
+  flex: 1;
+}
+#editText {
+  margin: 4px 0 0;
+}
+.cell-text {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+#cellMark.ghost {
+  width: 100%;
+}
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.menu button {
+  text-align: start;
+  font-size: 17px;
+  padding: 12px 14px;
+}
+.menu hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 6px 0;
+}
+/* the settings sheet: one tab per role, a steady height so switching tabs doesn't jump */
+#setDlg {
+  width: min(440px, calc(100% - 24px));
+}
+#setDlg.tabbed {
+  height: min(86vh, 760px);
+  max-height: none;
+}
+#setDlg .dlg-head {
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs {
+  flex: 1 1 100%;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 7%, var(--card));
+}
+.tabs button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tabs button:active {
+  transform: none;
+}
+.tabs button[aria-selected='true'] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 15%);
+}
+.pane {
+  padding-top: 4px;
+}
+.version {
+  text-align: center;
+  font-size: 13px;
+  margin: 0;
+}
+/* the admin tab: the one next step stands out, the rest folds away */
+.next {
+  margin: 12px 0;
+  padding: 4px 14px 14px;
+  border-radius: 18px;
+  border: 2px solid color-mix(in srgb, var(--me) 35%, var(--line));
+  background: color-mix(in srgb, var(--me) 7%, var(--card));
+}
+.next .row button {
+  flex: 1;
+}
+.label {
+  margin: 12px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.fold {
+  margin: 10px 0;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 0 12px;
+}
+.fold summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fold[open] {
+  padding-bottom: 10px;
+}
+.fold summary,
+.danger summary {
+  list-style: none;
+}
+.fold summary::-webkit-details-marker,
+.danger summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary::after,
+.danger summary::after {
+  content: '‹';
+  margin-inline-start: auto;
+  font-size: 20px;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+.fold[open] summary::after,
+.danger[open] summary::after {
+  transform: rotate(-90deg);
+}
+button.ghost.small {
+  font-size: 14px;
+  padding: 6px 12px;
+  min-height: 40px;
+}
+ul.plain {
+  padding: 0;
+  margin: 0;
+}
+ul.plain li {
+  align-items: center;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  animation: none;
+}
+ul.plain .name {
+  flex: 1;
+  min-width: 0;
+}
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+}
+.steps li {
+  align-items: center;
+  gap: 12px;
+  box-shadow: none;
+}
+.steps .se {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 12px;
+  font-size: 22px;
+  background: color-mix(in srgb, var(--sun) 28%, var(--card));
+}
+.emojis {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.emojis button {
+  aspect-ratio: 1;
+  padding: 0;
+  font-size: 26px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c) 18%, var(--card));
+  box-shadow: inset 0 0 0 2px var(--c);
+}
+.emojis button.on {
+  background: var(--c);
+  transform: scale(1.08);
+}
+.emojis button:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+/* game settings */
+.fixed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--c);
+  background: color-mix(in srgb, var(--c) 18%, var(--card));
+  font-size: 15px;
+  font-weight: 500;
+}
+.danger {
+  margin: 22px 0 10px;
+  border: 2px dashed color-mix(in srgb, var(--hot) 45%, var(--line));
+  border-radius: 14px;
+  padding: 6px 12px;
+}
+.danger summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 14px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.danger[open] summary {
+  color: var(--danger);
+  font-weight: 700;
+}
+.danger .row {
+  flex-wrap: wrap;
+}
+.danger select.field {
+  flex: 1 1 100%;
+  min-height: 44px;
+}
+button.ghost.warn {
+  border-color: color-mix(in srgb, var(--hot) 55%, var(--line));
+  color: var(--danger);
+}
+/* suggestions and my predictions in the rating phase */
+.sugg {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.sugg .old {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.sugg .new {
+  font-weight: 700;
+}
+.mine {
+  margin-top: 22px;
+}
+.mine summary {
+  cursor: pointer;
+  font-family: var(--display);
+  font-size: 19px;
+}
+.mine ul {
+  margin-top: 10px;
+}
+.sent {
+  font-size: 12px;
+  color: var(--muted);
+  align-self: center;
+}
+.menu .chips {
+  margin: 0;
+}
+.menu .label {
+  margin: 4px 0 0;
+}
+.menu .chips button {
+  font-size: 15px;
+  min-height: 44px;
+  padding: 6px 12px;
+}
+/* The fold's arrow points into the line, in either direction. */
+[dir='ltr'] :is(.fold, .danger) summary::after {
+  content: '›';
+}
+[dir='ltr'] :is(.fold, .danger)[open] summary::after {
+  transform: rotate(90deg);
+}

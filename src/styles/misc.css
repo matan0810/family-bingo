@@ -1,0 +1,77 @@
+/* misc */
+.hello {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.hello .av {
+  font-size: 22px;
+}
+.hello .t {
+  flex: 1;
+  font-weight: 500;
+}
+button.av {
+  padding: 0;
+  cursor: pointer;
+  font-size: 1em;
+}
+#toast {
+  position: fixed;
+  inset-inline: 16px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin-inline: auto;
+  text-align: center;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translateY(200%) scale(0.6);
+  background: linear-gradient(135deg, var(--hot), var(--orange));
+  color: var(--on-hot);
+  padding: 14px 24px;
+  border-radius: 18px;
+  font-family: var(--display);
+  font-size: 22px;
+  box-shadow:
+    0 8px 0 color-mix(in srgb, var(--hot) 55%, #000),
+    0 16px 40px rgb(0 0 0 / 25%);
+  opacity: 0;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 1.6, 0.4, 1),
+    opacity 0.2s;
+  z-index: 9;
+}
+#toast.show {
+  transform: none;
+  opacity: 1;
+}
+#nudge {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  max-width: 536px;
+  margin: 0 auto;
+  z-index: 7;
+  background: var(--card);
+  border: 2px solid var(--me);
+  border-radius: 20px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  animation: rise 0.3s;
+}
+#nudge .nt {
+  font-weight: 700;
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+#nudge .row {
+  margin-top: 8px;
+}
+#fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 8;
+}

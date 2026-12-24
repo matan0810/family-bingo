@@ -16,7 +16,7 @@ export type Check = (status: number, body: string) => string | undefined;
 export const pageCheck: Check = (status, body) =>
   status !== 200
     ? `answered ${status}`
-    : body.includes('<main id="app">')
+    : body.includes('<div id="root">')
       ? undefined
       : 'answered with another page';
 

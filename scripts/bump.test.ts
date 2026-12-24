@@ -8,7 +8,7 @@ import { nextVersion } from './changelog';
 let dir = '';
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'bump-'));
-  for (const file of ['package.json', 'package-lock.json', 'js/config.js', 'scripts'])
+  for (const file of ['package.json', 'package-lock.json', 'scripts'])
     cpSync(file, join(dir, file), { recursive: true });
   writeFileSync(join(dir, 'CHANGELOG.md'), '## [Unreleased]\n\n- Something.\n');
 });
@@ -20,6 +20,5 @@ it('raises the version in every file that holds it', () => {
   execFileSync(process.execPath, [join(dir, 'scripts/bump.ts'), 'minor']);
   expect(JSON.parse(read('package.json')).version).toBe(next);
   expect(JSON.parse(read('package-lock.json')).packages[''].version).toBe(next);
-  expect(read('js/config.js')).toContain(`export const VERSION = "${next}";`);
   expect(read('CHANGELOG.md')).toContain(`## [${next}]`);
 });

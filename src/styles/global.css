@@ -1,0 +1,264 @@
+/* Design tokens: every colour, in both themes. The other files use these, and logical
+   properties, so both directions share every rule. */
+:root {
+  /* The brand: the browser's theme colour, and the background of the installed app
+     (scripts/brandFacts.ts). */
+  --hot: #ff4f6d;
+  --bg: #fff6ea;
+
+  color-scheme: light;
+  --card: #fff;
+  --ink: #26213d;
+  --muted: #69637f;
+  --line: #efe5d6;
+  --orange: #ff8a3d;
+  --sun: #ffc23c;
+  --sky: #3fc1f0;
+  --good: #22c55e;
+  /* Words that warn: --hot, dark enough to read. */
+  --danger: #c2183a;
+  /* On the coloured surfaces, in both themes. */
+  --on-hot: #fff;
+  --on-sun: #26213d;
+  --shadow: 0 6px 0 rgb(38 33 61 / 8%), 0 10px 24px rgb(38 33 61 / 8%);
+  /* The player's own colour (App.tsx). */
+  --me: var(--hot);
+
+  --font: 'Rubik', system-ui, sans-serif;
+  --display: 'Secular One', 'Rubik', system-ui, sans-serif;
+}
+
+/* The dark theme: the device's, or the visitor's choice (src/theme/). */
+:root[data-dark] {
+  color-scheme: dark;
+  --hot: #ff6882;
+  --bg: #15122a;
+  --card: #221d3d;
+  --ink: #f4f1ff;
+  --muted: #a9a2c8;
+  --line: #362f5c;
+  --danger: #ff8fa3;
+  --sun: #ffd166;
+  --sky: #4cc9f0;
+  --shadow: 0 6px 0 rgb(0 0 0 / 25%), 0 10px 24px rgb(0 0 0 / 30%);
+}
+
+:root {
+  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    17px/1.5 Rubik,
+    system-ui,
+    sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 8% 4%,
+      color-mix(in srgb, var(--sun) 40%, transparent),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 100% 35%,
+      color-mix(in srgb, var(--hot) 28%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 0% 100%,
+      color-mix(in srgb, var(--sky) 32%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1.2px, transparent 1.6px) 0
+      0/22px 22px;
+}
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 8px 16px 40px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 18px 16px 4px;
+}
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  margin: 0;
+}
+h1 {
+  font-size: clamp(22px, 6.6vw, 34px);
+  white-space: nowrap;
+  line-height: 1.1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.logo:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 4px;
+}
+.logo:active {
+  transform: scale(0.96);
+}
+h1 .ball {
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 28%;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 18%);
+  animation: bob 2.4s ease-in-out infinite;
+}
+h1 .word {
+  background: linear-gradient(90deg, var(--hot), var(--orange), var(--sun));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sub {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+h2 {
+  font-size: 21px;
+  margin: 28px 0 10px;
+}
+button,
+select,
+textarea,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, var(--hot), var(--orange));
+  color: var(--on-hot);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--hot) 60%, #000);
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s;
+}
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--hot) 60%, #000);
+}
+button.ghost {
+  background: var(--card);
+  color: var(--muted);
+  border: 2px solid var(--line);
+  padding: 6px 12px;
+  font-weight: 500;
+  box-shadow: none;
+  font-size: 15px;
+  white-space: nowrap;
+}
+button:focus-visible,
+textarea:focus-visible,
+.cell:focus-visible,
+.chip:has(input:focus-visible) {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+textarea {
+  width: 100%;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  resize: vertical;
+  min-height: 84px;
+}
+textarea:focus {
+  border-color: var(--me);
+  outline: 0;
+}
+.field {
+  flex: 1;
+  min-width: 0;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.field:focus {
+  border-color: var(--me);
+  outline: 0;
+}
+.panel {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.muted {
+  color: var(--muted);
+  font-size: 15px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+.av {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 22%, var(--card));
+  box-shadow: inset 0 0 0 2px var(--c);
+  font-size: 1em;
+  line-height: 1;
+}
+/* A player's colour as text: darkened (or lightened, in the dark) until it reads. */
+* {
+  --c-text: color-mix(in srgb, var(--c, var(--ink)) 45%, var(--ink));
+}
+/* A render error's screen (ErrorBoundary.tsx). */
+.failed {
+  padding-top: 40px;
+}
+/* What shows until the code has arrived (index.html). */
+.splash {
+  display: block;
+  width: 96px;
+  margin: 32vh auto 0;
+  border-radius: 28%;
+}

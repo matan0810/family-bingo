@@ -1,5 +1,5 @@
 /**
- * Prepares a release: bumps the version in package.json, package-lock.json and js/config.js, and turns
+ * Prepares a release: bumps the version in package.json and package-lock.json, and turns
  * the Unreleased notes in CHANGELOG.md into a section dated today.
  *
  *   npm run bump -- patch|minor|major
@@ -26,8 +26,7 @@ const writeJson = (file: string, data: unknown) =>
 
 const pkg = await readJson('package.json');
 if (typeof pkg.version !== 'string') throw new Error('package.json: expected a version');
-const current = pkg.version;
-const version = nextVersion(current, bump);
+const version = nextVersion(pkg.version, bump);
 const today = new Date().toISOString().slice(0, 10);
 
 const changelogUrl = new URL('CHANGELOG.md', root);
@@ -40,13 +39,6 @@ lock.version = version;
 rootPackage.version = version;
 pkg.version = version;
 
-// The app has no build step, so the version it shows is a constant of its own.
-const configUrl = new URL('js/config.js', root);
-const config = await readFile(configUrl, 'utf8');
-const shown = `export const VERSION = "${current}";`;
-if (!config.includes(shown)) throw new Error(`js/config.js: expected ${shown}`);
-
-await writeFile(configUrl, config.replace(shown, `export const VERSION = "${version}";`));
 await writeFile(changelogUrl, changelog);
 await writeJson('package.json', pkg);
 await writeJson('package-lock.json', lock);

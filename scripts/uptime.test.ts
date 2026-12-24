@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { nextStep, pageCheck, targets } from './uptime';
 describe('the uptime check', () => {
   it('takes the site for up only when it is the site', () => {
-    expect(pageCheck(200, '<body><main id="app"></main></body>')).toBeUndefined();
+    expect(pageCheck(200, '<body><div id="root"></div></body>')).toBeUndefined();
     expect(pageCheck(200, '<h1>Site not found</h1>')).toBeDefined();
-    expect(pageCheck(404, '<main id="app">')).toBe('answered 404');
+    expect(pageCheck(404, '<div id="root">')).toBe('answered 404');
   });
 
   it('asks for nothing before the first release', () => {

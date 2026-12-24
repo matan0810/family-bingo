@@ -1,0 +1,158 @@
+/* welcome screen */
+body.intro header {
+  display: none;
+}
+.welcome {
+  min-height: calc(100vh - 60px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 24px 0;
+}
+.fam {
+  display: flex;
+  gap: 6px;
+  font-size: 30px;
+}
+.fam span {
+  animation: wave 2.4s ease-in-out calc(var(--k) * 0.15s) infinite;
+}
+.mini {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 62px);
+  gap: 8px;
+  padding: 12px;
+  margin: 22px 0 18px;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  transform: rotate(-5deg);
+  animation: rise 0.5s backwards;
+}
+.mini span {
+  height: 62px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--card));
+}
+.mini .hit {
+  animation: dab 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) calc(0.7s + var(--d) * 0.5s) both;
+}
+.yay {
+  position: absolute;
+  top: -16px;
+  inset-inline-end: -18px;
+  padding: 4px 14px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--hot) 74%, #000);
+  color: var(--on-hot);
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 400;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--hot) 55%, #000);
+  transform: rotate(-10deg);
+  animation: yay 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 2.3s both;
+}
+.wtitle {
+  font-size: clamp(36px, 11vw, 50px);
+  line-height: 1.05;
+  background: linear-gradient(90deg, var(--hot), var(--orange), var(--sun));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.wsub {
+  color: var(--muted);
+  font-size: 18px;
+  margin: 4px 0 20px;
+}
+.go {
+  font-size: 22px;
+  padding: 14px 40px;
+  border-radius: 99px;
+}
+.howto {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+@keyframes wave {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(-8px) rotate(-12deg);
+  }
+  40% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes dab {
+  from {
+    background: color-mix(in srgb, var(--ink) 6%, var(--card));
+  }
+  to {
+    background: var(--sun);
+    transform: scale(1.08) rotate(-4deg);
+  }
+}
+@keyframes yay {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-40deg);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-4px) rotate(12deg);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes stamp {
+  0% {
+    transform: scale(1.25) rotate(-6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes glow {
+  from {
+    box-shadow:
+      0 0 0 1px var(--sun),
+      0 0 4px var(--sun);
+  }
+  to {
+    box-shadow:
+      0 0 0 2px var(--sun),
+      0 0 12px var(--sun);
+  }
+}
+@keyframes shine {
+  to {
+    background-position: 200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

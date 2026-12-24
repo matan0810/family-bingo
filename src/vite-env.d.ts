@@ -1,0 +1,22 @@
+/// <reference types="vite/client" />
+import 'react';
+
+declare global {
+  /** The version in package.json, injected at build time. */
+  const __APP_VERSION__: string;
+  /** The repository's name (package.json), which every saved name starts with. */
+  const __SITE_NAME__: string;
+}
+
+// The custom properties the styles read from an element (src/styles/).
+declare module 'react' {
+  interface CSSProperties {
+    /** The colour of the player, or of the kind of event, a thing belongs to. */
+    '--c'?: string;
+    /** Per cent of the card marked, for the ring. */
+    '--p'?: number;
+    /** Place in a row, for staggered animations. */
+    '--k'?: number;
+    '--d'?: number;
+  }
+}
