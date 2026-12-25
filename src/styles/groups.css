@@ -108,6 +108,7 @@ h2.mine-title {
   margin: 0;
 }
 .dots {
+  justify-self: end;
   display: grid;
   grid-template-columns: repeat(var(--n), 1fr);
   gap: 4px;
