@@ -3,6 +3,7 @@ import { useI18n } from '../i18n/context';
 import { replace, useRoute } from '../router/route';
 import { Loading } from '../screens/Waiting';
 import { backOf, finishSignIn } from './signIn';
+import { PrivacyLink } from './PrivacyLink';
 import { SignInButton } from './SignInButton';
 
 /** Back from Google: on with it, or what went wrong and another try. */
@@ -31,6 +32,7 @@ export function SignedScreen() {
             : t.group.signInExpired}
       </p>
       <SignInButton back={backOf(params.get('back'))} />
+      <PrivacyLink />
     </section>
   );
 }

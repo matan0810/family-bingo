@@ -33,6 +33,7 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ### Fixed
 
+- The privacy page is linked beside every sign-in button, also on an invite and after a sign-in failed.
 - A wrong word in the question before a game is deleted.
 
 ## [0.6.0] - 2026-12-25

@@ -10,6 +10,11 @@ const signIn = async (p, name) => {
   await p.route(/\/auth\/google\?/, (route) =>
     route.continue({ headers: { ...route.request().headers(), 'x-person': name } }),
   );
+  const stage = await p.getAttribute('#app', 'data-stage');
+  check(
+    `${stage}: the privacy page is linked beside the button`,
+    await p.isVisible('section:has(.google) a[href*="/privacy.html"]'),
+  );
   await p.click('.google');
 };
 

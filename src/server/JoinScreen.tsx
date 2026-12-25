@@ -9,6 +9,7 @@ import { refusalText } from './group';
 import { parseInvite, saveJoining, useJoining, type Invite } from './invites';
 import { NameChoice } from './NameChoice';
 import { useAccount } from './session';
+import { PrivacyLink } from './PrivacyLink';
 import { SignInButton } from './SignInButton';
 
 type Found = InviteView | Exclude<Awaited<ReturnType<typeof fetchInvite>>, InviteView>;
@@ -90,6 +91,7 @@ function Invited({ invite }: { invite: Invite | null }) {
         <>
           <p className="wsub">{t.group.signInToJoin}</p>
           <SignInButton back="join" />
+          <PrivacyLink />
         </>
       )}
     </section>
