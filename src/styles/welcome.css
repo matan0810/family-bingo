@@ -9,6 +9,15 @@
   gap: 6px;
   padding: 24px 0;
 }
+/* on a phone the form comes first */
+.opening {
+  justify-content: start;
+}
+@media (max-width: 899px) {
+  .opening .mini {
+    display: none;
+  }
+}
 .fam {
   display: flex;
   gap: 6px;

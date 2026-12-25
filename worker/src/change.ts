@@ -1,6 +1,13 @@
 import type { AuditAction } from '../../shared/audit';
 import { can, ROLES, type Action, type Role } from '../../shared/capabilities';
-import { STATUSES, WINS, type Status, type Win } from '../../shared/game/config';
+import {
+  CEREMONIES,
+  STATUSES,
+  WINS,
+  type Ceremony,
+  type Status,
+  type Win,
+} from '../../shared/game/config';
 import { ID } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
 import type { Env } from './env';
@@ -24,6 +31,7 @@ export interface Who {
     status: Status;
     size: number | null;
     win: Win;
+    ceremony: Ceremony;
     startedAt: number | null;
     offeredTo: string | null;
   };
@@ -34,7 +42,8 @@ export async function memberOf(env: Env, user: string, groupId: string): Promise
   const row = ID.test(groupId)
     ? await first(
         env.DB.prepare(
-          `SELECT m.id, m.role, g.name, g.version, g.status, g.size, g.win, g.started_at, g.offered_to
+          `SELECT m.id, m.role, g.name, g.version, g.status, g.size, g.win, g.ceremony,
+                  g.started_at, g.offered_to
              FROM members m JOIN groups g ON g.id = m.group_id
             WHERE m.group_id = ?1 AND m.user = ?2`,
         ).bind(groupId, user),
@@ -52,6 +61,7 @@ export async function memberOf(env: Env, user: string, groupId: string): Promise
       status: known(row, 'status', STATUSES),
       size: maybe(row, 'size', int),
       win: known(row, 'win', WINS),
+      ceremony: known(row, 'ceremony', CEREMONIES),
       startedAt: maybe(row, 'started_at', int),
       offeredTo: maybe(row, 'offered_to', text),
     },

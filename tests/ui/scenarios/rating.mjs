@@ -32,6 +32,7 @@ await scenario(async () => {
     whos,
   );
   const r0 = RATINGS.find((r) => r.player === ME && r.stars > 0);
+  await p.click('#rateAll summary');
   await p.click(`[data-rate="${p.game.key(r0.item)}"][data-k="${r0.stars}"]`);
   await settled(p);
   const { stars } = row(

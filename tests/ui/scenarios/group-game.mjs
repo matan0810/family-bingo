@@ -31,7 +31,7 @@ await scenario(async () => {
   await o.click('[data-act="rate"]');
   await checkStage('the owner locks the predictions', o, 'rate');
   await checkStage('…and the other phone follows by itself', p, 'rate');
-  await o.click('[data-rate] >> nth=0');
+  await o.click('[data-vote="2"]');
   await settled(o);
   check('a rating is kept', count('ratings') === 1, count('ratings'));
   await done(p);

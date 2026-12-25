@@ -48,7 +48,12 @@ export const en: Strings = {
 
   rateTitle: '⭐ Rate the predictions',
   rateNote:
-    'How much fun would it be on a card? 🥱 = dull, ⭐⭐⭐ = a must! Predictions about you or by you are not here.',
+    'How much fun would it be on a card? Drag right for stars, further for more, or left if it is dull. Predictions about you or by you are not here.',
+  levels: ['Dull', 'Nice', 'Good', 'A must!'],
+  rateBack: '↩️ Previous',
+  rateDone: '🎉 All rated!',
+  rateDoneNote: 'You can still change them in the list.',
+  rateAll: '📋 All the predictions, in a list',
   rateWait: '⏳ Ratings are under way. The admins pick the best predictions, and then we start!',
   nothingToRate: 'Nothing to rate',
   stars: (n) => (n === 1 ? '1 star' : `${n} stars`),
@@ -82,6 +87,10 @@ export const en: Strings = {
   badgeWin: '🏆 Bingo',
   badgeFull: '🏆 Full',
   badgeBingo: '🎉 Bingo',
+  holdHint: 'It happened? Hold the cell to mark it. A tap shows the prediction.',
+  markMade: '✅ Marked!',
+  markGone: 'The mark is off',
+  undo: 'Undo',
   markIt: '✅ It happened! Mark it',
   unmark: '↩️ Undo the mark',
   noteMark: 'Did it happen? Mark it. You can undo it later.',
@@ -99,6 +108,27 @@ export const en: Strings = {
   winners: (players) =>
     `${new Intl.ListFormat('en', { type: 'conjunction' }).format(players)} on top!`,
   nobodyWon: 'The game is over',
+  whoWon: 'Who won?',
+  ceremony: {
+    label: 'How the results are uncovered',
+    names: { places: '🥁 Last to first', race: '🚗 A race', cards: '🃏 Cards' },
+    notes: {
+      places:
+        'When the game ends, the cards are shown one by one, from the last place to the first.',
+      race: 'When the game ends, everyone drives to the flag, and you see who gets there first.',
+      cards:
+        'When the game ends, all the cards are face down, and you turn over whichever you like.',
+    },
+    start: { places: 'Start uncovering 🥁', race: 'Off we go! 🚦' },
+    next: 'Next',
+    last: 'And in first place… 🥁',
+    driving: 'Driving… 🚗',
+    left: (n) => (n === 1 ? 'One card left' : `${n} cards to uncover`),
+    turn: (p) => `Uncover ${p}'s card`,
+    skip: 'Straight to the results',
+    again: '🔁 Uncover again',
+  },
+  placeOf: (place, p) => `Place ${place}: ${p}`,
   shareResults: 'Share the results 📤',
   pictureSaved: '📤 The picture is saved on this computer',
   pictureFailed: '⚠️ The picture could not be made. Try again?',
@@ -147,7 +177,7 @@ export const en: Strings = {
     {
       emoji: '✅',
       title: 'Mark on the way',
-      text: 'Something on your card happened? Tap the cell, then "It happened!". A row, column or diagonal = bingo 🎉',
+      text: 'Something on your card happened? Hold the cell to mark it. A row, column or diagonal = bingo 🎉',
     },
     {
       emoji: '🏆',
@@ -267,6 +297,9 @@ export const en: Strings = {
     marked: (n, cells) => `You have ${n} of ${cells}`,
     first: (who) => `${who} in first place`,
     goOn: 'Keep playing',
+    waiting: 'The results are waiting for you 🥁',
+    uncover: 'See who won',
+    whereTo: 'Where to next?',
   },
   offline: '📵 No reception',
   privacy: 'Privacy',
@@ -289,7 +322,6 @@ export const en: Strings = {
     closed: 'The game has started, and no name is free. Ask whoever sent the invite.',
     again: 'Try again',
     toHome: 'To the first screen',
-    back: 'Back',
 
     mine: 'My games',
     none: 'Open a game, invite the family, and start guessing 🔮',

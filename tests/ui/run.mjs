@@ -10,6 +10,8 @@ const ALL = [
   'screens-desktop',
   'play',
   'rating',
+  'interactions',
+  'ceremony',
   'group-game',
   'group-tab',
   'sign-in',

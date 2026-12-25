@@ -47,6 +47,7 @@ export function Play({ me }: { me: string }) {
           </div>
           <div id="banner">{banner && <div className="banner">{banner}</div>}</div>
           <Card />
+          <p className="muted hint">{t.holdHint}</p>
         </div>
         <div>
           <h2>{t.scoresTitle}</h2>

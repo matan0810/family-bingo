@@ -7,7 +7,7 @@ import { nudge } from './marks';
 import { colorOf, who, winOf } from './select';
 import { getState } from './store';
 
-const throwConfetti = (n: number) => {
+export const throwConfetti = (n: number) => {
   const s = getState();
   confetti(
     n,
@@ -18,10 +18,8 @@ const throwConfetti = (n: number) => {
 /** Tells what changed in the game since the last time. */
 export function announceGame(was: Game | null, now: Game) {
   if (was?.status !== 'play') return;
-  if (now.status === 'ended') {
-    toast(strings().gameOver);
-    throwConfetti(200);
-  }
+  // The confetti waits for the winner (screens/Ended.tsx).
+  if (now.status === 'ended') toast(strings().gameOver);
   const { me } = getState();
   const [before, after] = [was, now].map((g) => String((me && g.cards[me]) ?? ''));
   if (now.status === 'play' && before && after && before !== after) toast(strings().gotNewCard);

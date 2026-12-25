@@ -360,3 +360,18 @@ describe('the end', () => {
     expect([count('predictions'), count('ratings'), count('past_games')]).toEqual([0, 0, 0]);
   });
 });
+
+describe('how the results are uncovered', () => {
+  it('is chosen by an admin, in any phase, from a closed list', async () => {
+    const f = await playing();
+    const choose = (ceremony: string) =>
+      as(f.owner, 'POST', `/groups/${f.id}/ceremony`, { ceremony });
+    expect((await view(f, f.owner)).ceremony).toBe('places');
+    expect((await choose('race')).status).toBe(200);
+    expect((await view(f, player(f))).ceremony).toBe('race');
+    await move(f, f.owner, 'play', 'ended');
+    expect((await choose('cards')).status).toBe(200);
+    expect((await choose('fireworks')).status).toBe(400);
+    expect((await view(f, f.owner)).ceremony).toBe('cards');
+  });
+});

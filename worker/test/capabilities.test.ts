@@ -26,6 +26,7 @@ const NEEDS: Record<string, Action> = {
   'POST /groups/:id/members/:id/card': 'settings.write',
   'POST /groups/:id/emoji': 'group.read',
   'POST /groups/:id/phase': 'game.run',
+  'POST /groups/:id/ceremony': 'game.run',
   'POST /groups/:id/predictions': 'prediction.write',
   'DELETE /groups/:id/predictions': 'settings.write',
   'DELETE /groups/:id/predictions/:id': 'prediction.write',

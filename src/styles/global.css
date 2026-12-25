@@ -17,6 +17,7 @@
   --sun: #ffc23c;
   --sky: #3fc1f0;
   --good: #22c55e;
+  --road: #4b4664;
   /* Words that warn: --hot, dark enough to read. */
   --danger: #c2183a;
   /* On the coloured surfaces, in both themes. */
@@ -46,6 +47,7 @@
   --danger: #ff8fa3;
   --sun: #ffd166;
   --sky: #4cc9f0;
+  --road: #4a4378;
   --shadow: 0 6px 0 rgb(0 0 0 / 25%), 0 10px 24px rgb(0 0 0 / 30%);
 }
 

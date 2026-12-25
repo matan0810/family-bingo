@@ -40,8 +40,9 @@ await scenario(async () => {
 });
 await scenario(async () => {
   const p = await open('rate', { waiting: ROLE.player });
+  await p.click('#rateAll summary');
   const theirs = by(ROLE.other);
-  await p.click(`[data-suggest="${p.game.key(theirs.id)}"]`);
+  await p.click(`#rate [data-suggest="${p.game.key(theirs.id)}"]`);
   check(
     'rater: suggestion dialog names the author',
     (await p.textContent('#editSub')).includes(theirs.author),
@@ -55,9 +56,9 @@ await scenario(async () => {
   );
   check(
     '…and the row says it was sent',
-    !(await p.locator(`[data-suggest="${p.game.key(theirs.id)}"]`).count()),
+    !(await p.locator(`#rate [data-suggest="${p.game.key(theirs.id)}"]`).count()),
   );
-  await p.click(`[data-suggest="${p.game.key(by(ROLE.player).id)}"]`);
+  await p.click(`#rate [data-suggest="${p.game.key(by(ROLE.player).id)}"]`);
   await settled(p);
   check(
     'no suggestion when the author has yet to join',

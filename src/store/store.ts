@@ -17,7 +17,10 @@ import { createValue } from '../hooks/value';
 
 /** The dialog open over the screen. The settings and how to play have addresses instead. */
 export type OpenDialog =
-  { kind: 'cell'; id: string } | { kind: 'edit' | 'suggest'; id: string } | { kind: 'look' };
+  | { kind: 'cell'; id: string }
+  | { kind: 'edit' | 'suggest'; id: string }
+  | { kind: 'look' }
+  | { kind: 'board'; player: string };
 
 export interface Nudge {
   player: string;

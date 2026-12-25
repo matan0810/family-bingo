@@ -3,7 +3,7 @@ import { anotherCard, endStats, makeCards, scoreRows, weightOf } from '../../sha
 import { marksOf } from '../../shared/game/marks';
 import type { Item } from '../../shared/game/types';
 import { ID, newId } from '../../shared/ids';
-import { readMark, readMove, type Move } from '../../shared/requests';
+import { readCeremony, readMark, readMove, type Move } from '../../shared/requests';
 import { answer, change, writer, type Who } from './change';
 import type { Env } from './env';
 import { confirmed } from './groups';
@@ -171,6 +171,16 @@ export async function mark(
       `UPDATE cards SET marked_at = CASE WHEN ?3 = 1 THEN COALESCE(marked_at, ?4) END
         WHERE member = ?1 AND prediction = ?2`,
     ).bind(who.id, id, on ? 1 : 0, Date.now()),
+  ]);
+  return answer(env, who);
+}
+
+/** POST /groups/:id/ceremony {ceremony}: how the results are uncovered; in any phase. */
+export async function setCeremony(request: Request, env: Env, groupId: string): Promise<Response> {
+  const who = await writer(request, env, groupId, 'game.run');
+  const { ceremony } = await readBody(request, readCeremony);
+  await change(env, who, {}, [
+    env.DB.prepare('UPDATE groups SET ceremony = ?1 WHERE id = ?2').bind(ceremony, groupId),
   ]);
   return answer(env, who);
 }

@@ -15,6 +15,7 @@ const { player } = ROLE;
 const GAME = [
   ['entry', 'entry', { past: true }],
   ['rate', 'rate', { suggested: true }],
+  ['rate-list', 'rate', {}, fold('rateAll')],
   ['rate-player', 'rate', { me: player }],
   ['play', 'play'],
   ['play-5', 'play', { size: 5 }],
@@ -26,6 +27,17 @@ const GAME = [
       for (const x of await p.locator('.mine summary').all()) await x.click();
     },
   ],
+  ...['places', 'race', 'cards'].map((ceremony) => [
+    `uncover-${ceremony}`,
+    'ended',
+    { ceremony, covered: true },
+    async (p) => {
+      if (ceremony === 'places') await p.click('[data-act="uncover"]');
+      if (ceremony === 'cards') await p.click('[data-turn] >> nth=0');
+    },
+  ]),
+  ['ended-card', 'ended', {}, (p) => p.click('#everyone button >> nth=0')],
+  ['home-one', 'ended', { path: '' }],
   ['how', 'entry', { path: 'how' }],
   ['cell', 'play', {}, (p) => p.click('.cell >> nth=0')],
   [

@@ -1,4 +1,4 @@
-import type { Status, Win } from './config';
+import type { Ceremony, Status, Win } from './config';
 
 /** A time, as the server told it; null while it is not known. */
 export interface Stamp {
@@ -35,6 +35,7 @@ export interface Game {
   cards: Cards;
   size?: number;
   win?: Win;
+  ceremony?: Ceremony;
   at?: Stamp;
 }
 

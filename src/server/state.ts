@@ -109,7 +109,7 @@ const ratingsOf = (view: GroupView, nameOf: NameOf): Rating[] =>
 
 /** The cards, the marks and when each was made. */
 function boardOf(view: GroupView, nameOf: NameOf): Pick<State, 'game' | 'marks' | 'events'> {
-  const { play, reveal, status, size, win, startedAt } = view;
+  const { play, reveal, status, size, win, ceremony, startedAt } = view;
   const cards: State['game']['cards'] = {};
   const marks: Record<string, Marks> = {};
   const events: Record<string, MarkEvent> = {};
@@ -147,6 +147,7 @@ function boardOf(view: GroupView, nameOf: NameOf): Pick<State, 'game' | 'marks' 
       status,
       cards,
       win,
+      ceremony,
       ...(size !== undefined && { size }),
       ...(startedAt !== undefined && { at: stamp(startedAt) }),
     },

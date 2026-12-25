@@ -1,5 +1,14 @@
 import { bool, DataError, list, num, shape, str, type Read } from './check.ts';
-import { COLORS, SIZES, STATUSES, WINS, type Level, type Tuning } from './game/config.ts';
+import {
+  CEREMONIES,
+  COLORS,
+  SIZES,
+  STATUSES,
+  WINS,
+  type Ceremony,
+  type Level,
+  type Tuning,
+} from './game/config.ts';
 import { ID } from './ids.ts';
 import { LIMITS } from './limits.ts';
 
@@ -57,6 +66,7 @@ export const readStars = shape<{ stars: number }>(
   { stars: num({ min: 0, max: 3, int: true }) },
   {},
 );
+export const readCeremony = shape<{ ceremony: Ceremony }>({ ceremony: oneOf(CEREMONIES) }, {});
 export const readMark = shape<{ on: boolean }>({ on: bool }, {});
 
 /**

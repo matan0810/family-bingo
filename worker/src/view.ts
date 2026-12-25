@@ -191,6 +191,7 @@ export async function viewOf(sql: Sql, who: Who): Promise<GroupView> {
     status,
     ...(group.size !== null && { size: group.size }),
     win: group.win,
+    ceremony: group.ceremony,
     ...(group.startedAt !== null && { startedAt: group.startedAt }),
     counts: { about, general: predictions.filter((p) => !p.about.length).length },
     predictions: predictions

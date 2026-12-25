@@ -60,7 +60,7 @@ export async function readGroups(request: Request, env: Env): Promise<Response> 
   const [found, dealt] = await Promise.all([
     rows(
       env.DB.prepare(
-        `SELECT g.id, g.name AS title, g.status, g.size, g.win, mine.id AS me, m.id AS member,
+        `SELECT g.id, g.name AS title, g.status, g.size, g.win, g.started_at, mine.id AS me, m.id AS member,
                 m.name, m.emoji,
                 CASE WHEN m.id = mine.id
                   THEN (SELECT COUNT(*) FROM predictions p WHERE p.author = m.id) END AS wrote
@@ -106,6 +106,7 @@ function summaryOf(
       ...(row.emoji !== null && { emoji: text(row, 'emoji') }),
     })),
     wrote: mine ? int(mine, 'wrote') : 0,
+    ...(group.started_at !== null && { startedAt: int(group, 'started_at') }),
   };
   const players = [...names.keys()].filter((member) => cards.has(member));
   if (!players.length) return summary;

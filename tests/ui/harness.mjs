@@ -157,6 +157,17 @@ export const mark = async (p, selector) => {
   await p.click('#cellMark');
   await settled(p);
 };
+/** Marking by a long press on the cell, with no question before it. */
+export const hold = async (p, selector) => {
+  await p.locator(selector).scrollIntoViewIfNeeded();
+  const box = await p.locator(selector).boundingBox();
+  const on = (await p.getAttribute(selector, 'aria-pressed')) === 'true';
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await p.mouse.down();
+  await p.waitForSelector(`${selector}[aria-pressed="${!on}"]`);
+  await p.mouse.up();
+  await settled(p);
+};
 export const noOverflow = (p) =>
   p.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 0);
 /** What axe-core finds: contrast, names, roles, headings, landmarks. */

@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
+import { CEREMONIES } from '../../shared/game/config';
+import { Choice } from '../components/Choice';
 import { Fold, type FoldState } from '../components/Fold';
 import { useI18n } from '../i18n/context';
 import { AboutGame } from '../server/AboutGame';
+import { setCeremony } from '../server/actions';
 import { backToRating, endGame, newGame, resetGame } from '../store/phases';
-import { isOwner, sizeOf, winOf } from '../store/select';
+import { ceremonyOf, isOwner, sizeOf, winOf } from '../store/select';
 import { useGame } from '../store/store';
 import { EntryStep } from './EntryStep';
 import { NewCards } from './NewCards';
@@ -45,6 +48,18 @@ export function AdminTab({ fold }: { fold: FoldState }) {
     <section className="pane" id="adm">
       <PhaseBar />
       {step[s.game.status]()}
+      {s.game.status !== 'entry' && (
+        <>
+          <Choice
+            name="ceremony"
+            label={t.ceremony.label}
+            value={ceremonyOf(s)}
+            onChoose={(next) => void setCeremony(next)}
+            options={CEREMONIES.map((value) => ({ value, label: t.ceremony.names[value] }))}
+          />
+          <p className="muted">{t.ceremony.notes[ceremonyOf(s)]}</p>
+        </>
+      )}
       {s.game.status === 'play' && (
         <Fold {...fold('danger')} className="danger" title={t.danger}>
           <p className="muted">{t.dangerPlayNote}</p>

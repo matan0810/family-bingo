@@ -61,6 +61,7 @@ await scenario(async () => {
   const p = await open('rate');
   const g = p.game;
   const id = cardFor(ME, SIZE).find((x) => byId(x).author !== ME);
+  await p.click('#rateAll summary');
   check('rating: the text shows', (await p.textContent('#rate')).includes(byId(id).text));
   // its author changes the wording after this rater has read it
   await as(g.who[byId(id).author], 'POST', `/groups/${g.id}/predictions/${g.key(id)}/text`, {

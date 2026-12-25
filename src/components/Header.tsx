@@ -4,10 +4,22 @@ import { AccountButton } from '../server/AccountButton';
 import { emojiOf, titleOf, who } from '../store/select';
 import { useGame } from '../store/store';
 
+interface Props {
+  home: boolean;
+  /** Opening a new game, over the home screen. */
+  making: boolean;
+}
+
 /** At home, the site's name and my account; in a game, the way home, its name and its settings. */
-export function Header({ home }: { home: boolean }) {
+export function Header({ home, making }: Props) {
   const s = useGame();
   const { t } = useI18n();
+  const wayHome = (
+    <button type="button" className="ghost" id="home" onClick={close}>
+      <span aria-hidden="true">‹</span> {t.home}
+    </button>
+  );
+  if (making) return <header>{wayHome}</header>;
   if (home)
     return (
       <header>
@@ -20,9 +32,7 @@ export function Header({ home }: { home: boolean }) {
     );
   return (
     <header className="in-game">
-      <button type="button" className="ghost" id="home" onClick={close}>
-        <span aria-hidden="true">‹</span> {t.home}
-      </button>
+      {wayHome}
       <div>
         <h1 className="word" id="title" dir="auto">
           {titleOf(s, t)}

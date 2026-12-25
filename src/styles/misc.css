@@ -41,6 +41,14 @@ button.av {
     opacity 0.2s;
   z-index: 9;
 }
+#toast button {
+  min-height: 44px;
+  margin-inline-start: 14px;
+  padding: 4px 14px;
+  background: var(--card);
+  box-shadow: none;
+  color: var(--ink);
+}
 #toast.show {
   transform: none;
   opacity: 1;

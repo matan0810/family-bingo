@@ -1,6 +1,6 @@
 import type { AuditAction } from '../../shared/audit';
 import type { Refusal } from '../../shared/refusals';
-import type { Status, TuneKey, Win } from '../../shared/game/config';
+import type { Ceremony, Status, TuneKey, Win } from '../../shared/game/config';
 
 /** Every piece of interface text, in Hebrew. English (en.ts) must provide the same keys. */
 export const he = {
@@ -55,7 +55,12 @@ export const he = {
   // Rating
   rateTitle: '⭐ דרגו את הניחושים',
   rateNote:
-    'כמה כיף יהיה לראות את זה בכרטיס? 🥱 = לא מעניין, ⭐⭐⭐ = חובה! ניחושים עליכם או שלכם לא מופיעים כאן.',
+    'כמה כיף יהיה לראות את זה בכרטיס? גוררים ימינה לכוכבים, רחוק יותר = יותר כוכבים, או שמאלה אם זה לא מעניין. ניחושים עליכם או שלכם לא מופיעים כאן.',
+  levels: ['לא מעניין', 'נחמד', 'טוב', 'חובה!'],
+  rateBack: '↩️ הקודם',
+  rateDone: '🎉 דירגת הכול!',
+  rateDoneNote: 'אפשר עוד לשנות ברשימה.',
+  rateAll: '📋 כל הניחושים ברשימה',
   rateWait: '⏳ עכשיו שלב הדירוג. המתכללים בוחרים את הניחושים הכי טובים, ואחר כך מתחילים!',
   nothingToRate: 'אין ניחושים לדרג',
   stars: (n: number) => `${n} כוכבים`,
@@ -90,6 +95,10 @@ export const he = {
   badgeWin: '🏆 בינגו',
   badgeFull: '🏆 מלא',
   badgeBingo: '🎉 בינגו',
+  holdHint: 'קרה? לחיצה ארוכה על המשבצת מסמנת. לחיצה קצרה מציגה את הניחוש.',
+  markMade: '✅ סומן!',
+  markGone: 'הסימון ירד',
+  undo: 'ביטול',
   markIt: '✅ זה קרה! לסמן',
   unmark: '↩️ ביטול הסימון',
   noteMark: 'קרה? מסמנים. טעיתם? אפשר לבטל אחר כך.',
@@ -108,6 +117,28 @@ export const he = {
   winners: (players: readonly string[]) =>
     `${new Intl.ListFormat('he', { type: 'conjunction' }).format(players)} על הפסגה!`,
   nobodyWon: 'המשחק נגמר',
+  whoWon: 'מי ניצח?',
+  ceremony: {
+    label: 'איך מגלים את התוצאות',
+    names: { places: '🥁 מהסוף להתחלה', race: '🚗 מרוץ', cards: '🃏 קלפים' } satisfies Record<
+      Ceremony,
+      string
+    >,
+    notes: {
+      places: 'בסוף המשחק הכרטיסים נחשפים אחד אחד, מהמקום האחרון לראשון.',
+      race: 'בסוף המשחק כולם נוסעים אל הדגל, ורואים מי מגיע ראשון.',
+      cards: 'בסוף המשחק כל הכרטיסים הפוכים, והופכים את מי שרוצים.',
+    } satisfies Record<Ceremony, string>,
+    start: { places: 'מתחילים לחשוף 🥁', race: 'יוצאים לדרך! 🚦' },
+    next: 'הבא',
+    last: 'ומקום ראשון… 🥁',
+    driving: 'נוסעים… 🚗',
+    left: (n: number) => (n === 1 ? 'נשאר כרטיס אחד' : `${n} כרטיסים לגלות`),
+    turn: (p: string) => `לגלות את הכרטיס של ${p}`,
+    skip: 'ישר לתוצאות',
+    again: '🔁 לגלות שוב',
+  },
+  placeOf: (place: number, p: string) => `מקום ${place}: ${p}`,
   shareResults: 'שיתוף התוצאות 📤',
   pictureSaved: '📤 התמונה נשמרה במחשב',
   pictureFailed: '⚠️ התמונה לא נוצרה. מנסים שוב?',
@@ -157,7 +188,7 @@ export const he = {
     {
       emoji: '✅',
       title: 'מסמנים בטיול',
-      text: 'קרה משהו מהכרטיס? לוחצים על המשבצת ואז "זה קרה!". שורה, עמודה או אלכסון = בינגו 🎉',
+      text: 'קרה משהו מהכרטיס? לחיצה ארוכה על המשבצת מסמנת אותה. שורה, עמודה או אלכסון = בינגו 🎉',
     },
     {
       emoji: '🏆',
@@ -286,6 +317,9 @@ export const he = {
     marked: (n: number, cells: number) => `${n} מתוך ${cells} אצלך`,
     first: (who: string) => `${who} במקום הראשון`,
     goOn: 'ממשיכים לשחק',
+    waiting: 'התוצאות מחכות לך 🥁',
+    uncover: 'לגלות מי ניצח',
+    whereTo: 'לאן נוסעים הלאה?',
   },
   offline: '📵 אין קליטה',
   privacy: 'פרטיות',
@@ -308,7 +342,6 @@ export const he = {
     closed: 'המשחק כבר התחיל, ואין שם פנוי. אפשר לבקש ממי ששלח את ההזמנה.',
     again: 'ניסיון נוסף',
     toHome: 'לדף הראשי',
-    back: 'חזרה',
 
     mine: 'המשחקים שלי',
     none: 'פותחים משחק, מזמינים את המשפחה, ומתחילים לנחש 🔮',
@@ -390,7 +423,7 @@ export const he = {
     wipeHistoryAsk: (title: string) => `למחוק את כל ההיסטוריה?\n\nכדי לאשר, מקלידים: ${title}`,
     delete: '🗑️ מחיקת המשחק',
     deleteAsk: (title: string) =>
-      `למחוק את המשחק עם כל מה שיש בה, לכולם?\n\nכדי לאשר, מקלידים: ${title}`,
+      `למחוק את המשחק עם כל מה שיש בו, לכולם?\n\nכדי לאשר, מקלידים: ${title}`,
     deleted: '🗑️ המשחק נמחק',
     wrongTitle: 'השם לא תואם. לא נמחק כלום.',
 

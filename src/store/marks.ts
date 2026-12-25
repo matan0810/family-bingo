@@ -1,5 +1,7 @@
 /** Marking cells, and the "also on your card" offers. */
+import { strings } from '../i18n/current';
 import * as server from '../server/actions';
+import { getToast, toast } from '../ui/toast';
 import { cardOf, marksOf } from './select';
 import { getState, update, type State } from './store';
 
@@ -14,6 +16,21 @@ export function toggle(id: string) {
   // Missing on iPhones, whatever the types say.
   if ('vibrate' in navigator) navigator.vibrate(25);
   void server.mark(id, !marksOf(s, me).has(id));
+}
+
+/** A long press on the card: no question asked before, so there is a way back after. */
+export function stamp(id: string) {
+  const marked = () => marksOf(getState(), getState().me).has(id);
+  const was = marked();
+  const said = getToast();
+  toggle(id);
+  if (marked() === was) return;
+  const t = strings();
+  // A bingo it made has just been told of: that stays the message.
+  const told = getToast() === said ? null : getToast().text;
+  toast(told ?? (was ? t.markGone : t.markMade), () => {
+    if (marked() !== was) toggle(id);
+  });
 }
 
 /** Offered once a cell in each game. */

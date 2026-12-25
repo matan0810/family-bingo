@@ -14,15 +14,16 @@ Update it whenever any of these change (CLAUDE.md, section 4).
 
 Signing out removes these:
 
-| Name                   | What                                                                    |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `family-bingo:account` | The session's token, and the first name Google gave                     |
-| `family-bingo:sign-in` | A random secret, while a sign-in is on its way                          |
-| `family-bingo:group`   | The group on screen                                                     |
-| `family-bingo:view`    | The group as this person last saw it, so it opens with no reception     |
-| `family-bingo:groups`  | My games as the home screen showed them last, for no reception          |
-| `family-bingo:invites` | The invites made on this device                                         |
-| `family-bingo:joining` | An invite opened here and not answered yet (stays until it is answered) |
+| Name                     | What                                                                    |
+| ------------------------ | ----------------------------------------------------------------------- |
+| `family-bingo:account`   | The session's token, and the first name Google gave                     |
+| `family-bingo:sign-in`   | A random secret, while a sign-in is on its way                          |
+| `family-bingo:group`     | The group on screen                                                     |
+| `family-bingo:view`      | The group as this person last saw it, so it opens with no reception     |
+| `family-bingo:groups`    | My games as the home screen showed them last, for no reception          |
+| `family-bingo:uncovered` | Of each group, when the game whose results were uncovered here began    |
+| `family-bingo:invites`   | The invites made on this device                                         |
+| `family-bingo:joining`   | An invite opened here and not answered yet (stays until it is answered) |
 
 What versions before the server left, the copy of the first game among it, is deleted
 (`src/saved.ts`).

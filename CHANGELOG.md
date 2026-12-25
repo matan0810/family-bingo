@@ -8,6 +8,27 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Added
+
+- Uncovering the results at the end, once on each device: from the last place to the first, as a race,
+  or as cards to turn over. The admins choose which in the game's settings, also after the end.
+- Marking by a long press on the cell, with a moment to undo. A tap still opens the prediction.
+- Rating as a deck of cards: drag right for stars, left for dull, or use the buttons or the keys 0 to
+  3, and go back to the last one. The list is still there, folded.
+- On a computer, the arrows move on the bingo card and holding the space bar marks.
+- After the end, a small card opens in large.
+
+### Changed
+
+- My games are stops on a road, with a car that drives to the one in hand.
+- Every screen on a computer is of one width, so the header no longer jumps. In a new game the way
+  back is in the header, as everywhere.
+- The confetti waits for the winner to be uncovered.
+
+### Fixed
+
+- A wrong word in the question before a game is deleted.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added

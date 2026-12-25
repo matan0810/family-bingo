@@ -55,6 +55,10 @@ export const DEFAULT_SIZE = 3;
 export const WINS = ['full', 'line'] as const;
 export type Win = (typeof WINS)[number];
 
+/** How the results are uncovered at the end. */
+export const CEREMONIES = ['places', 'race', 'cards'] as const;
+export type Ceremony = (typeof CEREMONIES)[number];
+
 export const STATUSES = ['entry', 'rate', 'play', 'ended'] as const;
 export type Status = (typeof STATUSES)[number];
 

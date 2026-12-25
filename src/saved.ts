@@ -22,6 +22,8 @@ export const SAVED = {
   view: saved('view'),
   /** My games, as the home screen showed them last. */
   groups: saved('groups'),
+  /** Of each group, the game whose results were uncovered here: a second look skips to the end. */
+  uncovered: saved('uncovered'),
   /** The invites to the groups opened here: the server keeps only their hashes. */
   invites: saved('invites'),
   /** An invite that was opened here and not answered yet. */

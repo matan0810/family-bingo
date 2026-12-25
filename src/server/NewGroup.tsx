@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { MAX_LENGTH } from '../../shared/game/config';
+import { MiniCard } from '../components/MiniCard';
 import { useI18n } from '../i18n/context';
-import { close, open, replace } from '../router/route';
+import { open, replace } from '../router/route';
 import { createGroup } from './account';
 import { useAccount } from './session';
 
@@ -28,6 +29,7 @@ export function NewGroup() {
         void create();
       }}
     >
+      <MiniCard />
       <h1 className="wtitle">{t.group.create}</h1>
       <p className="wsub">{t.group.createNote}</p>
       <div className="panel">
@@ -61,9 +63,6 @@ export function NewGroup() {
         <div className="row">
           <button type="submit" className="wide" disabled={busy || !title.trim() || !name.trim()}>
             {t.group.createIt}
-          </button>
-          <button type="button" className="ghost" onClick={() => close()}>
-            {t.group.back}
           </button>
         </div>
       </div>

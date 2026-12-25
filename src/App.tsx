@@ -8,6 +8,7 @@ import { useRoute } from './router/route';
 import { Screen } from './screens/Screen';
 import { EntryScreen } from './server/EntryScreen';
 import { entryStage } from './server/stage';
+import { BoardDialog } from './sheets/BoardDialog';
 import { CellDialog } from './sheets/CellDialog';
 import { EmojiDialog } from './sheets/EmojiDialog';
 import { HowDialog } from './sheets/HowDialog';
@@ -46,7 +47,7 @@ export function App() {
 
   return (
     <>
-      {!bare && <Header home={stage === 'home'} />}
+      {!bare && <Header home={stage === 'home'} making={stage === 'home' && screen === 'new'} />}
       <main id="app" data-stage={stage}>
         {before && <EntryScreen stage={before} />}
         {!before && s.me !== null && <Screen status={s.game.status} me={s.me} />}
@@ -56,6 +57,7 @@ export function App() {
         <>
           <NudgeBar />
           <CellDialog />
+          <BoardDialog />
           <WordingDialog />
           <EmojiDialog />
           <SettingsSheet open={screen === 'settings'} />

@@ -7,7 +7,7 @@ import { signOut, startSession } from './session';
 import { deleteAccount, readMe } from './me';
 import { readAdmin } from './admin';
 import { health } from './health';
-import { mark, movePhase, giveNewCard, wipeHistory, wipeTrip } from './game';
+import { mark, movePhase, giveNewCard, setCeremony, wipeHistory, wipeTrip } from './game';
 import {
   acceptGroup,
   createGroup,
@@ -84,6 +84,7 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['POST', '/groups/:id/emoji', setEmoji],
 
   ['POST', '/groups/:id/phase', movePhase],
+  ['POST', '/groups/:id/ceremony', setCeremony],
   ['POST', '/groups/:id/predictions', addPrediction],
   ['DELETE', '/groups/:id/predictions', wipeTrip],
   ['DELETE', '/groups/:id/predictions/:id', deletePrediction],

@@ -183,7 +183,14 @@ let games = 0;
  * person by name, `key` a prediction's id here by its id there. `waiting` is a name whose person
  * has yet to join; `suggested` adds the suggestion, `past` the history.
  */
-export async function game({ status = 'entry', size = SIZE, win = 'full', waiting, ...more } = {}) {
+export async function game({
+  status = 'entry',
+  size = SIZE,
+  win = 'full',
+  ceremony = 'places',
+  waiting,
+  ...more
+} = {}) {
   run('DELETE FROM counters');
   const others = PLAYERS.filter((p) => p !== ROLE.owner && p !== ROLE.admin);
   // Its people are its own: an account may open only so many groups.
@@ -231,22 +238,32 @@ export async function game({ status = 'entry', size = SIZE, win = 'full', waitin
         ),
       );
   run(
-    'UPDATE groups SET status = ?, size = ?, win = ?, started_at = ? WHERE id = ?',
-    ...[status, playing ? size : null, win, playing ? PLAY_AT * 1000 : null, g.id],
+    'UPDATE groups SET status = ?, size = ?, win = ?, ceremony = ?, started_at = ? WHERE id = ?',
+    ...[status, playing ? size : null, win, ceremony, playing ? PLAY_AT * 1000 : null, g.id],
   );
   db.exec('COMMIT');
   return { ...g, who, key };
 }
+/** What a phone keeps once a game's results were uncovered on it. */
+const uncovered = (g) => ({
+  'family-bingo:uncovered': JSON.stringify({ [g.id]: PLAY_AT * 1000 }),
+});
 /**
  * Opens that game on a phone; it is `p.game` there. `me` = whose phone, `admin` = on the admin's
- * tab; the rest is as in game() and visit().
+ * tab, `covered` = its results were not uncovered there yet; the rest is as in game() and visit().
  */
 export async function open(
   status = 'entry',
-  { me = ME, admin = false, path, saved, ctx, ...rest } = {},
+  { me = ME, admin = false, covered = false, path, saved, ctx, ...rest } = {},
 ) {
   const g = await game({ status, ...rest });
-  const p = await visit({ who: g.who[me], group: g, path, saved, ctx });
+  const p = await visit({
+    who: g.who[me],
+    group: g,
+    path,
+    saved: { ...(!covered && uncovered(g)), ...saved },
+    ctx,
+  });
   p.game = g;
   if (admin) await sheet(p, 'game');
   await settled(p);

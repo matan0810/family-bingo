@@ -1,5 +1,5 @@
 import type { Role } from './capabilities.ts';
-import type { Status, Win } from './game/config.ts';
+import type { Ceremony, Status, Win } from './game/config.ts';
 import type { PastResult, Prophet } from './game/types.ts';
 
 /**
@@ -17,6 +17,7 @@ export interface GroupView {
   status: Status;
   size?: number;
   win: Win;
+  ceremony: Ceremony;
   startedAt?: number;
   /** How many predictions there are about each member, and general ones. */
   counts: { about: Record<string, number>; general: number };
@@ -94,6 +95,8 @@ export interface GroupSummary {
   members: { name: string; emoji?: string }[];
   /** How many predictions this person wrote. */
   wrote?: number;
+  /** When this game began: tells it from the group's earlier ones. */
+  startedAt?: number;
   /** Once the cards are dealt: which cells of this person's card are marked, in order. */
   card?: boolean[];
   /** …and who is first, by name; nobody until something is marked. */

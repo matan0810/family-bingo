@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/context';
-import { open, useRoute } from '../router/route';
+import { useRoute } from '../router/route';
 import { Loading } from '../screens/Waiting';
 import { fetchGroups, savedGroups } from './account';
 import { AccountDialog } from './AccountDialog';
-import { GameCard } from './GameCard';
+import { GameMap } from './GameMap';
 import { refusalText } from './group';
 import { NewGroup } from './NewGroup';
 import { NoGroups } from './NoGroups';
@@ -53,20 +53,7 @@ export function HomeScreen() {
       {inOrder.length > 0 && (
         <>
           <h2 className="mine-title">{t.group.mine}</h2>
-          <div className="games">
-            {inOrder.map((g) => (
-              <GameCard key={g.id} group={g} />
-            ))}
-            <button
-              type="button"
-              className="ghost another"
-              data-act="new-group"
-              onClick={() => open('new')}
-            >
-              <b>+ {t.group.create}</b>
-              {t.group.createWhat}
-            </button>
-          </div>
+          <GameMap groups={inOrder} />
         </>
       )}
       {groups?.length === 0 && <NoGroups />}

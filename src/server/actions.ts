@@ -1,6 +1,6 @@
 /** What the players do, as requests to the server, which checks every one. */
 import { bingoCells, isBlackout } from '../../shared/game/logic';
-import type { Status, Win } from '../../shared/game/config';
+import type { Ceremony, Status, Win } from '../../shared/game/config';
 import type { Item, Marks, Suggestion } from '../../shared/game/types';
 import { strings } from '../i18n/current';
 import { announceMarks } from '../store/announce';
@@ -79,5 +79,6 @@ const move = (to: Status, more = {}) =>
 export const moveTo = (to: 'entry' | 'rate') => move(to);
 export const deal = (size: number, win: Win) =>
   move('play', { deal: { size, win, tune: getState().pick.tune } });
+export const setCeremony = (ceremony: Ceremony) => send('POST', '/ceremony', { ceremony });
 export const end = () => move('ended');
 export const newCard = (player: string) => send('POST', `/members/${idOf(player)}/card`);

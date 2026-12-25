@@ -2,7 +2,7 @@
 import { isAudit, type AuditEntry } from '../../shared/audit';
 import { ROLES } from '../../shared/capabilities';
 import { bool, isRecord, list, num, shape, str, type Read } from '../../shared/check';
-import { STATUSES, WINS } from '../../shared/game/config';
+import { CEREMONIES, STATUSES, WINS } from '../../shared/game/config';
 import { ID } from '../../shared/ids';
 import { oneOf } from '../../shared/requests';
 import type {
@@ -129,6 +129,8 @@ const group = shape<GroupView>(
     members: list(member),
     status: oneOf(STATUSES),
     win: oneOf(WINS),
+    // A copy saved by 0.6.0 has none.
+    ceremony: (value, path) => oneOf(CEREMONIES)(value ?? CEREMONIES[0], path),
     counts: shape<GroupView['counts']>({ about: record(count), general: count }, {}, OPEN),
     predictions: list(prediction),
     history: list(past),
@@ -143,7 +145,7 @@ const summary = shape<GroupSummary>(
     status: oneOf(STATUSES),
     members: list(shape<GroupSummary['members'][number]>({ name: text }, { emoji: text }, OPEN)),
   },
-  { wrote: count, card: list(bool), first: list(text) },
+  { wrote: count, startedAt: time, card: list(bool), first: list(text) },
   OPEN,
 );
 const invite = shape<InviteView>(

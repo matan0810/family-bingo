@@ -17,6 +17,13 @@ declare module 'react' {
     '--c'?: string;
     /** Per cent of the card marked, for the ring. */
     '--p'?: number;
+    /** Where a cell is held (hooks/hold.ts). */
+    '--x'?: string | undefined;
+    '--y'?: string | undefined;
+    /** How far a card is dragged, and how far and how long a player drives. */
+    '--pull'?: number;
+    '--to'?: number;
+    '--s'?: string;
     /** Place in a row, for staggered animations. */
     '--k'?: number;
     /** How many cells a side of a small card has. */

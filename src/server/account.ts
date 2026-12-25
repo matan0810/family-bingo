@@ -114,5 +114,6 @@ export function forgetAccount() {
   leaveGroup();
   writeSaved(SAVED.view, null);
   writeSaved(SAVED.groups, null);
+  writeSaved(SAVED.uncovered, null);
   forgetInvites();
 }

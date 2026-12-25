@@ -1,7 +1,12 @@
 /* A wide window: a phase's two groups (`.cols`) stand side by side. A phone never reads this. */
 @media (min-width: 900px) {
-  :root:has(.cols) {
+  /* one width for every screen, so the header stays where it is from one to the next */
+  :root {
     --page: 1120px;
+  }
+  main > :not(.cols, .map, .welcome, .ceremony, .mine-title, dialog) {
+    max-width: 560px;
+    margin-inline: auto;
   }
   .cols {
     display: grid;
@@ -51,9 +56,6 @@
     font-size: 14.5px;
   }
   /* the welcome: the words, and beside them the little card, no longer little */
-  :root:has(.welcome .mini) {
-    --page: 960px;
-  }
   .welcome:has(.mini) {
     display: grid;
     grid-template: 1fr repeat(6, auto) 1fr / 1fr 1fr;
@@ -109,6 +111,10 @@
   button.ghost:not(:disabled):hover,
   .chip:hover {
     border-color: color-mix(in srgb, var(--me) 55%, var(--line));
+  }
+  .next-stop:hover .pin,
+  .game:hover .pin {
+    scale: 1.08;
   }
   button.cell:hover {
     transform: translateY(-2px);

@@ -1,5 +1,5 @@
 /** The questions asked of the state: pure functions of it. */
-import { COLORS, DEFAULT_SIZE, GENERAL, TUNE } from '../../shared/game/config';
+import { CEREMONIES, COLORS, DEFAULT_SIZE, GENERAL, TUNE } from '../../shared/game/config';
 import {
   autoEmoji,
   averageStars,
@@ -86,6 +86,7 @@ export const marksOf = (s: State, p: string | null): ReadonlySet<string> =>
 export const sizeOf = (s: State) =>
   s.game.size ?? (Math.round(Math.sqrt(cardOf(s, s.me).length)) || DEFAULT_SIZE);
 export const winOf = (s: State) => s.game.win ?? 'full';
+export const ceremonyOf = (s: State) => s.game.ceremony ?? CEREMONIES[0];
 export const ranking = (s: State) =>
   scoreRows(
     s.config.players.filter((p) => s.game.cards[p]),
