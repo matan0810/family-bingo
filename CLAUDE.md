@@ -190,6 +190,31 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - `SECURITY.md` keeps the threat model: each threat, its answer and the test that proves it,
   plus the known limits that were accepted.
 
+### Privacy guardrails
+
+The shared privacy policy (`matan0810.github.io/privacy.html`, covering all Mey Apps except Pastpaper and OnAir) already covers:
+
+- General server data: keyed Google ID hash, hashed session token, created/last-used timestamps, normal user-created app/game content, 1-day keyed-hash IP, 7-day IP-free request logs, 24-month inactive deletion, 30-day Cloudflare backups.
+- Local device storage: UI preferences (language, theme, mute), sign-in state, local drafts/stats, offline cache.
+- Non-signed-in apps: live game state in server memory only while active.
+
+**Do NOT ask me or edit the privacy policy for:**
+
+- New `localStorage`/`sessionStorage` UI preferences, drafts, or offline cache.
+- Aggregate counters with no user/IP link (e.g., total claps per player without storing who clapped).
+- New stats/views computed from data already collected and visible to the same group.
+- Normal non-sensitive user-created game/app fields (like trip icons/emojis).
+- Shortening retention or removing fields.
+
+**STOP and ask me before implementing any change that:**
+
+1. **Collects new personal data categories or extends retention:** e.g., storing raw email (like email reminders), phone, real name, profile photos/file uploads (EXIF/faces), push subscription tokens (Web Push), browser error reports with device/session details, raw IP, or extending stated retention periods (e.g., 1 year → 3 years).
+2. **Sends user data to or loads runtime assets from a new third-party service:** e.g., AI APIs (OpenAI/Gemini), Google Analytics, error trackers (Sentry), email/push providers, external fonts/CDNs, or changing hosting/DB providers.
+3. **Changes visibility or adds non-users:** e.g., exposing private/group data publicly (global leaderboard with names), adding an admin UI to inspect private group contents, or storing data about people who didn't sign up (by name or email without TTL).
+4. **Crosses legal thresholds:** adding tracking cookies/non-essential storage, monetization/ads/payments, sensitive data (health, precise location, financial, political/religious, biometric), targeting children under 13, or active EU marketing.
+
+If I approve a change that alters what's stored, how long it's kept, or who receives it, remind me to update the shared `privacy.html` (and check whether existing users need notice or opt-in, not just a date update).
+
 ## 7. What CI runs
 
 One reusable workflow, `.github/workflows/checks.yml`, called on every push to `dev` (and
