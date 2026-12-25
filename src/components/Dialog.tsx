@@ -7,14 +7,17 @@ interface Props {
   open: boolean;
   /** Asked to close: by ✕, a tap outside or Escape. `false` when it stays open. */
   onClose: () => unknown;
-  /** Under the title, in the part that stays in sight. */
-  head?: ReactNode;
   className?: string | undefined;
+  /** Back to what this page of the dialog was opened from. */
+  onBack?: (() => void) | undefined;
+  /** No ✕: its own buttons close it. */
+  plain?: boolean;
   children: ReactNode;
 }
 
 /** A dialog with its title and ✕ always in sight. It closes only when its owner says so. */
-export function Dialog({ id, title, open, onClose, head, className, children }: Props) {
+export function Dialog(props: Props) {
+  const { id, title, open, onClose, onBack, plain, className, children } = props;
   const { t } = useI18n();
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -49,16 +52,20 @@ export function Dialog({ id, title, open, onClose, head, className, children }: 
       }}
     >
       {open && (
-        <div className="dlg">
+        <>
           <div className="dlg-head">
+            {onBack && (
+              <button type="button" className="ghost back" aria-label={t.back} onClick={onBack} />
+            )}
             <h2 id={titleId}>{title}</h2>
-            <button type="button" className="ghost x" aria-label={t.close} onClick={onClose}>
-              ✕
-            </button>
-            {head}
+            {!plain && (
+              <button type="button" className="ghost x" aria-label={t.close} onClick={onClose}>
+                ✕
+              </button>
+            )}
           </div>
-          {children}
-        </div>
+          <div className="dlg">{children}</div>
+        </>
       )}
     </dialog>
   );

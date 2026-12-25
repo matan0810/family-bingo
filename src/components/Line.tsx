@@ -1,19 +1,25 @@
 import type { ReactNode } from 'react';
+import { open, type Path } from '../router/route';
 
 interface Props {
   icon: string;
   /** Behind the icon. */
   color: string;
   label: string;
+  /** Under it, smaller. */
+  note?: string;
 }
 /** The start of a line of the account: what it is. */
-function Start({ icon, color, label }: Props) {
+function Start({ icon, color, label, note }: Props) {
   return (
     <>
       <i style={{ '--c': color }} aria-hidden="true">
         {icon}
       </i>
-      <span>{label}</span>
+      <span>
+        {label}
+        {note && <small>{note}</small>}
+      </span>
     </>
   );
 }
@@ -72,5 +78,19 @@ export function OpenLine({
       </summary>
       {children}
     </details>
+  );
+}
+
+/** A line that leads to a page of its own, with how things stand there. */
+export function GoLine({
+  to,
+  value,
+  ...start
+}: Props & { to: Path; value?: string | number | undefined }) {
+  return (
+    <button type="button" className="ln leads" data-go={to} onClick={() => open(to)}>
+      <Start {...start} />
+      {value !== undefined && <em>{value}</em>}
+    </button>
   );
 }

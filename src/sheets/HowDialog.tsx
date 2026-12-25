@@ -1,11 +1,16 @@
 import { Dialog } from '../components/Dialog';
 import { useI18n } from '../i18n/context';
-import { close } from '../router/route';
+import { back, close, useRoute } from '../router/route';
 
 export function HowDialog({ open }: { open: boolean }) {
   const { t } = useI18n();
+  const [screen, over] = useRoute().parts;
+  const shut = () => {
+    if (over !== undefined && (screen === 'account' || screen === 'me')) back(screen);
+    else close();
+  };
   return (
-    <Dialog id="howDlg" open={open} onClose={close} title={t.howTitle}>
+    <Dialog id="howDlg" open={open} onClose={shut} title={t.howTitle}>
       <ol className="steps" id="steps">
         {t.steps.map(({ emoji, title, text }) => (
           <li key={emoji}>
@@ -18,7 +23,7 @@ export function HowDialog({ open }: { open: boolean }) {
           </li>
         ))}
       </ol>
-      <button type="button" onClick={close}>
+      <button type="button" onClick={shut}>
         {t.gotIt}
       </button>
     </Dialog>

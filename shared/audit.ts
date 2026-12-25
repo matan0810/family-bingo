@@ -20,6 +20,7 @@ export const AUDIT = [
   'card.new',
   'trip.wipe',
   'history.wipe',
+  // No longer written; older logs have it.
   'group.export',
 ] as const;
 export type AuditAction = (typeof AUDIT)[number];

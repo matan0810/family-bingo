@@ -250,8 +250,8 @@ const uncovered = (g) => ({
   'family-bingo:uncovered': JSON.stringify({ [g.id]: PLAY_AT * 1000 }),
 });
 /**
- * Opens that game on a phone; it is `p.game` there. `me` = whose phone, `admin` = on the admin's
- * tab, `covered` = its results were not uncovered there yet; the rest is as in game() and visit().
+ * Opens that game on a phone; it is `p.game` there. `me` = whose phone, `admin` = in its
+ * settings, `covered` = its results were not uncovered there yet; the rest is as in game() and visit().
  */
 export async function open(
   status = 'entry',
@@ -266,7 +266,7 @@ export async function open(
     ctx,
   });
   p.game = g;
-  if (admin) await sheet(p, 'game');
+  if (admin) await sheet(p);
   await settled(p);
   return p;
 }

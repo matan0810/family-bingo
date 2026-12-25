@@ -1,6 +1,6 @@
 // UI checks: how the results are uncovered at the end
 import { PLAYERS as P, ROLE } from '../../fixtures.mjs';
-import { ME, check, choice, done, scenario, settled, sheet } from '../harness.mjs';
+import { check, choice, done, pagesOf, scenario, settled, sheet } from '../harness.mjs';
 import { cardOf, open, row } from '../server.mjs';
 
 const count = (g, name) => cardOf(g, name).filter((c) => c.at !== null).length;
@@ -69,13 +69,14 @@ await scenario(async () => {
   const p = await open('ended', { admin: true });
   const { ceremony } = row('SELECT ceremony FROM groups WHERE id = ?', p.game.id);
   check('it is from the last to the first until chosen', ceremony === 'places', ceremony);
+  await sheet(p, 'reveal');
   await p.click(choice('ceremony', 1));
   await settled(p);
   const now = row('SELECT ceremony FROM groups WHERE id = ?', p.game.id).ceremony;
   check('an admin chooses another, also after the end', now === 'race', now);
   await done(p);
   const q = await open('ended', { me: ROLE.player });
-  await sheet(q, 'people');
-  check('…a player does not', ME !== ROLE.player && !(await q.locator('#adm').count()));
+  await sheet(q);
+  check('…a player does not', !(await pagesOf(q)).includes('reveal'));
   await done(q);
 });

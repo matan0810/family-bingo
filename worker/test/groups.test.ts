@@ -3,7 +3,7 @@ import type { AuditEntry } from '../../shared/audit';
 import { newSecret } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
 import { EMOJIS } from '../../shared/game/config';
-import type { GroupSummary, GroupView } from '../../shared/view';
+import type { GroupSummary } from '../../shared/view';
 import { EXTRA_PLAYER, NEW_PLAYER, PLAYERS, TITLE, TITLE2 } from '../../tests/fixtures.mjs';
 import { IDLE_ACCOUNT_MS, cleanUp } from '../src/cleanup';
 import { account, call, env } from './client';
@@ -265,16 +265,6 @@ describe('the group’s end and its record', () => {
     expect(count('audit')).toBe(LIMITS.auditEntries);
     await cleanUp(env.DB, Date.now() + (LIMITS.auditDays + 1) * 24 * 60 * 60 * 1000);
     expect(count('audit')).toBe(0);
-  });
-
-  it('exports what its owner may see, and no more', async () => {
-    const f = await family(3);
-    await predict(f, f.admin, [f.owner], 'about the owner');
-    const copy = await read<{ group: GroupView }>(
-      await as(f.owner, 'GET', `/groups/${f.id}/export`),
-    );
-    expect(copy.group.members).toHaveLength(3);
-    expect(JSON.stringify(copy)).not.toContain('about the owner');
   });
 });
 

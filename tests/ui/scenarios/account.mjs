@@ -103,12 +103,12 @@ await scenario(async () => {
   await checkStage('the game opens with them', p, 'entry');
   const kept = () => row("SELECT symbols FROM groups WHERE name = 'symbols'").symbols;
   check('…kept in order', kept() === '⛺ 🇬🇷 🚗', kept());
-  await sheet(p, 'game');
-  await p.click('#symbols summary');
+  await sheet(p, 'name');
   await p.click('[data-symbol="🚗"]');
   await p.click('[data-symbol="⛺"]');
-  await settled(p);
-  check('its admin changes them, two taps in a row', kept() === '🇬🇷', kept());
+  await p.click('#page-name [type="submit"]');
+  await p.waitForSelector('#menu');
+  check('its admin changes them, by one save', kept() === '🇬🇷', kept());
   await closeSheet(p);
   await p.click('#home');
   await p.waitForSelector('.pin[data-n="1"]');

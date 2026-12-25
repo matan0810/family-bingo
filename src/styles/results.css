@@ -319,24 +319,6 @@
   background: var(--card);
   color: var(--ink);
 }
-/* a new round, under the results that are kept */
-.round .step {
-  font: 400 20px/1.3 var(--display);
-}
-.round {
-  margin-bottom: 26px;
-}
-.round hr {
-  margin: 18px 0;
-  border: 0;
-  border-top: 2px solid var(--line);
-}
-.round p {
-  margin: 4px 0 14px;
-}
-.round button {
-  min-height: 44px;
-}
 @media (hover: hover) {
   button.small:hover {
     transform: translateY(-6px) rotate(-2deg);

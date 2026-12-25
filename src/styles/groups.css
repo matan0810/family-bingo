@@ -292,20 +292,15 @@ header + main .welcome {
 .opening .wtitle + .wsub {
   margin-bottom: 14px;
 }
-/* the people's tab */
-.mine-row {
-  flex-wrap: wrap;
-}
-.mine-row button {
-  min-height: 44px;
-}
+/* the people of a game */
 .inv {
-  padding: 12px;
-  border: 2px solid var(--line);
-  border-radius: 16px;
+  margin-bottom: 8px;
+  padding: 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--sky) 14%, var(--card));
 }
 .inv p {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
 }
 .inv .row button {
   flex: 1;
@@ -319,7 +314,7 @@ header + main .welcome {
   margin: 0;
   padding: 0;
   border: 0;
-  border-bottom: 2px solid var(--line);
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
   animation: none;
 }
@@ -347,6 +342,8 @@ header + main .welcome {
   font-size: 14px;
 }
 .people .dots {
+  align-self: center;
+  width: auto;
   color: var(--muted);
   font-size: 22px;
 }

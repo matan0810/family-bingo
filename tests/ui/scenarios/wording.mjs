@@ -99,6 +99,7 @@ for (const [button, wanted] of [
   });
 await scenario(async () => {
   const p = await open('rate', { suggested: true, admin: true });
+  await p.click('.next button');
   await p.click('[data-act="gen"]');
   await p.waitForSelector('#app[data-stage="play"]');
   check('suggestions are cleared once the rating phase is over', suggestions(p.game) === 0);

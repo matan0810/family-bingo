@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { winnersOf } from '../../shared/game/logic';
 import { Winner } from '../components/Winner';
 import { useI18n } from '../i18n/context';
+import { open } from '../router/route';
 import { getView } from '../server/group';
 import { throwConfetti } from '../store/announce';
 import { resultsOf } from '../store/select';
@@ -12,7 +13,7 @@ import { Ceremony } from './ceremony/Ceremony';
 import { Everyone } from './Everyone';
 import { ShareResults } from './ShareResults';
 import { Summary } from './Summary';
-import { Tail } from './Tail';
+import { History } from './History';
 
 const seenHere = () => {
   const view = getView();
@@ -58,7 +59,15 @@ export function Ended() {
         {winners.length > 0 && (
           <>
             <ShareResults results={results} headline={headline} />
-            <p>
+            <p className="more">
+              <button
+                type="button"
+                className="ghost"
+                data-act="download"
+                onClick={() => open('settings/download')}
+              >
+                {t.downloadData}
+              </button>
               <button
                 type="button"
                 className="ghost"
@@ -81,7 +90,7 @@ export function Ended() {
         <Summary />
         <h2>{t.myCard}</h2>
         <Card />
-        <Tail />
+        <History />
       </div>
     </div>
   );

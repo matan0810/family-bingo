@@ -8,6 +8,27 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Added
+
+- Downloading the game's data, as a spreadsheet (Excel) or as JSON, for everyone and in every phase: what
+  is open to them then, and after the end everything. There is a button beside the results too.
+- A screen of my own in a game, behind my emoji in the header: the emoji, how to play and leaving.
+
+### Changed
+
+- The settings are a short menu: the phase's next step on top, a line for each thing, and a page for
+  each line. On a phone they open from the bottom of the screen.
+- The game's name and symbols are saved by one button that is always in sight, and it says when they were.
+- Every question is asked in a window of the site, not in the browser's alert: what will happen, a
+  button named after the act, and Cancel. What deletes is red, and waits for the word to be typed.
+- Deleting the account says what goes, what stays, and, when it did not work, that nothing was deleted.
+- "Clear for a new trip" is now "Delete all predictions", which is what it does.
+
+### Removed
+
+- "Another round". An ended game stays as it ended, and another trip is a new game.
+- The owner's backup file: the download replaces it.
+
 ## [0.7.0] - 2026-12-25
 
 ### Added

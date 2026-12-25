@@ -27,7 +27,7 @@ await scenario(async () => {
   );
 
   const o = await visit({ who: owner, group: g });
-  await sheet(o, 'game');
+  await sheet(o);
   await o.click('[data-act="rate"]');
   await checkStage('the owner locks the predictions', o, 'rate');
   await checkStage('…and the other phone follows by itself', p, 'rate');
@@ -44,7 +44,8 @@ await scenario(async () => {
   const { owner } = g;
   const player = g.people[2];
   const o = await visit({ who: owner, group: g });
-  await sheet(o, 'game');
+  await sheet(o);
+  await o.click('.next button');
   await o.click('label.chip:has(input[name=size][value="2"]), [data-choice="size:0"]');
   await o.click('[data-act="gen"]');
   await checkStage('the owner makes the cards', o, 'play');
@@ -91,7 +92,7 @@ await scenario(async () => {
   await p.waitForSelector(`#score li:has-text("4/4") .win`);
   check('a full card wins', true);
   while (await o.isVisible('[data-nudge="no"]')) await o.click('[data-nudge="no"]');
-  await sheet(o, 'game');
+  await sheet(o);
   await o.click('[data-act="end"]');
   await checkStage('the owner ends the game', o, 'ended');
   await checkStage('…for everyone', p, 'ended');

@@ -21,7 +21,6 @@ export const CAPABILITIES = {
   'admin.manage': 'owner',
   'invite.rotate': 'owner',
   'group.handover': 'owner',
-  'group.export': 'owner',
   'group.delete': 'owner',
 } as const satisfies Record<string, Role>;
 export type Action = keyof typeof CAPABILITIES;

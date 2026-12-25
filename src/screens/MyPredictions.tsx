@@ -33,7 +33,7 @@ export function MyPredictions({ me, canDelete }: { me: string; canDelete: boolea
                   className="ghost"
                   data-del={i.id}
                   aria-label={t.remove}
-                  onClick={() => deletePrediction(i.id)}
+                  onClick={() => void deletePrediction(i.id)}
                 >
                   🗑️
                 </button>

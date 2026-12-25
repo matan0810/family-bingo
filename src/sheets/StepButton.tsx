@@ -5,20 +5,22 @@ interface ButtonProps {
   className?: string;
   act: string;
   /** Asks, and says whether it went ahead. */
-  run: () => boolean;
+  run: () => Promise<boolean>;
   children: ReactNode;
 }
 
-/** Moves the game on. Once it did, the sheet closes and the new phase shows. */
+/** Moves the game on. Once it did, the settings close and the new phase shows. */
 export function StepButton({ className, act, run, children }: ButtonProps) {
   return (
     <button
       type="button"
       className={className}
       data-act={act}
-      onClick={() => {
-        if (run()) close();
-      }}
+      onClick={() =>
+        void run().then((went) => {
+          if (went) close();
+        })
+      }
     >
       {children}
     </button>

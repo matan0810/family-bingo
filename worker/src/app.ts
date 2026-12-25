@@ -12,7 +12,6 @@ import {
   acceptGroup,
   createGroup,
   deleteGroup,
-  exportGroup,
   offerGroup,
   readAudit,
   readGroup,
@@ -70,7 +69,6 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['POST', '/groups/:id/offer', offerGroup],
   ['POST', '/groups/:id/owner', acceptGroup],
   ['GET', '/groups/:id/audit', readAudit],
-  ['GET', '/groups/:id/export', exportGroup],
   ['POST', '/groups/:id/live', openLive],
   ['GET', '/groups/:id/live', connectLive],
 

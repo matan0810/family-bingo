@@ -2,12 +2,15 @@
 import type { Item, Suggestion } from '../../shared/game/types';
 import { strings } from '../i18n/current';
 import * as server from '../server/actions';
+import { ask } from '../ui/ask';
 import { toast } from '../ui/toast';
 import { textOf } from './select';
 import { closeDialog, getState, openDialog } from './store';
 
-export function deletePrediction(id: string) {
-  if (window.confirm(strings().removeAsk)) void server.deletePrediction(id);
+export async function deletePrediction(id: string) {
+  const t = strings();
+  if (await ask({ text: t.removeAsk, yes: t.remove, danger: true }))
+    void server.deletePrediction(id);
 }
 
 // ---- wording ----

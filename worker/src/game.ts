@@ -18,7 +18,8 @@ const NEXT: Readonly<Record<Status, readonly Status[]>> = {
   entry: ['rate'],
   rate: ['entry', 'play'],
   play: ['rate', 'entry', 'ended'],
-  ended: ['entry'],
+  // Another game is a new one.
+  ended: [],
 };
 
 /** POST /groups/:id/phase: the admin moves the game on, or back. */

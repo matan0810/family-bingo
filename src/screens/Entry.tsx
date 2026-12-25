@@ -7,7 +7,7 @@ import { useGame } from '../store/store';
 import { Hello } from './Hello';
 import { MyPredictions } from './MyPredictions';
 import { PredictionForm } from './PredictionForm';
-import { Tail } from './Tail';
+import { History } from './History';
 
 /** Writing predictions: everyone sees only their own. */
 export function Entry({ me }: { me: string }) {
@@ -33,7 +33,7 @@ export function Entry({ me }: { me: string }) {
           <h2>{t.myPredictions}</h2>
           <p className="muted">{t.secrecy}</p>
           <MyPredictions me={me} canDelete />
-          <Tail />
+          <History />
         </div>
       </div>
     </>

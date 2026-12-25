@@ -65,6 +65,7 @@ await scenario(async () => {
   const p = await open('rate', { admin: true });
   const g = p.game;
   const N = 16;
+  await p.click('.next button');
   check(
     'the win condition starts as a full card',
     (await p.locator(`${choice('win', 0)}.on`).count()) === 1,
@@ -74,7 +75,7 @@ await scenario(async () => {
   check(
     'choosing the first line explains it',
     (await p.locator(`${choice('win', 1)}.on`).count()) === 1 &&
-      (await p.textContent('#adm')).includes('בינגו קלאסי'),
+      (await p.textContent('#page-cards')).includes('בינגו קלאסי'),
   );
   await p.click('[data-act="gen"]');
   await checkStage('the cards are made', p, 'play');
@@ -112,6 +113,7 @@ await scenario(async () => {
 });
 await scenario(async () => {
   const p = await open('rate', { admin: true });
+  await p.click('.next button');
   await p.click('[data-act="back"]');
   await checkStage('back to entry', p, 'entry');
   await done(p);
@@ -120,6 +122,7 @@ await scenario(async () => {
 /** How many cells two cards share, on average, at one end of the choice. */
 async function sharedCells(k) {
   const p = await open('rate', { admin: true });
+  await p.click('.next button');
   await p.click(choice('size', SIZES.indexOf(4)));
   if (!k) check('card tuning is collapsed', !(await p.isVisible('#tune [data-choice]')));
   await p.click('#tune summary');

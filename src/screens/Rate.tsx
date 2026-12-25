@@ -7,7 +7,7 @@ import { Hello } from './Hello';
 import { MyPredictions } from './MyPredictions';
 import { RateList } from './RateList';
 import { Suggestions } from './Suggestions';
-import { Tail } from './Tail';
+import { History } from './History';
 
 /** The admins rate; the others wait, and answer suggested wordings. */
 export function Rate({ me }: { me: string }) {
@@ -39,7 +39,7 @@ export function Rate({ me }: { me: string }) {
           <Fold className="mine" title={t.myPredictionsRate}>
             <MyPredictions me={me} canDelete={false} />
           </Fold>
-          <Tail />
+          <History />
         </div>
       </div>
     </>

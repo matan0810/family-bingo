@@ -18,11 +18,12 @@ export function InviteBox({ view }: { view: GroupView }) {
     </button>
   );
   return (
-    <>
-      <p className="label">{t.group.invite}</p>
-      <div className="inv">
-        <p className="muted">{link ? t.group.inviteNote : t.group.inviteElsewhere}</p>
-        {link && (
+    <div className="inv">
+      <b>{t.group.invite}</b>
+      <p className="muted">{link ? t.group.inviteNote : t.group.inviteElsewhere}</p>
+      {!link && renew}
+      {link && (
+        <>
           <button
             type="button"
             className="wide"
@@ -31,9 +32,7 @@ export function InviteBox({ view }: { view: GroupView }) {
           >
             {t.group.share}
           </button>
-        )}
-        <div className="row">
-          {link && (
+          <div className="row">
             <button
               type="button"
               className="ghost"
@@ -43,10 +42,10 @@ export function InviteBox({ view }: { view: GroupView }) {
             >
               {t.group.copy}
             </button>
-          )}
-          {renew}
-        </div>
-      </div>
-    </>
+            {renew}
+          </div>
+        </>
+      )}
+    </div>
   );
 }

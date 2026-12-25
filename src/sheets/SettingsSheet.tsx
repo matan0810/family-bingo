@@ -1,66 +1,79 @@
-import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { can, type Action, type Role } from '../../shared/capabilities';
+import type { Status } from '../../shared/game/config';
 import { Dialog } from '../components/Dialog';
-import { readSaved, writeSaved } from '../hooks/storage';
 import { useI18n } from '../i18n/context';
-import { close, replace, useRoute } from '../router/route';
-import { SAVED } from '../saved';
-import { PeopleTab } from '../server/PeopleTab';
-import { isAdmin, titleOf } from '../store/select';
+import { back, close, PAGES, useRoute, type Page } from '../router/route';
+import { useView } from '../server/group';
+import { LogPage } from '../server/LogPage';
+import { NamePage } from '../server/NamePage';
+import { PeoplePage } from '../server/PeoplePage';
 import { useGame } from '../store/store';
-import { AdminTab } from './AdminTab';
+import { CardsPage } from './CardsPage';
+import { DangerPage } from './DangerPage';
+import { DownloadPage } from './DownloadPage';
+import { NewCardPage } from './NewCardPage';
+import { PoolPage } from './PoolPage';
+import { RevealPage } from './RevealPage';
+import { SettingsMenu } from './SettingsMenu';
 
-const TABS = ['game', 'people'] as const;
-type Tab = (typeof TABS)[number];
-/** The game's settings: running it, for its admins, and who is in it. */
+const ANY: readonly Status[] = ['entry', 'rate', 'play', 'ended'];
+/** Who has each page, and when. */
+const NEEDS: Readonly<Record<Page, readonly [Action, readonly Status[]]>> = {
+  people: ['group.read', ANY],
+  name: ['settings.write', ANY],
+  pool: ['game.run', ['entry', 'rate']],
+  cards: ['game.run', ['rate']],
+  'new-card': ['settings.write', ['play']],
+  reveal: ['game.run', ['rate', 'play', 'ended']],
+  log: ['audit.read', ANY],
+  download: ['group.read', ANY],
+  danger: ['group.delete', ANY],
+};
+const has = (page: Page, role: Role, status: Status) => {
+  const [action, when] = NEEDS[page];
+  // Going back from a game wipes its cards, and is there for whoever runs it.
+  if (page === 'danger' && status === 'play') return can(role, 'game.run');
+  return can(role, action) && when.includes(status);
+};
+
+const CONTENT: Readonly<Record<Page, () => ReactNode>> = {
+  people: () => <PeoplePage />,
+  name: () => <NamePage />,
+  pool: () => <PoolPage />,
+  cards: () => <CardsPage />,
+  'new-card': () => <NewCardPage />,
+  reveal: () => <RevealPage />,
+  log: () => <LogPage />,
+  download: () => <DownloadPage />,
+  danger: () => <DangerPage />,
+};
+
+/** A game's settings: a short menu, and a page for each thing. */
 export function SettingsSheet({ open }: { open: boolean }) {
-  const s = useGame();
+  const { game } = useGame();
   const { t } = useI18n();
+  const view = useView();
   const [, named] = useRoute().parts;
-  // Kept here, over the tabs: the folds open in the game's tab.
-  const [folds, setFolds] = useState<ReadonlySet<string>>(new Set());
-
-  const tabs = TABS.filter((x) => x !== 'game' || isAdmin(s, s.me));
-  const wanted = named ?? readSaved(SAVED.tab);
-  const tab = tabs.find((x) => x === wanted) ?? tabs[0] ?? 'people';
-  const show = (next: Tab) => {
-    writeSaved(SAVED.tab, next);
-    replace(`settings/${next}`);
-    document.getElementById('setDlg')?.scrollTo(0, 0);
-  };
-  const fold = (id: string) => ({
-    id,
-    open: folds.has(id),
-    onToggle: (now: boolean) =>
-      setFolds((all) => new Set(now ? [...all, id] : [...all].filter((x) => x !== id))),
-  });
-
-  const tabBar = tabs.length > 1 && (
-    <div className="tabs" id="setTabs" role="tablist">
-      {tabs.map((x) => (
-        <button
-          key={x}
-          type="button"
-          role="tab"
-          data-tab={x}
-          aria-selected={x === tab}
-          onClick={() => show(x)}
-        >
-          {t.tabs[x]}
-        </button>
-      ))}
-    </div>
-  );
+  const role = view?.members.find((m) => m.id === view.me)?.role ?? 'member';
+  const pages = PAGES.filter((page) => has(page, role, game.status));
+  const page = pages.find((one) => one === named);
   return (
     <Dialog
       id="setDlg"
-      className={tabBar ? 'tabbed' : undefined}
+      className="sheet"
       open={open}
       onClose={close}
-      title={titleOf(s, t)}
-      head={tabBar}
+      onBack={page && (() => back('settings'))}
+      title={page ? t.pages[page] : t.settings}
     >
-      {tab === 'game' && <AdminTab fold={fold} />}
-      {tab === 'people' && <PeopleTab />}
+      {page ? (
+        <div id={`page-${page}`} key={page}>
+          {CONTENT[page]()}
+        </div>
+      ) : (
+        <SettingsMenu pages={pages} runs={can(role, 'game.run')} />
+      )}
     </Dialog>
   );
 }

@@ -54,7 +54,7 @@ export function MemberRow({ member: m, manages, writing, frees }: Props) {
                 type="button"
                 className="ghost small"
                 data-do="offer"
-                onClick={() => offer(m)}
+                onClick={() => void offer(m)}
               >
                 {t.group.offer}
               </button>
@@ -75,7 +75,7 @@ export function MemberRow({ member: m, manages, writing, frees }: Props) {
               type="button"
               className="ghost small warn"
               data-do="remove"
-              onClick={() => removeMember(m)}
+              onClick={() => void removeMember(m)}
             >
               {t.removePlayer}
             </button>

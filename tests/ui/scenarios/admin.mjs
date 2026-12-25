@@ -1,17 +1,19 @@
 // UI checks: admin: entry → rate
 import { ITEMS, PLAYERS as P, ROLE, poolFor } from '../../fixtures.mjs';
 import { SIZES } from '../../source.mjs';
-import { check, done, isOpen, scenario } from '../harness.mjs';
+import { check, done, isOpen, scenario, sheet } from '../harness.mjs';
 import { checkStage, open } from '../server.mjs';
 
 console.log('— admin: entry → rate');
 await scenario(async () => {
   const p = await open('entry', { admin: true });
+  const raters = await p.textContent('.next');
   check(
-    'phase bar',
-    JSON.stringify(await p.locator('.stepper span').allTextContents()) ===
-      JSON.stringify(['ניחושים', 'דירוג', 'משחק', 'סיום']),
+    'the raters are the admins, and the next step says so',
+    [ROLE.owner, ROLE.admin].every((f) => raters.includes(f)),
+    raters,
   );
+  await sheet(p, 'pool');
   const least = Math.min(...P.map((x) => poolFor(x).length)),
     mark = (n) => (least >= Math.ceil(2.5 * n * n) ? '✅' : least >= n * n ? '👌' : '❌');
   const enough = await p.textContent('#enough');
@@ -25,13 +27,7 @@ await scenario(async () => {
     'no board size / generate in entry',
     (await p.locator('[data-choice],[data-act="gen"]').count()) === 0,
   );
-  const adm = await p.textContent('#adm');
-  check(
-    'no rater picker: the raters are the admins',
-    adm.includes('המדרגים') && [ROLE.owner, ROLE.admin].every((f) => adm.includes(f)),
-    adm,
-  );
-  check('one next step stands out', (await p.locator('#adm .next button').count()) === 1);
+  await sheet(p);
   await p.click('[data-act="rate"]');
   await checkStage('start rating', p, 'rate');
   check(

@@ -1,4 +1,3 @@
-import { Fold, type FoldState } from '../components/Fold';
 import { useI18n } from '../i18n/context';
 import { newCard } from '../store/phases';
 import { colorOf, marksOf, sizeOf, who } from '../store/select';
@@ -6,14 +5,14 @@ import { useGame } from '../store/store';
 import { toast } from '../ui/toast';
 
 /** The owner gives one player a new card in the middle of a game. */
-export function NewCards({ fold }: { fold: FoldState }) {
+export function NewCardPage() {
   const s = useGame();
   const { t } = useI18n();
   const give = async (p: string) => {
     if (await newCard(p)) toast(t.newCardDone(p));
   };
   return (
-    <Fold {...fold('cards')} title={t.newCards}>
+    <>
       <p className="muted">{t.newCardsNote}</p>
       <ul className="plain">
         {s.config.players
@@ -37,6 +36,6 @@ export function NewCards({ fold }: { fold: FoldState }) {
             </li>
           ))}
       </ul>
-    </Fold>
+    </>
   );
 }

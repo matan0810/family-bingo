@@ -154,6 +154,13 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   one: a few steps, only what a new user would not find alone, each pointing at the real
   control; skippable, shown once, reopened from the settings, with its own address. A big
   feature that is not obvious gets a step when it ships; small ones never do.
+- **Taking the data home, in every project that keeps people's data** (the owner, 2026-12-25): a
+  visible "Download the data" offers two files, a spreadsheet (`.xlsx`: a table on each sheet, headings
+  that stay in sight, right to left in Hebrew) and JSON (the same data, for a backup or another
+  program). Both are made on the device, from one checked shape, and hold only what that person may
+  see at that moment, by names and never by ids. The file is named after its content and the day.
+  Text is written as text, so nothing typed becomes a formula. The working example is
+  `src/download/`, which needs no library.
 - **Brand and link card, in every project.** A name, a mark and a tagline go wherever the
   site's address travels: the tab's title, the favicon, the home-screen icons and the web
   manifest, and a link card of 1200 × 630 that chats (WhatsApp, Telegram) show, through Open
@@ -340,7 +347,8 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 - **`router/route.ts`**: what opens over the game has an address (`DESIGN.md`, section 4) and closes
   with `close()`.
 - **Dialogs:** `components/Dialog.tsx`, a native `<dialog>` with its title and ✕ always in sight; a
-  save button sits in a sticky `.row.save`. Questions are the browser's own `confirm` and `prompt`.
+  save button sits in a sticky `.row.save`. A question is `await ask({…})` (`ui/ask.ts`), shown by
+  `AskDialog`: never the browser's `confirm`, `prompt` or `alert`.
 - **Effects** that call a browser function use braces: newer browsers return promises from calls such
   as `scrollTo`, and React would take that for a cleanup.
 
@@ -364,7 +372,7 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 - CSS: per-player colour is `--c`, and as text `--c-text`; honor `prefers-reduced-motion` (a global
   rule stops animations).
 - Mobile first: check 360–390px width, no horizontal overflow, 44px+ tap targets.
-- Keep the admin UI calm: one primary button per phase, rare or edge-case tools in folds, each role sees only its own tabs. Every phase change needs `confirm()` with clear text, and anything that deletes game data needs a typed word.
+- Keep the admin UI calm: one primary button per phase, a line of the settings' menu for each thing with a page of its own, each role sees only its own lines. Every phase change asks first with clear text, and anything that deletes game data needs a typed word.
 - Don't add features the owner didn't ask for. When a request is ambiguous or cut off, state the assumption briefly and proceed.
 
 ### Tests
@@ -380,5 +388,5 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
   languages and sizes. Every page also fails on an error or on anything the Content Security Policy blocked.
 - Wait with `settled(p)`: every request has its answer, and the page has painted.
 - **No hardcoded test data.** Names, roles, titles, codes, predictions, ratings and history live only in `tests/fixtures.mjs` (made-up names, not the family), which every suite imports. Values the app owns are read from it by `tests/source.mjs`. Every expectation (counts, who sees what) is computed from these, never typed in. Don't write test counts in the docs either.
-- Dialogs are accepted; prompts get `p.promptAnswer`, and `p.refuse = true` cancels the next confirm.
+- The site's questions are accepted; a word to type is `p.promptAnswer`, `p.refuse = true` cancels the next one, and `p.leave = true` leaves them open. A dialog of the browser fails the page.
 - Extend the fixtures and `game()` in `server.mjs` when the server keeps something new.

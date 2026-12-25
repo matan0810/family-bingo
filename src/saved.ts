@@ -11,8 +11,6 @@ export const SAVED = {
   language: saved('language'),
   /** Also read by public/theme-init.js, through its tag (vite.config.ts). */
   theme: saved('theme'),
-  /** The last tab open in the settings. */
-  tab: saved('tab'),
   /** The session of the account signed in. */
   account: saved('account'),
   /** The secret of a sign-in on its way. */
@@ -33,7 +31,14 @@ export const SAVED = {
 };
 
 /** What earlier versions left on the device, the copy of the first game among it. */
-export const OLD_NAMES = ['bingo-me', 'bingo-welcome', 'bingo-tab', saved('me'), saved('welcomed')];
+export const OLD_NAMES = [
+  'bingo-me',
+  'bingo-welcome',
+  'bingo-tab',
+  saved('me'),
+  saved('welcomed'),
+  saved('tab'),
+];
 export const OLD_DATABASE = 'firestore/[DEFAULT]/family-bingo-4c8e7/main';
 
 /** Clears it: nothing reads it any more. */

@@ -7,7 +7,6 @@ Update it whenever any of these change (CLAUDE.md, section 4).
 
 | Name                    | What                                                     |
 | ----------------------- | -------------------------------------------------------- |
-| `family-bingo:tab`      | The last tab open in the settings                        |
 | `family-bingo:theme`    | Light or dark, once chosen                               |
 | `family-bingo:language` | The language, once chosen                                |
 | Cache `family-bingo-v1` | A copy of the site (`public/sw.js`), so it opens offline |

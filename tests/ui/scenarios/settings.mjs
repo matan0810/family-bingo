@@ -1,35 +1,24 @@
 // UI checks: settings, dialogs, emoji, the way home
 import { PLAYERS as P, ROLE } from '../../fixtures.mjs';
 import { EMOJIS, VERSION } from '../../source.mjs';
-import {
-  ME,
-  check,
-  closeSheet,
-  done,
-  isOpen,
-  ready,
-  scenario,
-  settled,
-  sheet,
-} from '../harness.mjs';
-import { checkStage, open, row } from '../server.mjs';
+import { ME, check, done, isOpen, pagesOf, scenario, settled, sheet } from '../harness.mjs';
+import { as, checkStage, open, row, statusOf } from '../server.mjs';
 
-const tabs = (p) =>
-  p.locator('#setTabs [data-tab]:visible').evaluateAll((b) => b.map((x) => x.dataset.tab));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 console.log('— settings, dialogs, emoji, the way home');
 await scenario(async () => {
   const p = await open('entry');
-  await p.click('#who');
+  await p.click('#gear');
   check('settings open from the header', await isOpen(p, 'setDlg'));
   await p.mouse.click(5, 5);
   check('tapping outside closes a dialog', !(await isOpen(p, 'setDlg')));
-  await p.click('#who');
+  await p.click('#gear');
   await p.click('#setDlg .dlg-head .x');
   check('✕ closes the dialog', !(await isOpen(p, 'setDlg')));
-  await p.click('.hello .av');
+  await p.click('#me');
   check(
-    'emoji picker: every emoji is an option',
+    'my own screen: every emoji is an option',
     (await p.locator('#emojis button').count()) === EMOJIS.length,
   );
   check(
@@ -41,12 +30,16 @@ await scenario(async () => {
   await settled(p);
   const { emoji } = row('SELECT emoji FROM members WHERE id = ?', p.game.who[ME].id);
   check('the emoji is kept', emoji === free, emoji);
-  await p.click('[data-act="howto"]');
+  check('…and shows at once', (await p.textContent('.myface')) === free);
+  await p.click('[data-go="me/how"]');
   check(
-    'how-to opens as a dialog with steps',
+    'how to play opens from there, with its steps',
     (await isOpen(p, 'howDlg')) && (await p.locator('#steps li').count()) > 0,
   );
   await p.click('#howDlg .dlg-head .x');
+  await settled(p);
+  await p.click('#meDlg .dlg-head .x');
+  await settled(p);
   await p.click('#home');
   await checkStage('the way home leads to my games', p, 'home');
   await p.click('.game button');
@@ -62,37 +55,73 @@ await scenario(async () => {
   );
   await done(p);
 });
-// one settings sheet: a tab per role, and nothing about running the game on the page itself
+// one menu: a line for each thing, and only what the role may set
 await scenario(async () => {
-  const p = await open('entry');
-  check(
-    'no admin panel on the page',
-    !(await p.locator('#app [data-act=rate], #app .stepper').count()),
-  );
-  await sheet(p);
-  check(
-    'an admin: running the game, and its people',
-    JSON.stringify(await tabs(p)) === JSON.stringify(['game', 'people']),
-  );
-  await sheet(p, 'game');
-  check(
-    'the tab of the game shows only its own pane',
-    (await p.isVisible('#adm .stepper')) && !(await p.isVisible('#grp')),
-  );
-  await closeSheet(p);
-  await p.reload();
-  await ready(p);
-  await p.click('#who');
-  await settled(p);
-  check('the last tab is remembered on this device', await p.isVisible('#adm .stepper'));
-  await done(p);
+  for (const [who, status, pages, runs] of [
+    [ROLE.owner, 'entry', ['people', 'name', 'pool', 'log', 'download', 'danger'], true],
+    [ROLE.owner, 'rate', ['people', 'name', 'pool', 'reveal', 'log', 'download', 'danger'], true],
+    [
+      ROLE.owner,
+      'play',
+      ['people', 'name', 'new-card', 'reveal', 'log', 'download', 'danger'],
+      true,
+    ],
+    [ROLE.owner, 'ended', ['people', 'name', 'reveal', 'log', 'download', 'danger'], false],
+    [ROLE.admin, 'play', ['people', 'reveal', 'log', 'download', 'danger'], true],
+    [ROLE.admin, 'ended', ['people', 'reveal', 'log', 'download'], false],
+    [ROLE.player, 'play', ['people', 'download'], false],
+  ]) {
+    const p = await open(status, { me: who, admin: true });
+    const got = await pagesOf(p);
+    check(`${who}, ${status}: the lines of the menu`, same(got, pages), got);
+    const steps = await p.locator('.next button').count();
+    check(`${who}, ${status}: ${runs ? 'one next step' : 'no next step'}`, steps === Number(runs));
+    const [scrolls, room] = await p
+      .locator('#setDlg .dlg')
+      .evaluate((x) => [x.scrollHeight, x.clientHeight]);
+    check(`${who}, ${status}: the menu fits without scrolling`, scrolls <= room, [scrolls, room]);
+    await done(p);
+  }
 });
 await scenario(async () => {
-  const p = await open('entry', { me: ROLE.player });
-  await sheet(p);
+  const p = await open('play', { me: ROLE.player, path: 'settings/danger' });
+  check('a page that is not theirs is the menu', await p.isVisible('#menu'));
+  await done(p);
+});
+// the site's own question
+await scenario(async () => {
+  const p = await open('play', { admin: true });
+  p.leave = true;
+  await p.click('[data-act="end"]');
+  await p.waitForSelector('.asked[data-left]');
+  const focused = () => p.evaluate(() => document.activeElement?.dataset.ask);
+  check('a question opens with the safe answer at hand', (await focused()) === 'no');
+  await p.keyboard.press('Escape');
+  await settled(p);
   check(
-    'a player: the people, and no tabs',
-    !(await tabs(p)).length && (await p.isVisible('#grp')) && !(await p.isVisible('#adm')),
+    '…and Escape is a no, which leaves what was under it',
+    !(await isOpen(p, 'askDlg')) &&
+      (await isOpen(p, 'setDlg')) &&
+      statusOf(p.game).status === 'play',
+  );
+  await sheet(p, 'danger');
+  await p.click('[data-act="reset"]');
+  await p.waitForSelector('.asked[data-left]');
+  const yes = p.locator('[data-ask="yes"]');
+  check('what deletes waits for its word', await yes.isDisabled());
+  await p.fill('.asked input', 'מחי');
+  check('…the whole word', await yes.isDisabled());
+  await p.fill('.asked input', ' מחיקה ');
+  check('…and then may go', await yes.isEnabled());
+  await as(p.game.owner, 'POST', `/groups/${p.game.id}/phase`, { from: 'play', to: 'ended' });
+  await p.waitForSelector('#app[data-stage="ended"]');
+  let sent = 0;
+  p.on('request', (r) => (sent += Number(r.url().endsWith('/phase'))));
+  await yes.click();
+  await settled(p);
+  check(
+    'a question about a phase that is over does nothing',
+    statusOf(p.game).status === 'ended' && !sent,
   );
   await done(p);
 });

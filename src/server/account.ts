@@ -5,7 +5,7 @@ import { readSaved, readStored, writeSaved, writeStored } from '../hooks/storage
 import { strings } from '../i18n/current';
 import { open } from '../router/route';
 import { SAVED } from '../saved';
-import { typedWord } from '../ui/ask';
+import { ask } from '../ui/ask';
 import { toast } from '../ui/toast';
 import { call, type Answer } from './api';
 import { getView, goHome, leaveGroup, openGroup, refusalText } from './group';
@@ -84,7 +84,9 @@ export function enter(id: string, now?: unknown) {
 /** Out of the group on screen, for good. */
 export async function quitGroup() {
   const view = getView();
-  if (!view || !window.confirm(strings().group.quitAsk(view.title))) return;
+  const { group } = strings();
+  if (!view || !(await ask({ text: group.quitAsk(view.title), yes: group.quit, danger: true })))
+    return;
   const answer = await call('DELETE', `/groups/${view.id}/members/me`);
   if (!answer.ok) return toast(refusalText(answer.why));
   dropGroup();
@@ -98,7 +100,8 @@ export function dropGroup() {
 }
 
 export async function signOut() {
-  if (!window.confirm(strings().group.signOutAsk)) return;
+  const t = strings();
+  if (!(await ask({ text: t.group.signOutAsk, yes: t.logout }))) return;
   // With no reception the session lives on at the server, but nothing here can use it.
   await call('DELETE', '/auth/session');
   saveAccount(null);
@@ -107,11 +110,19 @@ export async function signOut() {
 
 export async function deleteAccount() {
   const t = strings();
-  if (!typedWord(t.group.deleteAccountAsk)) return toast(t.nothingDeleted);
+  const sure = await ask({
+    text: t.group.deleteAccountAsk,
+    yes: t.group.deleteAccount,
+    danger: true,
+    word: t.typeWord,
+  });
+  if (!sure) return;
   const answer = await call('DELETE', '/me');
   if (!answer.ok)
     return toast(
-      answer.why === 'owner-stays' ? t.group.deleteAccountOwner : refusalText(answer.why),
+      answer.why === 'owner-stays'
+        ? t.group.deleteAccountOwner
+        : `${refusalText(answer.why)}. ${t.nothingDeleted}`,
     );
   saveAccount(null);
   goHome();

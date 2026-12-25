@@ -43,15 +43,26 @@ export function Header({ home, making }: Props) {
         </div>
       </div>
       {s.me !== null && (
-        <button
-          type="button"
-          className="ghost"
-          id="who"
-          aria-label={`${who(s, s.me)} ⚙️ ${t.settings}`}
-          onClick={() => open('settings')}
-        >
-          {emojiOf(s, s.me)} ⚙️
-        </button>
+        <span className="corner">
+          <button
+            type="button"
+            className="ghost"
+            id="me"
+            aria-label={who(s, s.me)}
+            onClick={() => open('me')}
+          >
+            {emojiOf(s, s.me)}
+          </button>
+          <button
+            type="button"
+            className="ghost"
+            id="gear"
+            aria-label={t.settings}
+            onClick={() => open('settings')}
+          >
+            ⚙️
+          </button>
+        </span>
       )}
     </header>
   );

@@ -90,9 +90,6 @@
   .wsub {
     font-size: 21px;
   }
-  #setDlg {
-    width: 520px;
-  }
 }
 /* what is short stays in sight while the long side scrolls */
 @media (min-width: 900px) and (min-height: 760px) {

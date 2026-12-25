@@ -1,10 +1,9 @@
 // The game's settings: what each role sees and may do, on the real Worker.
 import { NEW_PLAYER, PLAYERS, TITLE, TITLE2 } from '../../fixtures.mjs';
-import { check, done, scenario, settled, sheet } from '../harness.mjs';
+import { check, done, pagesOf, scenario, settled, sheet } from '../harness.mjs';
 import { checkStage, db, group, inviteTo, SITE, viewOf, visit } from '../server.mjs';
 
 const FAMILY = PLAYERS.slice(0, 4);
-const tabs = (p) => p.locator('[data-tab]').count();
 
 console.log('— the group: people, roles, the log, the danger zone');
 await scenario(async () => {
@@ -16,18 +15,14 @@ await scenario(async () => {
   const q = await visit({ who: player, group: g });
   await sheet(q, 'people');
   check('a player sees who is in', (await q.locator('#grpPeople li').count()) === FAMILY.length);
-  check(
-    '…and nothing to change',
-    !(await tabs(q)) &&
-      (await q
-        .locator('#grp :is(button, input, details)')
-        .evaluateAll((all) => all.every((x) => ['look', 'quit'].includes(x.dataset.set)))),
-  );
+  check('…and nothing to change', !(await q.locator('#grp :is(button, input, details)').count()));
   const a = await visit({ who: admin, group: g });
-  await sheet(a, 'game');
+  await sheet(a);
+  const pages = await pagesOf(a);
   check(
-    'an admin sees the log too',
-    (await a.locator('#grpLog').count()) === 1 && !(await a.locator('#grpDanger').count()),
+    'an admin has the log, and nothing that deletes',
+    pages.includes('log') && !pages.includes('danger'),
+    pages,
   );
   await sheet(a, 'people');
   check(
@@ -37,9 +32,13 @@ await scenario(async () => {
   );
 
   const p = await visit({ who: owner, group: g });
-  await sheet(p, 'game');
+  await sheet(p, 'name');
+  const save = p.locator('#page-name [type="submit"]');
+  check('the save button is always in sight, and waits for a change', await save.isDisabled());
   await p.fill('#grpTitle', TITLE2);
-  await p.click('#adm form button');
+  await save.click();
+  await p.waitForSelector('#menu');
+  check('…and says it was saved', (await p.textContent('#toast')).includes('נשמר'));
   await q.waitForFunction((title) => document.title === title, TITLE2);
   check('a new name for the group shows for all', true);
 
@@ -51,11 +50,11 @@ await scenario(async () => {
   };
   await act(player, 'role');
   check('the owner makes an admin', (await member(player)).role === 'admin');
-  await q.waitForSelector('[data-tab="game"]');
-  check('…who has the tab for it at once', (await tabs(q)) === 2);
+  await sheet(q);
+  await q.waitForSelector('.next');
+  check('…who has the next step at once', (await pagesOf(q)).includes('log'));
 
-  await sheet(p, 'game');
-  await p.click('#grpLog summary');
+  await sheet(p, 'log');
   await p.waitForSelector('.log li');
   check('the log says it', (await p.textContent('.log li >> nth=0')).includes(player.name));
   await sheet(p, 'people');
@@ -98,17 +97,14 @@ await scenario(async () => {
   await p.waitForSelector('.inv', { state: 'detached' });
   check('…and the last owner has an admin’s tab', true);
 
-  await sheet(a, 'game');
-  await a.click('#grpDanger summary');
+  await sheet(a, 'danger');
   a.promptAnswer = 'x';
   await a.click('[data-grp="delete"]');
-  await a.waitForSelector('#toast.show');
   await settled(a);
   check('deleting takes the right name', db.prepare('SELECT 1 FROM groups').get() !== undefined);
-  const [file] = await Promise.all([a.waitForEvent('download'), a.click('[data-grp="export"]')]);
-  check('a backup is downloaded', file.suggestedFilename().endsWith('.json'));
 
-  await sheet(q, 'people');
+  await q.click('#setDlg .x');
+  await q.click('#me');
   await q.click('[data-set="quit"]');
   await checkStage('leaving the group leads home', q, 'home');
   a.promptAnswer = TITLE2;
@@ -122,8 +118,9 @@ await scenario(async () => {
   const g = await group(FAMILY.slice(0, 2), TITLE);
   const [owner, friend] = g.people;
   const p = await visit({ who: owner, group: g });
-  await sheet(p, 'people');
+  await p.click('#me');
   check('an owner cannot just leave', !(await p.locator('[data-set="quit"]').count()));
+  await p.click('#meDlg .x');
   p.promptAnswer = 'מחיקה';
   await p.goto(`${SITE}#/account`);
   await p.click('[data-set="delete-account"]');

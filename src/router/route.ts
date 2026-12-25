@@ -2,19 +2,41 @@ import { useMemo } from 'react';
 import { createValue } from '../hooks/value';
 import { readRoute, under, type Route } from './address';
 
+/** The pages of a game's settings. */
+export const PAGES = [
+  'people',
+  'name',
+  'pool',
+  'cards',
+  'new-card',
+  'reveal',
+  'log',
+  'download',
+  'danger',
+] as const;
+export type Page = (typeof PAGES)[number];
+
 /** The addresses of the site: '' is the home screen, 'game' the game; the others open over them. */
 export type Path =
   | ''
   | 'game'
   | 'how'
+  | 'me'
+  | 'me/how'
   | 'settings'
-  | 'settings/game'
-  | 'settings/people'
+  | `settings/${Page}`
   | 'new'
   | 'account'
   | 'account/how'
   | 'join';
 const addressOf = (path: Path) => `#/${path}`;
+/** What the address on screen was opened over, the last one last; kept with the history's entry. */
+const beneath = (): string[] => {
+  const state: unknown = window.history.state;
+  const over = typeof state === 'object' && state !== null && 'over' in state ? state.over : [];
+  return Array.isArray(over) ? over.map(String) : [];
+};
+const screenOf = (hash: string) => readRoute(hash).parts[0];
 
 const shown = createValue(window.location.hash);
 /** Going back: until the browser has, nothing else may be opened. */
@@ -42,7 +64,7 @@ export function open(path: Path) {
     return;
   }
   const to = addressOf(path);
-  window.history.pushState({ over: true }, '', to);
+  window.history.pushState({ over: [...beneath(), shown.get()] }, '', to);
   shown.set(to);
 }
 
@@ -53,16 +75,30 @@ export function replace(path: Path) {
   shown.set(to);
 }
 
-/** Closes what is open: back to what it is over. */
-export function close() {
-  const back = under(readRoute(shown.get()).parts);
-  const state: unknown = window.history.state;
-  const over = typeof state === 'object' && state !== null && 'over' in state;
-  // Opened by its address: there is nothing of ours to go back to.
-  if (!over) return replace(back);
-  shown.set(addressOf(back));
+/** Goes back `steps` entries, to an address of ours. */
+function backTo(address: string, steps: number) {
+  shown.set(address);
   leaving = true;
-  window.history.back();
+  window.history.go(-steps);
+}
+
+/** Closes the screen with whatever of it is open: back to what it is over. */
+export function close() {
+  const over = beneath();
+  const here = screenOf(shown.get());
+  const at = over.findLastIndex((address) => screenOf(address) !== here);
+  const address = over[at];
+  // Opened by its address: there is nothing of ours to go back to.
+  if (address === undefined) return replace(under(readRoute(shown.get()).parts));
+  backTo(address, over.length - at);
+}
+
+/** One step back within a screen: from a page of it to `path`, which it opened from. */
+export function back(path: 'account' | 'me' | 'settings') {
+  const address = addressOf(path);
+  const over = beneath();
+  if (over.at(-1) === address) backTo(address, 1);
+  else replace(path);
 }
 
 /** The current address, in the hash, because GitHub Pages serves one page. */

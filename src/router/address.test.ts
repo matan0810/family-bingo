@@ -10,9 +10,9 @@ it('splits an address into its path and its query', () => {
 });
 
 it('knows what each address closes back to', () => {
-  const back = ['how', 'settings/people', 'account/how', 'account', 'game', 'new'].map((path) =>
-    under(readRoute(`#/${path}`).parts),
+  const back = ['how', 'settings/people', 'me/how', 'account/how', 'account', 'game', 'new'].map(
+    (path) => under(readRoute(`#/${path}`).parts),
   );
-  expect(back).toEqual(['game', 'game', 'account', '', '', '']);
+  expect(back).toEqual(['game', 'game', 'game', '', '', '', '']);
   expect(isGame(['account', 'how'])).toBe(false);
 });

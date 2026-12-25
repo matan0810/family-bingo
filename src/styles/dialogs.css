@@ -7,8 +7,12 @@ dialog {
   padding: 0;
   width: min(380px, calc(100% - 32px));
   max-height: 90vh;
-  overflow: auto;
+  overflow: hidden;
   box-shadow: var(--shadow);
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 dialog::backdrop {
   background: rgb(20 16 40 / 55%);
@@ -17,41 +21,111 @@ dialog h3 {
   font-size: 16px;
   margin: 18px 0 6px;
 }
+/* only what is under the title scrolls, with a bar as quiet as it can be */
 .dlg {
-  padding: 16px;
+  padding: 4px 18px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 .dlg-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  background: var(--card);
-  margin: -16px -16px 8px;
-  padding: 12px 16px 8px;
+  gap: 10px;
+  padding: 14px 18px 10px;
 }
 .dlg-head h2 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
-.dlg-head .x {
+.dlg-head button {
   flex: none;
-  min-width: 44px;
-  min-height: 44px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  font-size: 18px;
+  border: 0;
   border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 6%, var(--card));
+  font-size: 17px;
+}
+.back::before,
+.leads::after {
+  content: '‹'; /* the browser mirrors it in a page from right to left */
+  font-size: 22px;
+  line-height: 1;
+}
+.leads::after {
+  content: '›';
+  color: var(--muted);
 }
 .row.save {
   position: sticky;
-  bottom: -16px;
+  bottom: -18px;
   background: var(--card);
   padding: 10px 0;
   margin-top: 18px;
 }
 .row.save button {
   flex: 1;
+}
+/* a question: what will happen, going ahead, and not */
+#askDlg {
+  width: min(360px, calc(100% - 32px));
+}
+#askDlg h2 {
+  padding-top: 8px;
+  font-size: 23px;
+}
+.asked {
+  display: grid;
+  gap: 10px;
+}
+.asked p {
+  margin: 0;
+}
+.asked .field {
+  width: 100%;
+  margin-top: 6px;
+}
+.bad {
+  background: var(--danger);
+  color: var(--card);
+  box-shadow: none;
+}
+/* a phone opens the settings from its bottom edge, where the thumb is */
+.sheet {
+  width: min(460px, calc(100% - 24px));
+}
+@media (max-width: 599px) {
+  .sheet {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+.myface {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 8px;
+  border: 4px solid var(--c);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 18%, var(--card));
+  font-size: 48px;
+}
+.stack {
+  display: grid;
+  gap: 10px;
+}
+.stack .ghost {
+  min-height: 48px;
 }
 #editText {
   margin: 4px 0 0;
@@ -65,19 +139,6 @@ dialog h3 {
 }
 #cellMark.ghost {
   width: 100%;
-}
-/* the settings sheet: one tab per role, a steady height so switching tabs doesn't jump */
-#setDlg {
-  width: min(440px, calc(100% - 24px));
-}
-#setDlg.tabbed {
-  height: min(86vh, 760px);
-  max-height: none;
-}
-#setDlg .dlg-head {
-  flex-wrap: wrap;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line);
 }
 .tabs {
   flex: 1 1 100%;
@@ -110,19 +171,25 @@ dialog h3 {
   color: var(--ink);
   box-shadow: 0 1px 4px rgb(0 0 0 / 15%);
 }
-.pane {
-  padding-top: 4px;
-}
-/* the game's tab: the one next step stands out, the rest folds away */
+/* the one next step of the phase */
 .next {
-  margin: 12px 0;
-  padding: 4px 14px 14px;
-  border-radius: 18px;
-  border: 2px solid color-mix(in srgb, var(--me) 35%, var(--line));
-  background: color-mix(in srgb, var(--me) 7%, var(--card));
+  margin-bottom: 14px;
+  padding: 16px 18px 18px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #ffd166, #ff9f6b);
+  color: #1c1836;
 }
-.next .row button {
-  flex: 1;
+.next h3 {
+  margin: 4px 0;
+  font: 400 23px/1.25 var(--display);
+}
+.next p {
+  margin: 0 0 14px;
+}
+.next button {
+  background: #1c1836;
+  box-shadow: none;
+  color: #fff;
 }
 .label {
   margin: 12px 0 4px;
@@ -147,24 +214,20 @@ dialog h3 {
 .fold[open] {
   padding-bottom: 10px;
 }
-.fold summary,
-.danger summary {
+.fold summary {
   list-style: none;
 }
-.fold summary::-webkit-details-marker,
-.danger summary::-webkit-details-marker {
+.fold summary::-webkit-details-marker {
   display: none;
 }
-.fold summary::after,
-.danger summary::after {
+.fold summary::after {
   content: '‹';
   margin-inline-start: auto;
   font-size: 20px;
   color: var(--muted);
   transition: transform 0.2s;
 }
-.fold[open] > summary::after,
-.danger[open] > summary::after {
+.fold[open] > summary::after {
   transform: rotate(-90deg);
 }
 button.ghost.small {
@@ -228,43 +291,6 @@ ul.plain .name {
   opacity: 0.25;
   cursor: not-allowed;
 }
-/* game settings */
-.fixed {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 12px;
-  border-radius: 14px;
-  border: 2px solid var(--c);
-  background: color-mix(in srgb, var(--c) 18%, var(--card));
-  font-size: 15px;
-  font-weight: 500;
-}
-.danger {
-  margin: 22px 0 10px;
-  border: 2px dashed color-mix(in srgb, var(--hot) 45%, var(--line));
-  border-radius: 14px;
-  padding: 6px 12px;
-}
-.danger summary {
-  cursor: pointer;
-  color: var(--muted);
-  font-size: 14px;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-}
-.danger[open] > summary {
-  color: var(--danger);
-  font-weight: 700;
-}
-.danger .row {
-  flex-wrap: wrap;
-}
-.danger select.field {
-  flex: 1 1 100%;
-  min-height: 44px;
-}
 button.ghost.warn {
   border-color: color-mix(in srgb, var(--hot) 55%, var(--line));
   color: var(--danger);
@@ -299,9 +325,9 @@ button.ghost.warn {
   align-self: center;
 }
 /* The fold's arrow points into the line, in either direction. */
-[dir='ltr'] :is(.fold, .danger) summary::after {
+[dir='ltr'] .fold summary::after {
   content: '›';
 }
-[dir='ltr'] :is(.fold, .danger)[open] > summary::after {
+[dir='ltr'] .fold[open] > summary::after {
   transform: rotate(90deg);
 }

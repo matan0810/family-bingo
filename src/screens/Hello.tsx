@@ -1,6 +1,7 @@
 import { useI18n } from '../i18n/context';
+import { open } from '../router/route';
 import { colorOf, emojiOf } from '../store/select';
-import { openDialog, useGame } from '../store/store';
+import { useGame } from '../store/store';
 
 /** My emoji: a tap chooses another. */
 export function MyEmoji({ me }: { me: string }) {
@@ -12,7 +13,7 @@ export function MyEmoji({ me }: { me: string }) {
       className="av"
       style={{ '--c': colorOf(s, me) }}
       aria-label={t.chooseEmoji}
-      onClick={() => openDialog({ kind: 'look' })}
+      onClick={() => open('me')}
     >
       {emojiOf(s, me)}
     </button>

@@ -133,6 +133,12 @@
 .ln > span {
   flex: 1;
 }
+.ln small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
 .ln em {
   color: var(--muted);
   font-style: normal;
@@ -176,10 +182,12 @@
 /* a trip's symbols: scenes, and flags */
 .symbols {
   --c: var(--sun);
-  margin: 12px 0;
+}
+.lines .symbols {
+  padding: 0 14px;
 }
 .symbols p {
-  margin: 0 14px 8px;
+  margin: 0 0 8px;
 }
 .scroll {
   max-height: 300px;
@@ -187,13 +195,11 @@
   overflow-y: auto;
 }
 .symbols .field {
-  width: calc(100% - 28px);
-  margin: 10px 14px 0;
-}
-.symbols .tabs {
-  margin: 0 14px;
+  width: 100%;
+  margin-top: 10px;
 }
 .symbols .emojis {
+  margin-inline: 0;
   grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
   margin-top: 10px;
 }

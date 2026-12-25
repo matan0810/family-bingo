@@ -8,23 +8,27 @@ await scenario(async () => {
   await sheet(p, 'people');
   await p.goBack();
   await settled(p);
+  check('back leads from a page to the menu', await p.isVisible('#menu'));
+  await p.goBack();
+  await settled(p);
   check(
-    'back closes the settings, whichever tab is open',
+    '…and from the menu to the game',
     !(await isOpen(p, 'setDlg')) && (await p.isVisible('#add')),
   );
   await sheet(p, 'people');
   await p.keyboard.press('Escape');
   await settled(p);
-  check('Escape closes them too', !(await isOpen(p, 'setDlg')));
-  await p.click('[data-act="howto"]');
+  check('Escape closes them whole', !(await isOpen(p, 'setDlg')) && p.url().endsWith('#/game'));
+  await p.click('#me');
+  await p.click('[data-go="me/how"]');
   await settled(p);
-  check('how to play opens over the game', await isOpen(p, 'howDlg'));
-  await p.goBack();
+  check('how to play opens over my own screen', await isOpen(p, 'howDlg'));
+  await p.click('#howDlg .x');
   await settled(p);
-  check(
-    '…and closes back to the game',
-    !(await isOpen(p, 'howDlg')) && !(await isOpen(p, 'setDlg')),
-  );
+  check('…and closes back to it', !(await isOpen(p, 'howDlg')) && (await isOpen(p, 'meDlg')));
+  await p.click('#meDlg .x');
+  await settled(p);
+  check('…which closes to the game', p.url().endsWith('#/game'), p.url());
   await done(p);
 });
 await scenario(async () => {

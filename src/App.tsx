@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { AskDialog } from './components/AskDialog';
 import { Confetti } from './components/Confetti';
 import { Header } from './components/Header';
 import { NudgeBar } from './components/NudgeBar';
@@ -10,8 +11,8 @@ import { EntryScreen } from './server/EntryScreen';
 import { entryStage } from './server/stage';
 import { BoardDialog } from './sheets/BoardDialog';
 import { CellDialog } from './sheets/CellDialog';
-import { EmojiDialog } from './sheets/EmojiDialog';
 import { HowDialog } from './sheets/HowDialog';
+import { MeDialog } from './sheets/MeDialog';
 import { SettingsSheet } from './sheets/SettingsSheet';
 import { WordingDialog } from './sheets/WordingDialog';
 import { colorOf, titleOf } from './store/select';
@@ -26,7 +27,7 @@ export function App() {
   const { t } = useI18n();
   const { parts } = useRoute();
   const [screen] = parts;
-  const how = screen === 'how' || (screen === 'account' && parts[1] === 'how');
+  const how = screen === 'how' || ((screen === 'account' || screen === 'me') && parts[1] === 'how');
   const before = entryStage(s, parts);
   const stage = before ?? s.game.status;
 
@@ -60,11 +61,12 @@ export function App() {
           <CellDialog />
           <BoardDialog />
           <WordingDialog />
-          <EmojiDialog />
           <SettingsSheet open={screen === 'settings'} />
+          {s.me !== null && <MeDialog me={s.me} open={screen === 'me' && !how} />}
         </>
       )}
       <HowDialog open={how} />
+      <AskDialog />
       <Confetti />
     </>
   );

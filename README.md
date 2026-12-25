@@ -45,7 +45,7 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 
 | Path                                                    | What                                                                   |
 | ------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `src/screens/`, `src/sheets/`                           | The phases' screens; the settings sheet and the other dialogs          |
+| `src/screens/`, `src/sheets/`                           | The phases' screens; the settings, the other dialogs                   |
 | `src/components/`, `src/ui/`                            | Pieces they share; toast, confetti, install, questions                 |
 | `shared/`                                               | What the site and the server both use: the game's rules, limits, roles |
 | `worker/`                                               | The server (`DESIGN.md`, section 6), its database and its tests        |

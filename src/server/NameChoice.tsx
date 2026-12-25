@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MAX_LENGTH, MAX_PLAYERS } from '../../shared/game/config';
 import type { InviteView } from '../../shared/view';
 import { useI18n } from '../i18n/context';
+import { ask } from '../ui/ask';
 import { useAccount } from './session';
 import { join } from './account';
 import { facesOf } from './faces';
@@ -46,9 +47,11 @@ export function NameChoice({ invite, view, onRefused }: Props) {
               data-name={p.name}
               disabled={busy}
               style={{ '--c': p.color, '--k': k }}
-              onClick={() => {
-                if (window.confirm(t.group.claimAsk(p.name))) void enter(p.name, true);
-              }}
+              onClick={() =>
+                void ask({ text: t.group.claimAsk(p.name), yes: t.group.enter }).then((yes) => {
+                  if (yes) void enter(p.name, true);
+                })
+              }
             >
               <span className="e">{p.emoji}</span>
               {p.name}

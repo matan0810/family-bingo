@@ -16,7 +16,6 @@ const NEEDS: Record<string, Action> = {
   'POST /groups/:id/symbols': 'settings.write',
   'POST /groups/:id/offer': 'group.handover',
   'GET /groups/:id/audit': 'audit.read',
-  'GET /groups/:id/export': 'group.export',
   'POST /groups/:id/live': 'group.read',
   'POST /groups/:id/invite': 'invite.rotate',
   'DELETE /groups/:id/members/me': 'group.read',

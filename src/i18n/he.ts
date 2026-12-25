@@ -1,5 +1,6 @@
 import type { AuditAction } from '../../shared/audit';
 import type { Refusal } from '../../shared/refusals';
+import type { Page } from '../router/route';
 import type { Ceremony, Status, TuneKey, Win } from '../../shared/game/config';
 
 /** Every piece of interface text, in Hebrew. English (en.ts) must provide the same keys. */
@@ -35,6 +36,7 @@ export const he = {
   welcomeMark: 'ומסמנים כשזה קורה ✅',
   hello: (p: string) => `היי ${p}! 👋`,
   chooseEmoji: 'בחירת אימוג׳י',
+  myEmoji: 'האימוג׳י שלי במשחק',
 
   // Writing predictions
   newPrediction: '✍️ ניחוש חדש',
@@ -77,6 +79,9 @@ export const he = {
   about: (who: string) => `על ${who}`,
   suggestTo: (author: string) => `ההצעה תגיע ל${author} לאישור.`,
   save: 'שמירה',
+  saved: '✓ נשמר',
+  cancel: 'ביטול',
+  back: 'חזרה',
   noDevice: '✋ למי שכתב את הניחוש עוד אין טלפון מחובר',
   suggestionSentTo: (author: string) => `💬 ההצעה נשלחה ל${author}`,
   wordingUpdated: '✅ הניסוח עודכן',
@@ -198,10 +203,7 @@ export const he = {
   ],
 
   // The settings sheet
-  settings: 'הגדרות',
-  tabs: { game: '🎲 המשחק', people: '👥 המשתתפים' },
-  chooseEmojiTitle: '🎨 בחרו אימוג׳י',
-  changeEmoji: '🎨 שינוי אימוג׳י',
+  settings: 'הגדרות המשחק',
   install: 'התקנה בטלפון',
   installIphone: 'באייפון: בספארי לוחצים על כפתור השיתוף ⬆️ ואז על "הוספה למסך הבית" ➕',
   installed: '📲 הבינגו הותקן!',
@@ -232,6 +234,56 @@ export const he = {
     none: 'החותמת הראשונה מגיעה בסוף הטיול 🏁',
   },
 
+  // A game's settings, a page each
+  pages: {
+    people: 'משתתפים',
+    name: 'שם וסמל',
+    pool: 'ניחושים',
+    cards: 'יצירת הכרטיסים',
+    'new-card': 'כרטיס חדש לשחקן',
+    reveal: 'גילוי התוצאות',
+    log: 'יומן',
+    download: 'הורדת נתונים',
+    danger: 'פעולות מסוכנות',
+  } satisfies Record<Page, string>,
+
+  // Taking the game home: one shape, as a spreadsheet or as JSON
+  downloadData: '📥 הורדת נתונים',
+  downloadNote: 'יורד כל מה שפתוח בפניך עכשיו. הכרטיסים והניחושים של כולם נפתחים בסוף המשחק.',
+  downloadAll: 'התוצאות, הניחושים, הכרטיסים והמשחקים הקודמים, בקובץ אחד.',
+  excel: 'קובץ Excel',
+  excelNote: 'טבלאות מסודרות. נפתח גם ב־Google Sheets',
+  json: 'קובץ JSON',
+  jsonNote: 'לגיבוי, או לפתיחה בתוכנה אחרת',
+  downloaded: '📥 הקובץ ירד',
+  downloadFailed: '⚠️ הקובץ לא נוצר. מנסים שוב?',
+  sheets: {
+    results: 'תוצאות',
+    predictions: 'ניחושים',
+    cards: 'כרטיסים',
+    past: 'משחקים קודמים',
+    log: 'יומן',
+  },
+  columns: {
+    place: 'מקום',
+    player: 'שם',
+    marked: 'סומנו',
+    cells: 'משבצות',
+    bingoAt: 'בינגו',
+    fullAt: 'כרטיס מלא',
+    prediction: 'ניחוש',
+    about: 'על מי',
+    author: 'מי כתב',
+    stars: 'כוכבים',
+    markedBy: 'סימנו',
+    cell: 'משבצת',
+    markedAt: 'מתי סומן',
+    game: 'משחק',
+    endedAt: 'הסתיים',
+    what: 'מה נעשה',
+    when: 'מתי',
+  },
+
   // Running the game
   stages: {
     entry: 'ניחושים',
@@ -251,13 +303,13 @@ export const he = {
     `הניחושים ננעלים, והמדרגים (המתכללים: ${raters}) נותנים כוכבים.`,
   toRating: '⭐ נעילה ומעבר לדירוג',
   backToRating: '⭐ חזרה לשלב הדירוג',
-  toRatingAsk: 'לנעול את הניחושים ולעבור לשלב הדירוג?',
-  backToRatingAsk: 'לחזור לשלב הדירוג? הניחושים יינעלו שוב, והדירוגים שכבר ניתנו נשמרים.',
-  rateNext: 'כשהדירוג הסתיים: יצירת כרטיסים',
+  toRatingAsk: 'לעבור לשלב הדירוג?\nהניחושים ננעלים. אפשר יהיה לחזור.',
+  backToRatingAsk: 'לחזור לשלב הדירוג?\nהניחושים יינעלו שוב, והדירוגים שכבר ניתנו נשמרים.',
+  rateNext: 'כשהדירוג הסתיים',
+  toCards: '🎲 בוחרים לוח ומתחילים',
   ratersAre: (raters: string) => `מדרגים: ${raters}`,
   boardSize: 'גודל הלוח',
   howToWin: 'איך מנצחים',
-  pool: '📊 ניחושים זמינים',
   poolNote: (cells: number) => `לכל כרטיס צריך ${cells}. כמה יש לכל אחד:`,
   tuning: '🎛️ כוונון הכרטיסים',
   tune: {
@@ -274,12 +326,11 @@ export const he = {
     `חסרים ניחושים לכרטיס של: ${players} (צריך לפחות ${cells} לכל אחד בלוח ${n}×${n})`,
   toEntry: '↩️ חזרה לשלב הניחושים',
   toEntryAsk:
-    'לחזור לשלב הניחושים? אפשר יהיה שוב להוסיף ולמחוק ניחושים. הדירוגים שכבר ניתנו נשמרים.',
+    'לחזור לשלב הניחושים?\nאפשר יהיה שוב להוסיף ולמחוק ניחושים. הדירוגים שכבר ניתנו נשמרים.',
   playNext: (n: number, win: string) => `המשחק רץ: ${n}×${n}, ${win}`,
   playNextNote: 'המשחק נגמר רק כשלוחצים כאן, גם אם מישהו כבר ניצח.',
   endGame: '🏁 סיום המשחק ושמירה',
-  endGameAsk: 'לסיים את המשחק ולשמור את התוצאות בהיסטוריה?',
-  newCards: '🎲 כרטיס חדש לשחקן',
+  endGameAsk: 'לסיים את המשחק?\nהתוצאות נשמרות, וכולם רואים אותן. אחרי הסיום אי אפשר לסמן עוד.',
   newCardsNote:
     'כרטיס קשה מדי, או יותר מדי משבצות על אדם אחד? השחקן מקבל כרטיס חדש באותו גודל, והסימונים שלו מתאפסים. לשאר לא משתנה כלום.',
   newCard: '🔄 כרטיס חדש',
@@ -288,16 +339,11 @@ export const he = {
   newCardShort: (p: string, cells: number) =>
     `אין מספיק ניחושים לכרטיס חדש של ${p} (צריך ${cells})`,
   newCardDone: (p: string) => `🎲 ל־${p} יש כרטיס חדש`,
-  endedNext: 'התוצאות שמורות בהיסטוריה.',
-  newGameTitle: 'עוד סיבוב עם אותם אנשים?',
-  newGameNote: 'הניחושים והדירוגים נשארים, אפשר להוסיף עליהם, והכרטיסים מתחלקים מחדש.',
-  newGame: 'פתיחת סיבוב חדש',
-  newGameAsk: 'לפתוח סיבוב חדש? הניחושים והדירוגים נשמרים.',
 
   // What can't be undone
   danger: '⚠️ אזור מסוכן',
   typeWord: 'מחיקה',
-  typeAsk: (what: string, word: string) => `${what}\n\nכדי לאשר, מקלידים: ${word}`,
+  typeToConfirm: 'כדי לאשר, מקלידים:',
   dangerPlayNote:
     'מוחק את הכרטיסים והסימונים של כולם, בלי לשמור תוצאות. צריך להקליד "מחיקה" כדי לאשר.',
   playToRating: '↩️ חזרה לשלב הדירוג',
@@ -314,11 +360,9 @@ export const he = {
   add: 'הוספה',
   playersLocked: 'הוספה, החזרה והסרה של שחקנים רק בשלב הניחושים.',
   removed: 'הוסרו:',
-  backup: '💾 הורדת גיבוי',
-  backupDone: '💾 הגיבוי ירד',
   removePlayer: '🚪 הסרה',
-  wipe: '🧹 ניקוי לטיול חדש',
-  wipeDone: '🧹 הכול נקי לטיול חדש',
+  wipe: '🧹 מחיקת כל הניחושים',
+  wipeDone: '🧹 הניחושים נמחקו',
   wipeHistory: '🗑️ מחיקת היסטוריה',
   wipeHistoryDone: '🗑️ ההיסטוריה נמחקה',
 
@@ -387,10 +431,9 @@ export const he = {
     copyByHand: 'הקישור להזמנה:',
     newLink: '🔄 קישור חדש',
     makeLink: '🔗 יצירת קישור',
-    newLinkAsk: 'ליצור קישור חדש? הקישור הקודם יפסיק לעבוד. מי שכבר בפנים נשאר.',
+    newLinkAsk: 'ליצור קישור חדש?\nהקישור הקודם יפסיק לעבוד. מי שכבר בפנים נשאר.',
     newLinkMade: '🔗 הקישור החדש מוכן',
 
-    members: 'מי משחק',
     roles: { owner: '👑 בעלים', admin: '🛠️ ניהול' },
     waiting: '⏳ עוד לא נכנס',
     addNote: 'השם מחכה למי שנכנס מהקישור.',
@@ -403,7 +446,7 @@ export const he = {
     removeAsk: (p: string) =>
       `להוציא את ${p} מהמשחק?\nהניחושים של ${p} ועל ${p} יוצאים מהמשחק, אבל נשמרים: אפשר להחזיר.`,
     offer: '👑 העברת הבעלות',
-    offerAsk: (p: string) => `להציע ל־${p} את הבעלות על המשחק? היא עוברת רק אחרי אישור.`,
+    offerAsk: (p: string) => `להציע ל־${p} את הבעלות על המשחק?\nהיא עוברת רק אחרי אישור.`,
     offeredTo: (p: string) => `👑 הבעלות הוצעה ל־${p}, ומחכה לאישור.`,
     unoffer: 'ביטול ההצעה',
     offered: '👑 הציעו לך את הבעלות על המשחק',
@@ -432,27 +475,28 @@ export const he = {
       'phase.play': () => 'התחלת המשחק',
       'phase.ended': () => 'סיום המשחק',
       'card.new': (p) => `כרטיס חדש ל־${p}`,
-      'trip.wipe': () => 'ניקוי לטיול חדש',
+      'trip.wipe': () => 'מחיקת הניחושים',
       'history.wipe': () => 'מחיקת ההיסטוריה',
       'group.export': () => 'הורדת גיבוי',
     } satisfies Record<AuditAction, (subject: string) => string>,
 
     dangerNote: 'מחיקה דורשת להקליד את שם המשחק, ואין דרך חזרה.',
-    wipeTripAsk: (title: string) =>
-      `לנקות הכול לטיול חדש? כל הניחושים והדירוגים יימחקו. ההיסטוריה נשארת.\n\nכדי לאשר, מקלידים: ${title}`,
-    wipeHistoryAsk: (title: string) => `למחוק את כל ההיסטוריה?\n\nכדי לאשר, מקלידים: ${title}`,
+    wipeTripAsk:
+      'למחוק את כל הניחושים?\nהניחושים והדירוגים של כולם יימחקו, ואי אפשר לשחזר.\nהאנשים והמשחקים הקודמים נשארים.',
+    wipeHistoryAsk:
+      'למחוק את כל ההיסטוריה?\nהתוצאות של המשחקים הקודמים יימחקו לכולם, ואי אפשר לשחזר.',
     delete: '🗑️ מחיקת המשחק',
-    deleteAsk: (title: string) =>
-      `למחוק את המשחק עם כל מה שיש בו, לכולם?\n\nכדי לאשר, מקלידים: ${title}`,
+    deleteAsk: 'למחוק את המשחק?\nכל מה שיש בו יימחק, לכולם, ואי אפשר לשחזר.',
     deleted: '🗑️ המשחק נמחק',
     wrongTitle: 'השם לא תואם. לא נמחק כלום.',
 
     quit: '👋 יציאה מהמשחק',
-    quitAsk: (title: string) => `לצאת מ"${title}"? כדי לחזור צריך קישור הזמנה.`,
+    quitAsk: (title: string) => `לצאת מ"${title}"?\nכדי לחזור צריך קישור הזמנה.`,
     outOf: 'המשחק כבר לא פתוח בפניך',
-    signOutAsk: 'להתנתק? הכול נשמר, וחוזרים עם אותו חשבון Google.',
+    signOutAsk: 'להתנתק?\nהכול נשמר, וחוזרים עם אותו חשבון Google.',
     deleteAccount: 'מחיקת החשבון',
-    deleteAccountAsk: 'למחוק את החשבון?\n⚠️ השם שלך יוצא מכל המשחקים, והניחושים שלך ועליך נמחקים.',
+    deleteAccountAsk:
+      'למחוק את החשבון?\nהשם שלך יוצא מכל המשחקים, והניחושים שלך ועליך נמחקים.\nבתוצאות של משחקים קודמים נשאר המקום, בלי השם.\nאי אפשר לשחזר.',
     deleteAccountOwner: 'יש משחק בבעלותך עם עוד אנשים. קודם מעבירים את הבעלות או מוחקים אותו.',
     accountDeleted: '🗑️ החשבון נמחק',
 

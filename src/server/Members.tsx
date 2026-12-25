@@ -25,7 +25,6 @@ export function Members({ view, role }: { view: GroupView; role: Role }) {
     : undefined;
   return (
     <>
-      <p className="label">{t.group.members}</p>
       <ul className="people" id="grpPeople">
         {playing.map((m) => (
           <MemberRow key={m.id} member={m} manages={manages} writing={writing} frees={mayFree(m)} />
@@ -38,7 +37,7 @@ export function Members({ view, role }: { view: GroupView; role: Role }) {
             type="button"
             className="ghost small"
             data-grp="unoffer"
-            onClick={() => offer(null)}
+            onClick={() => void offer(null)}
           >
             {t.group.unoffer}
           </button>

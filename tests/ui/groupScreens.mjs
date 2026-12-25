@@ -1,7 +1,6 @@
 // The screens around the game: signing in, joining, the groups and the group's tab, for screens.mjs
 // to look at. Nothing here changes a group, so all of them share these.
 import { PLAYERS, TITLE2 } from '../fixtures.mjs';
-import { sheet } from './harness.mjs';
 import { as, group, inviteTo, move, person, predict, visit } from './server.mjs';
 
 const FAMILY = PLAYERS.slice(0, 4);
@@ -58,19 +57,8 @@ export const GROUP_SCREENS = [
   ],
   ['group-entry', at({ who: player, group: writing })],
   ['group-play', at({ who: owner, group: playing })],
-  ['group-tab-owner', at(owning, (p) => p.click(`[data-member="${player.name}"] summary`))],
-  [
-    'group-tab-rare',
-    at({ ...owning, path: 'settings/game' }, async (p) => {
-      await p.click('#grpLog summary');
-      await p.waitForSelector('.log li');
-      await p.click('#grpDanger summary');
-    }),
-  ],
-  [
-    'group-tab-player',
-    at({ who: player, group: writing }, async (p) => {
-      await sheet(p, 'people');
-    }),
-  ],
+  ['group-people-owner', at(owning, (p) => p.click(`[data-member="${player.name}"] summary`))],
+  ['group-log', at({ ...owning, path: 'settings/log' }, (p) => p.waitForSelector('.log li'))],
+  ['group-danger', at({ ...owning, path: 'settings/danger' })],
+  ['group-people-player', at({ who: player, group: writing, path: 'settings/people' })],
 ];

@@ -1,6 +1,8 @@
 // UI checks: play and ended
+import { readFileSync } from 'node:fs';
 import {
   HISTORY,
+  ITEMS,
   PLAYERS as P,
   PLAY_AT,
   ROLE,
@@ -9,7 +11,17 @@ import {
   cardFor,
   marksFor,
 } from '../../fixtures.mjs';
-import { ME, check, done, isOpen, noOverflow, scenario, settled, sheet } from '../harness.mjs';
+import {
+  ME,
+  check,
+  done,
+  isOpen,
+  noOverflow,
+  pagesOf,
+  scenario,
+  settled,
+  sheet,
+} from '../harness.mjs';
 import { cardOf, checkStage, open, row, statusOf } from '../server.mjs';
 
 const marked = (g, name) =>
@@ -72,12 +84,7 @@ await scenario(async () => {
   await settled(p);
   check('…which takes it back', JSON.stringify(marked(g, ME)) === JSON.stringify(before));
 
-  await sheet(p, 'game');
-  check(
-    'wiping tools wait in the collapsed danger zone',
-    !(await p.isVisible('[data-act="backRate"]')),
-  );
-  await p.click('#danger summary');
+  await sheet(p, 'danger');
   for (const act of ['backRate', 'reset']) {
     p.promptAnswer = 'לא';
     await p.click(`[data-act="${act}"]`);
@@ -95,7 +102,7 @@ await scenario(async () => {
 });
 await scenario(async () => {
   const p = await open('play');
-  await sheet(p, 'game');
+  await sheet(p);
   await p.click('[data-act="end"]');
   await checkStage('the game ends', p, 'ended');
   const past = row('SELECT * FROM past_games WHERE group_id = ?', p.game.id);
@@ -128,8 +135,8 @@ await scenario(async () => {
       (await p.textContent('#score li:first-child')).includes(ME) &&
       (await p.textContent('#score')).includes('🏆 בינגו'),
   );
-  await sheet(p, 'game');
-  check('…and the tab of the game shows it', (await p.textContent('#adm')).includes('שורה ראשונה'));
+  await sheet(p);
+  check('…and the next step shows it', (await p.textContent('.next')).includes('שורה ראשונה'));
   await p.click('[data-act="end"]');
   await checkStage('…and so it ends', p, 'ended');
   const { results } = row('SELECT results FROM past_games WHERE group_id = ?', p.game.id);
@@ -142,11 +149,7 @@ await scenario(async () => {
   const p = await open('play', { admin: true });
   const g = p.game;
   const who = P.find((x) => x !== ME && marksFor(SIZE)[x].length > 0);
-  check(
-    'new card: folded away in the tab of the game',
-    !(await p.isVisible(`[data-card="${who}"]`)),
-  );
-  await p.click('#cards summary');
+  await sheet(p, 'new-card');
   check('…a row per player', (await p.locator('[data-card]').count()) === P.length);
   await p.click(`[data-card="${who}"]`);
   await settled(p);
@@ -172,7 +175,7 @@ await scenario(async () => {
   const ad = await open('play', { me: ROLE.admin, admin: true });
   check(
     "new card: only the owner has it (an admin doesn't)",
-    (await ad.isVisible('[data-act="end"]')) && !(await ad.locator('#cards').count()),
+    (await ad.isVisible('[data-act="end"]')) && !(await pagesOf(ad)).includes('new-card'),
   );
   await done(ad);
 });
@@ -212,8 +215,29 @@ await scenario(async () => {
       HISTORY[0].prophets.filter((x) => x.n < top).every((x) => !hist.includes(`${x.p} (`)),
     hist,
   );
-  await sheet(p, 'game');
-  await p.click('[data-act="new"]');
-  await checkStage('a new round starts from the predictions', p, 'entry');
+  // Taking it home: from the results, as either file.
+  await p.click('[data-act="download"]');
+  const take = async (name) => {
+    const [file] = await Promise.all([p.waitForEvent('download'), p.click(`[data-set="${name}"]`)]);
+    return { name: file.suggestedFilename(), bytes: readFileSync(await file.path()) };
+  };
+  const json = await take('json');
+  const data = JSON.parse(json.bytes.toString());
+  check(
+    'the JSON has every result, card and prediction',
+    json.name.endsWith('.json') &&
+      data.results.length === P.length &&
+      data.cards.length === P.length * SIZE ** 2 &&
+      data.predictions.length === ITEMS.length,
+    json.name,
+  );
+  const sheetFile = await take('xlsx');
+  check(
+    'the spreadsheet is one, and names the winner',
+    sheetFile.name.endsWith('.xlsx') &&
+      sheetFile.bytes.subarray(0, 2).toString() === 'PK' &&
+      sheetFile.bytes.includes(data.results[0].player),
+    sheetFile.name,
+  );
   await done(p);
 });

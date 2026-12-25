@@ -251,18 +251,3 @@ export async function readAudit(request: Request, env: Env, groupId: string): Pr
     })),
   );
 }
-
-/**
- * GET /groups/:id/export: the group as its owner sees it, with its log. The owner plays too, so
- * a prediction hidden from them stays hidden here: a whole copy is one taken after a game ends.
- */
-export async function exportGroup(request: Request, env: Env, groupId: string): Promise<Response> {
-  const who = await writer(request, env, groupId, 'group.export');
-  await change(env, who, { log: ['group.export'] }, []);
-  return json({
-    app: 'family-bingo',
-    version: 2,
-    at: Date.now(),
-    group: await viewOf(env.DB, who),
-  });
-}

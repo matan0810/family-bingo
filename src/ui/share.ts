@@ -1,4 +1,4 @@
-import { save } from './download';
+import { save } from './save';
 
 /** By the phone's own sharing; saved as a file on a computer, or where files cannot be shared. */
 export async function sharePicture(picture: Blob, name: string): Promise<'shared' | 'saved'> {

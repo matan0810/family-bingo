@@ -19,7 +19,6 @@ import { createValue } from '../hooks/value';
 export type OpenDialog =
   | { kind: 'cell'; id: string }
   | { kind: 'edit' | 'suggest'; id: string }
-  | { kind: 'look' }
   | { kind: 'board'; player: string };
 
 export interface Nudge {

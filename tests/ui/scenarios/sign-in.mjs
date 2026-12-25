@@ -60,7 +60,7 @@ await scenario(async () => {
   await q.fill('#myName', FRIEND);
   await q.click('.newname button');
   await checkStage('a new name goes in', q, 'entry');
-  check('…as that player', (await q.getAttribute('#who', 'aria-label')).includes(FRIEND));
+  check('…as that player', (await q.getAttribute('#me', 'aria-label')).includes(FRIEND));
 
   await p.waitForSelector(`#grpPeople li:has-text("${FRIEND}")`);
   check('the owner sees them come in, with nothing to refresh', true);
@@ -73,7 +73,7 @@ await scenario(async () => {
   await checkStage('taking a name asks first', r, 'join');
   await r.click(`[data-name="${WAITS}"]`);
   await checkStage('a name that waited is taken', r, 'entry');
-  check('…by its own name', (await r.getAttribute('#who', 'aria-label')).includes(WAITS));
+  check('…by its own name', (await r.getAttribute('#me', 'aria-label')).includes(WAITS));
   for (const page of [p, q, r]) await done(page);
 });
 await scenario(async () => {

@@ -74,7 +74,9 @@ export const ME = ROLE.owner; // the one the test plays as
 
 /** Everything the stand-in server had to say has come, and the page has painted it. */
 export async function settled(page) {
-  await page.waitForFunction(() => !window.BUSY);
+  await page.waitForFunction(
+    () => !window.BUSY && !document.querySelector('.asked:not([data-left])'),
+  );
   await page.evaluate(
     () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
   );
@@ -111,13 +113,36 @@ export async function newPage(options = {}) {
     if (m.type() === 'error' && m.text().startsWith('Unexpected render error'))
       page.errors.push(m.text().split('\n')[0]);
   });
-  // prompts get page.promptAnswer; page.refuse = true answers the next confirm with "cancel"
+  // The browser's own questions are not used: one that comes is an error.
   page.on('dialog', (d) => {
-    page.dialogs.push(d.message());
-    if (d.type() === 'prompt') return d.accept(page.promptAnswer ?? '');
-    if (!page.refuse) return d.accept();
-    page.refuse = false;
+    page.errors.push(`a dialog of the browser: ${d.message()}`);
     return d.dismiss();
+  });
+  // The site's questions (AskDialog) are answered with yes, or with no once page.refuse is true; a
+  // word is typed from page.promptAnswer. With page.leave they stay, for the test to look at.
+  await context.exposeFunction('__asked', (text) => {
+    page.dialogs.push(text);
+    const answer = { typed: page.promptAnswer ?? '', yes: !page.refuse, leave: !!page.leave };
+    page.refuse = false;
+    return answer;
+  });
+  await context.addInitScript(() => {
+    const seen = new WeakSet();
+    new MutationObserver(async () => {
+      const form = document.querySelector('.asked');
+      if (!form || seen.has(form)) return;
+      seen.add(form);
+      const { typed, yes, leave } = await window.__asked(form.closest('dialog').innerText);
+      if (leave) return form.setAttribute('data-left', '');
+      const word = form.querySelector('input:not([readonly])');
+      if (word) {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(word, typed);
+        word.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise((next) => setTimeout(next));
+      }
+      const go = form.querySelector('[data-ask="yes"]');
+      (yes && go && !go.disabled ? go : form.querySelector('[data-ask="no"]')).click();
+    }).observe(document, { childList: true, subtree: true });
   });
   return page;
 }
@@ -137,12 +162,18 @@ export const done = async (p) => {
 };
 
 export const isOpen = (p, id) => p.evaluate((id) => document.getElementById(id).open, id);
-/** The settings sheet (⚙️), on one of its tabs: game (for admins) or people. */
-export async function sheet(p, tab = 'people') {
-  if (!(await isOpen(p, 'setDlg'))) await p.click('#who');
-  if (await p.isVisible(`[data-tab="${tab}"]`)) await p.click(`[data-tab="${tab}"]`);
+/** The settings (⚙️), on their menu or on one of its pages. */
+export async function sheet(p, page) {
+  if (!(await isOpen(p, 'setDlg'))) await p.click('#gear');
+  if (await p.isVisible('#setDlg .back')) await p.click('#setDlg .back');
+  if (page) await p.click(`[data-go="settings/${page}"]`);
   await settled(p);
 }
+/** The lines of the settings' menu, which is open. */
+export const pagesOf = (p) =>
+  p
+    .locator('#menu .lines [data-go]')
+    .evaluateAll((all) => all.map((x) => x.dataset.go.split('/')[1]));
 export const closeSheet = async (p) => {
   await p.click('#setDlg .dlg-head .x');
   await settled(p);

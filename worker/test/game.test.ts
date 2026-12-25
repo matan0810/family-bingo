@@ -313,14 +313,12 @@ describe('playing', () => {
     await move(f, f.owner, 'play', 'ended');
     expect(await past(f.owner)).toMatchObject([{ title: TITLE, place: 1, n: 1 }]);
     expect(await past(f.admin)).toMatchObject([{ title: TITLE, place: 2, n: 0 }]);
-    // A symbol chosen after the end is the ended game's too; one of the next round is not.
+    // A symbol chosen after the end is the ended game's too.
     const choose = (symbols: string[]) =>
       as(f.owner, 'POST', `/groups/${f.id}/symbols`, { symbols });
     expect((await read(await choose(['⛺', '🇮🇱']))).symbols).toEqual(['⛺', '🇮🇱']);
     expect((await past(f.owner))?.[0]?.symbols).toEqual(['⛺', '🇮🇱']);
-    await move(f, f.owner, 'ended', 'entry');
-    await read(await choose([]));
-    expect((await past(f.owner))?.[0]?.symbols).toEqual(['⛺', '🇮🇱']);
+    expect(await refusal(await move(f, f.owner, 'ended', 'entry'))).toEqual([400, 'bad-request']);
     for (const bad of [['x'], ['⛺', '⛺'], ['⛺', '🇮🇱', '🚗', '🌲']])
       expect((await choose(bad)).status).toBe(400);
   });
@@ -353,7 +351,7 @@ describe('playing', () => {
 });
 
 describe('the end', () => {
-  it('goes to the history with places and prophets; the next game keeps the predictions', async () => {
+  it('goes to the history with places and prophets, until its owner deletes them', async () => {
     const f = await playing();
     for (const id of (await view(f, f.owner)).play?.card ?? [])
       await read(await mark(f, f.owner, id ?? ''));
@@ -372,14 +370,21 @@ describe('the end', () => {
       ([status]: unknown[]) => status === 404 || status === 409,
     );
 
-    const before = count('predictions');
-    await through(f, 'entry');
-    expect([count('predictions'), count('cards'), count('past_games')]).toEqual([before, 0, 1]);
     const wipe = (what: string) =>
       as(f.owner, 'DELETE', `/groups/${f.id}/${what}`, { confirm: TITLE });
-    await read(await wipe('predictions'));
     await read(await wipe('history'));
-    expect([count('predictions'), count('ratings'), count('past_games')]).toEqual([0, 0, 0]);
+    expect(count('past_games')).toBe(0);
+  });
+
+  it('is not needed to delete the predictions: that is for the writing', async () => {
+    const f = await family();
+    await predictions(f);
+    const wipe = () => as(f.owner, 'DELETE', `/groups/${f.id}/predictions`, { confirm: TITLE });
+    await through(f, 'rate');
+    expect(await refusal(await wipe())).toEqual([409, 'wrong-phase']);
+    await through(f, 'entry');
+    await read(await wipe());
+    expect([count('predictions'), count('ratings')]).toEqual([0, 0]);
   });
 });
 

@@ -6,7 +6,7 @@ import { useGame, type State } from '../store/store';
 import { Card } from './Card';
 import { MyEmoji } from './Hello';
 import { Scores } from './Scores';
-import { Tail } from './Tail';
+import { History } from './History';
 
 /** What my marks have come to, by how the game is won. */
 function bannerOf(s: State, me: string, t: Strings) {
@@ -52,7 +52,7 @@ export function Play({ me }: { me: string }) {
         <div>
           <h2>{t.scoresTitle}</h2>
           <Scores />
-          <Tail />
+          <History />
         </div>
       </div>
     </>

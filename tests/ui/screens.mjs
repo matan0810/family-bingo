@@ -2,7 +2,7 @@
 // With SHOTS=<folder> it also saves a picture of each.
 import { ROLE, SIZE, nudgeFor } from '../fixtures.mjs';
 import { GROUP_SCREENS } from './groupScreens.mjs';
-import { axe, check, noOverflow, scenario, settled } from './harness.mjs';
+import { axe, check, noOverflow, scenario, settled, sheet } from './harness.mjs';
 import { as, open } from './server.mjs';
 
 const fold =
@@ -53,12 +53,38 @@ const GAME = [
     },
   ],
   ['wording', 'entry', {}, (p) => p.click('[data-edit] >> nth=0')],
-  ['emoji', 'entry', {}, (p) => p.click('.hello .av')],
-  ['settings-player', 'play', { me: player, path: 'settings/people' }],
-  ['settings-game-entry', 'entry', { path: 'settings/game' }],
-  ['settings-game-rate', 'rate', { path: 'settings/game' }, fold('pool', 'tune')],
-  ['settings-game-play', 'play', { path: 'settings/game' }, fold('cards', 'danger')],
-  ['settings-game-ended', 'ended', { path: 'settings/game' }],
+  ['me', 'entry', { path: 'me' }],
+  ['me-player', 'play', { me: player, path: 'me' }],
+  ['me-how', 'play', { path: 'me/how' }],
+  ...[
+    ['ask', '[data-act="end"]'],
+    ['ask-word', '[data-act="reset"]', 'danger'],
+  ].map(([name, button, page]) => [
+    name,
+    'play',
+    {},
+    async (p) => {
+      p.leave = true;
+      await sheet(p, page);
+      await p.click(button);
+      await p.waitForSelector('.asked[data-left]');
+    },
+  ]),
+  ['settings-player', 'play', { me: player, path: 'settings' }],
+  ...['entry', 'rate', 'play', 'ended'].map((status) => [
+    `settings-${status}`,
+    status,
+    { path: 'settings' },
+  ]),
+  ...[
+    ['name', 'entry'],
+    ['pool', 'entry'],
+    ['cards', 'rate', fold('tune')],
+    ['new-card', 'play'],
+    ['reveal', 'ended'],
+    ['download', 'ended'],
+    ['danger', 'play'],
+  ].map(([page, status, then]) => [`settings-${page}`, status, { path: `settings/${page}` }, then]),
 ];
 const SCREENS = [
   ...GAME.map(([name, status, options, then]) => [
