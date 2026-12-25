@@ -34,9 +34,9 @@ await scenario(async () => {
 await scenario(async () => {
   const p = await open('play', { path: 'account', ctx: { colorScheme: 'light' } });
   const dark = () => p.evaluate(() => document.documentElement.hasAttribute('data-dark'));
-  await p.selectOption('[data-pick="theme"]', 'dark');
+  await p.click('[data-pick="theme"] [data-value="dark"]');
   check('the chosen theme wins over the device', await dark());
-  await p.selectOption('[data-pick="language"]', 'en');
+  await p.click('[data-pick="language"] [data-value="en"]');
   check(
     'the language changes at once, direction too',
     (await p.getAttribute('html', 'dir')) === 'ltr' &&

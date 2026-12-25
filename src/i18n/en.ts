@@ -30,7 +30,6 @@ export const en: Strings = {
   welcomeMark: 'and mark it when it does ✅',
   hello: (p) => `Hi ${p}! 👋`,
   chooseEmoji: 'Choose an emoji',
-  myEmoji: 'My emoji in this game',
 
   newPrediction: '✍️ New prediction',
   aboutWhom: 'About whom? (one person, or a general event)',
@@ -191,17 +190,20 @@ export const en: Strings = {
   ],
 
   settings: 'Game settings',
-  install: 'Install on the phone',
-  installIphone: 'On an iPhone: in Safari tap the share button ⬆️ and then "Add to Home Screen" ➕',
+  install: 'App on the home screen',
+  installAct: 'Install',
+  installIphone:
+    'How to install on an iPhone?\n1. In Safari, tap the share button ⬆️\n2. Choose "Add to Home Screen" ➕',
   installed: '📲 The bingo is installed!',
   theme: 'Appearance',
-  themeDevice: 'Same as device',
+  themeDevice: 'Auto',
   themeLight: 'Light',
   themeDark: 'Dark',
   language: 'Language',
   logout: 'Log out',
   howPlain: 'How to play',
   firstLook: 'Default emoji',
+  firstLookNote: 'Every new game starts with it. Another tap takes it off.',
   firstLookNone: 'None',
   symbols: {
     label: 'Trip symbols',

@@ -1,7 +1,4 @@
 /* the account (server/AccountDialog.tsx): my trips, then lines */
-#accountDlg {
-  width: min(460px, calc(100% - 24px));
-}
 .passport {
   margin: 4px 0 14px;
   padding: 14px 16px;
@@ -36,59 +33,68 @@
 .passport dt {
   font-size: 14px;
 }
-/* many trips: they scroll sideways, the last one first */
+/* a trip that ended: its stamp, and beside it the words. Many scroll sideways, the last one first */
 .stamps {
   display: flex;
-  gap: 12px;
-  margin: 12px -16px -6px;
-  padding: 6px 16px 10px;
+  gap: 10px;
+  margin: 14px -16px -14px;
+  padding: 0 16px 14px;
   overflow-x: auto;
+  scrollbar-width: none;
 }
 .stamps li {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  width: 100px;
-  height: 100px;
+  flex: 1 0 min(250px, 86%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin: 0;
-  padding: 8px;
-  border: 3px dashed #7a3b1d;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 45%);
-  color: #6b3015;
-  font-size: 13px;
-  line-height: 1.25;
-  rotate: -7deg;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 42%);
+  box-shadow: none;
+  color: inherit;
+  font-size: 15px;
   animation: none;
 }
-.stamps li:nth-child(even) {
-  rotate: 6deg;
-}
-.stamps .won {
-  border: 4px double #7a4a00;
-  background: #ffe9a8;
-  color: #5c3700;
-}
 .stamps i {
-  font-size: 25px;
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  width: 76px;
+  height: 76px;
+  border: 3px dashed #7a3b1d;
+  border-radius: 50%;
+  font-size: 23px;
   font-style: normal;
-  line-height: 1.2;
+  line-height: 1.15;
+  rotate: -7deg;
+}
+.stamps [data-n='0'],
+.stamps [data-n='1'] {
+  font-size: 38px;
+}
+.stamps .won i {
+  border: 5px double #7a4a00;
+  background: #ffe9a8;
 }
 .stamps em {
   position: absolute;
-  top: -7px;
-  inset-inline-end: -4px;
+  bottom: -9px;
+  inset-inline-end: -14px;
   font-size: 27px;
   font-style: normal;
   line-height: 1;
 }
+.stamps li > span {
+  min-width: 0;
+}
 .stamps b {
-  max-width: 74px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: block;
+  font: 400 19px/1.25 var(--display);
+  overflow-wrap: anywhere;
 }
 .lines {
   margin-bottom: 14px;
@@ -143,17 +149,15 @@
   color: var(--muted);
   font-style: normal;
 }
-.ln select {
-  min-height: 44px;
-  border: 0;
-  background: var(--card);
-  color: var(--muted);
-  font: inherit;
-  font-weight: 400;
-  cursor: pointer;
+.ln .tabs {
+  flex: none;
 }
-.lines .emojis {
-  margin: 4px 14px 14px;
+.ln .tabs button {
+  flex: none;
+  padding: 6px 12px;
+}
+.ln .small {
+  flex: none;
 }
 .foot {
   display: flex;

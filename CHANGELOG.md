@@ -24,6 +24,11 @@ Everything before 0.1.0 was published without a version; its history is in git.
 - Deleting the account says what goes, what stays, and, when it did not work, that nothing was deleted.
 - "Clear for a new trip" is now "Delete all predictions", which is what it does.
 
+- In the account, the look and the language are switches with every option in sight, and installing has a
+  small button that opens the device's own offer at once. An iPhone, which has none, gets the steps.
+- An emoji, in the account and in a game, shows in large and is kept by a save button.
+- A stamp in the passport has its trip's name and place beside it, no longer squeezed inside.
+
 ### Removed
 
 - "Another round". An ended game stays as it ended, and another trip is a new game.

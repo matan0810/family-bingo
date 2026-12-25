@@ -36,7 +36,6 @@ export const he = {
   welcomeMark: 'ומסמנים כשזה קורה ✅',
   hello: (p: string) => `היי ${p}! 👋`,
   chooseEmoji: 'בחירת אימוג׳י',
-  myEmoji: 'האימוג׳י שלי במשחק',
 
   // Writing predictions
   newPrediction: '✍️ ניחוש חדש',
@@ -204,17 +203,20 @@ export const he = {
 
   // The settings sheet
   settings: 'הגדרות המשחק',
-  install: 'התקנה בטלפון',
-  installIphone: 'באייפון: בספארי לוחצים על כפתור השיתוף ⬆️ ואז על "הוספה למסך הבית" ➕',
+  install: 'אפליקציה במסך הבית',
+  installAct: 'התקנה',
+  installIphone:
+    'איך מתקינים באייפון?\n1. בספארי לוחצים על כפתור השיתוף ⬆️\n2. בוחרים "הוספה למסך הבית" ➕',
   installed: '📲 הבינגו הותקן!',
   theme: 'מראה',
-  themeDevice: 'לפי המכשיר',
+  themeDevice: 'אוטומטי',
   themeLight: 'בהיר',
   themeDark: 'כהה',
   language: 'שפה',
   logout: 'התנתקות',
   howPlain: 'איך משחקים?',
   firstLook: 'אימוג׳י ברירת מחדל',
+  firstLookNote: 'איתו מתחילים כל משחק חדש. לחיצה נוספת מסירה אותו.',
   firstLookNone: 'ללא',
   symbols: {
     label: 'סמל הטיול',

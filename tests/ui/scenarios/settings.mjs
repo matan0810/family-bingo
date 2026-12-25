@@ -28,6 +28,10 @@ await scenario(async () => {
   const free = EMOJIS[P.length]; // nobody has it: players get emojis by their place in the list
   await p.click(`[data-e="${free}"]`);
   await settled(p);
+  const now = () => row('SELECT emoji FROM members WHERE id = ?', p.game.who[ME].id).emoji;
+  check('an emoji is not taken before saving', now() !== free, now());
+  await p.click('#meDlg [type="submit"]');
+  await settled(p);
   const { emoji } = row('SELECT emoji FROM members WHERE id = ?', p.game.who[ME].id);
   check('the emoji is kept', emoji === free, emoji);
   check('…and shows at once', (await p.textContent('.myface')) === free);

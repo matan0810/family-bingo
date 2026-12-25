@@ -1,5 +1,6 @@
 import { createValue } from '../hooks/value';
 import { strings } from '../i18n/current';
+import { ask } from './ask';
 import { toast } from './toast';
 
 /** Chrome's offer to install the site, which it fires as an event (not in the DOM's types). */
@@ -36,7 +37,7 @@ export function useCanInstall() {
 /** Android's own prompt, or how to do it on an iPhone, which has none. */
 export async function install() {
   const now = offer.get();
-  if (!now) return window.alert(strings().installIphone);
+  if (!now) return void (await ask({ text: strings().installIphone }));
   offer.set(null);
   await now.prompt();
 }

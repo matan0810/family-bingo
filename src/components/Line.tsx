@@ -39,27 +39,44 @@ interface PickProps<T extends string> extends Props {
   options: readonly { value: T; label: string; lang?: string }[];
   onChoose: (value: T) => void;
 }
-/** A line with a choice at its end, in the device's own list. */
+/** A line with a choice at its end: the few options, all in sight. */
 export function PickLine<T extends string>(props: PickProps<T>) {
   const { name, value, options, onChoose, ...start } = props;
   return (
-    <label className="ln">
+    <div className="ln" role="group" aria-label={start.label} data-pick={name}>
       <Start {...start} />
-      <select
-        data-pick={name}
-        value={value}
-        onChange={(e) => {
-          const chosen = options.find((option) => option.value === e.target.value);
-          if (chosen) onChoose(chosen.value);
-        }}
-      >
+      <div className="tabs">
         {options.map((option) => (
-          <option key={option.value} value={option.value} lang={option.lang}>
+          <button
+            key={option.value}
+            type="button"
+            data-value={option.value}
+            lang={option.lang}
+            aria-pressed={option.value === value}
+            onClick={() => onChoose(option.value)}
+          >
             {option.label}
-          </option>
+          </button>
         ))}
-      </select>
-    </label>
+      </div>
+    </div>
+  );
+}
+
+/** A line with a small button at its end, which does it. */
+export function ButtonLine({
+  name,
+  act,
+  run,
+  ...start
+}: Props & { name: string; act: string; run: () => void }) {
+  return (
+    <div className="ln">
+      <Start {...start} />
+      <button type="button" className="small" data-set={name} onClick={run}>
+        {act}
+      </button>
+    </div>
   );
 }
 

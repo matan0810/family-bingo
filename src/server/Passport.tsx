@@ -35,10 +35,16 @@ export function Passport({ groups }: { groups: readonly GroupSummary[] }) {
         <ul className="stamps" tabIndex={0} aria-label={t.passport.stamps}>
           {stamps.map(({ key, title, symbols, place, won, medal }) => (
             <li key={key} data-place={place ?? ''} className={won ? 'won' : undefined}>
-              <i aria-hidden="true">{symbols.join('') || '🚗'}</i>
-              {medal && <em aria-hidden="true">{medal}</em>}
-              <b dir="auto">{title}</b>
-              <span>{place === null ? t.passport.covered : t.passport.place(place)}</span>
+              <i aria-hidden="true" data-n={symbols.length}>
+                {(symbols.length ? symbols : ['🚗']).map((symbol) => (
+                  <span key={symbol}>{symbol}</span>
+                ))}
+                {medal && <em>{medal}</em>}
+              </i>
+              <span>
+                <b dir="auto">{title}</b>
+                {place === null ? t.passport.covered : t.passport.place(place)}
+              </span>
             </li>
           ))}
         </ul>

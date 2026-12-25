@@ -1,10 +1,10 @@
 import type { GroupSummary } from '../../shared/view';
 import { Dialog } from '../components/Dialog';
-import { EmojiGrid } from '../components/EmojiGrid';
-import { ActLine, OpenLine, PickLine } from '../components/Line';
+import { EmojiForm } from '../components/EmojiForm';
+import { ActLine, ButtonLine, GoLine, PickLine } from '../components/Line';
 import { useI18n } from '../i18n/context';
 import { LANGUAGE_NAMES, LANGUAGES } from '../i18n/strings';
-import { close, open as go } from '../router/route';
+import { back, close, useRoute } from '../router/route';
 import { useTheme } from '../theme/theme';
 import { install, useCanInstall } from '../ui/install';
 import { deleteAccount, signOut } from './account';
@@ -26,8 +26,37 @@ export function AccountDialog({
   const account = useAccount();
   const canInstall = useCanInstall();
   const emoji = useFirstLook();
+  const page = useRoute().parts[1] === 'emoji';
+  if (page)
+    return (
+      <Dialog
+        id="accountDlg"
+        className="sheet"
+        open={open}
+        onClose={close}
+        onBack={() => back('account')}
+        title={t.firstLook}
+      >
+        <p className="muted">{t.firstLookNote}</p>
+        <EmojiForm
+          mine={emoji}
+          optional
+          onSave={(next) => {
+            saveFirstLook(next);
+            back('account');
+            return true;
+          }}
+        />
+      </Dialog>
+    );
   return (
-    <Dialog id="accountDlg" open={open} onClose={close} title={account?.name || t.group.account}>
+    <Dialog
+      id="accountDlg"
+      className="sheet"
+      open={open}
+      onClose={close}
+      title={account?.name || t.group.account}
+    >
       <Passport groups={groups} />
       <div className="lines">
         <PickLine
@@ -54,38 +83,24 @@ export function AccountDialog({
         />
       </div>
       <div className="lines">
-        <ActLine
-          name="how"
-          icon="❓"
-          color="#ff4d6d"
-          label={t.howPlain}
-          run={() => go('account/how')}
-        />
-        {canInstall && (
-          <ActLine
-            name="install"
-            icon="📲"
-            color="#ffb703"
-            label={t.install}
-            run={() => {
-              close();
-              void install();
-            }}
-          />
-        )}
-        <OpenLine
-          id="firstLook"
+        <GoLine
+          to="account/emoji"
           icon="🎨"
           color="#4cc9f0"
           label={t.firstLook}
           value={emoji ?? t.firstLookNone}
-        >
-          {/* The chosen one, again, is none. */}
-          <EmojiGrid
-            mine={emoji}
-            onChoose={(next) => saveFirstLook(next === emoji ? null : next)}
+        />
+        <GoLine to="account/how" icon="❓" color="#ff4d6d" label={t.howPlain} />
+        {canInstall && (
+          <ButtonLine
+            name="install"
+            icon="📲"
+            color="#ffb703"
+            label={t.install}
+            act={t.installAct}
+            run={() => void install()}
           />
-        </OpenLine>
+        )}
         <ActLine
           name="logout"
           icon="🚪"

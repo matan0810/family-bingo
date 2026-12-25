@@ -25,12 +25,10 @@ await scenario(async () => {
     JSON.stringify(places) === JSON.stringify(mine.map((r) => r.place)),
     places,
   );
-  check(
-    '…and the symbols of the trip',
-    (await p.textContent('.stamps li i')) === HISTORY[0].symbols.replace(' ', ''),
-    await p.textContent('.stamps li i'),
-  );
-  await p.click('[data-set="how"]');
+  const symbols = async () =>
+    (await p.locator('.stamps li:first-child i > span').allTextContents()).join(' ');
+  check('…and the symbols of the trip', (await symbols()) === HISTORY[0].symbols, await symbols());
+  await p.click('[data-go="account/how"]');
   check('how to play opens from here', await isOpen(p, 'howDlg'));
   await p.click('#howDlg .dlg-head .x');
   await settled(p);
@@ -60,8 +58,14 @@ await scenario(async () => {
   const g = await group([ROLE.owner, ROLE.admin], 'emoji');
   const joining = async (name) => {
     const p = await visit({ who: await person(name, 'joining'), path: 'account' });
-    await p.click('#firstLook summary');
+    await p.click('[data-go="account/emoji"]');
     await p.click(`[data-e="${chosen}"]`);
+    await p.click('#accountDlg [type="submit"]');
+    await settled(p);
+    check(
+      'a default emoji is kept by its save button, and shows in the account',
+      (await p.textContent('[data-go="account/emoji"] em')) === chosen,
+    );
     await p.goto(p.url().replace('account', inviteTo(g)));
     await p.click('button[type="submit"]');
     await checkStage(`${name} joins`, p, 'entry');
@@ -77,8 +81,35 @@ await scenario(async () => {
   await done(first.p);
   const second = await joining('Omer');
   check('…unless someone has it', second.emoji === null, second.emoji);
-  check('…and nothing is said', !(await second.p.isVisible('#toast.show')));
+  check('…and nothing is said', !(await second.p.textContent('#toast')).includes('תפוס'));
   await done(second.p);
+});
+
+console.log('— installing');
+await scenario(async () => {
+  const p = await visit({ who: await person('Pia', 'install'), path: 'account' });
+  const button = p.locator('[data-set="install"]');
+  check('nothing to install before the browser offers it', !(await button.count()));
+  await p.evaluate(() => {
+    const offer = new Event('beforeinstallprompt', { cancelable: true });
+    offer.prompt = async () => void (window.prompted = navigator.userActivation.isActive);
+    window.dispatchEvent(offer);
+  });
+  await button.click();
+  check(
+    'its button opens the browser’s own offer at once',
+    await p.evaluate(() => window.prompted),
+  );
+  await done(p);
+  const q = await visit({
+    who: await person('Pia', 'install-iphone'),
+    path: 'account',
+    ctx: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) Safari/604.1' },
+  });
+  await q.click('[data-set="install"]');
+  await settled(q);
+  check('an iPhone, which has none, says how', q.dialogs.at(-1)?.includes('ספארי'), q.dialogs);
+  await done(q);
 });
 
 console.log('— the trip’s symbols');

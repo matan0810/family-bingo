@@ -66,8 +66,8 @@ dialog h3 {
   position: sticky;
   bottom: -18px;
   background: var(--card);
-  padding: 10px 0;
-  margin-top: 18px;
+  padding: 10px 0 14px;
+  margin-top: 6px;
 }
 .row.save button {
   flex: 1;
