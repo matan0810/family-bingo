@@ -1,6 +1,6 @@
 import type { GroupSummary } from '../../shared/view';
 import { useI18n } from '../i18n/context';
-import { passportOf } from './passport';
+import { passportOf } from './stamps';
 import { isWaiting } from './waiting';
 
 const MEDALS = ['🏆', '🥈', '🥉'];

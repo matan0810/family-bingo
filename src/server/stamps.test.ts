@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { GroupSummary } from '../../shared/view';
-import { passportOf } from './passport';
+import { passportOf } from './stamps';
 
 const game = (at: number, place: number, n: number) => ({ title: `trip ${at}`, at, place, n });
 const group = (more: Partial<GroupSummary>): GroupSummary => ({
