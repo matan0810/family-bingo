@@ -40,7 +40,81 @@
   font-weight: 500;
 }
 
-/* entry */
+/* entry: a card for each person, with what I wrote about them */
+.people {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+.person {
+  padding: 6px 14px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.person h3 {
+  margin: 0;
+  font: 400 20px var(--display);
+}
+.person button {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c) 11%, var(--card));
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.person h3 button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 0;
+  background: none;
+  font: inherit;
+}
+.person h3 bdi {
+  flex: 1;
+  min-width: 0;
+}
+.person .av {
+  font-size: 23px;
+}
+.person i {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 26%, var(--card));
+  font:
+    500 22px Rubik,
+    sans-serif;
+}
+.person small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.words {
+  min-height: 104px;
+  border-radius: 18px;
+  font-size: 20px;
+}
+.quiet {
+  display: block;
+  margin: 0 auto;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-weight: 500;
+}
 .chips {
   display: flex;
   flex-wrap: wrap;

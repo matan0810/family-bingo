@@ -19,6 +19,8 @@ import { createValue } from '../hooks/value';
 export type OpenDialog =
   | { kind: 'cell'; id: string }
   | { kind: 'edit' | 'suggest'; id: string }
+  /** A new prediction, about one player or, with null, a general event. */
+  | { kind: 'write'; subject: string | null }
   | { kind: 'board'; player: string };
 
 export interface Nudge {

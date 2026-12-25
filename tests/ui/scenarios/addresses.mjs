@@ -13,7 +13,7 @@ await scenario(async () => {
   await settled(p);
   check(
     '…and from the menu to the game',
-    !(await isOpen(p, 'setDlg')) && (await p.isVisible('#add')),
+    !(await isOpen(p, 'setDlg')) && (await p.isVisible('#list')),
   );
   await sheet(p, 'people');
   await p.keyboard.press('Escape');

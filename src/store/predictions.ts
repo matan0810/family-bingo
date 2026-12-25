@@ -4,13 +4,12 @@ import { strings } from '../i18n/current';
 import * as server from '../server/actions';
 import { ask } from '../ui/ask';
 import { toast } from '../ui/toast';
-import { textOf } from './select';
 import { closeDialog, getState, openDialog } from './store';
 
 export async function deletePrediction(id: string) {
   const t = strings();
-  if (await ask({ text: t.removeAsk, yes: t.remove, danger: true }))
-    void server.deletePrediction(id);
+  if (!(await ask({ text: t.removeAsk, yes: t.remove, danger: true }))) return;
+  if (await server.deletePrediction(id)) closeDialog();
 }
 
 // ---- wording ----
@@ -21,13 +20,13 @@ export function openSuggest(i: Item) {
   else openDialog({ kind: 'suggest', id: i.id });
 }
 
-/** Saves the author's new text, or sends the author a rater's suggestion. */
-export async function saveWording(kind: 'edit' | 'suggest', i: Item, typed: string) {
+/** Saves the author's new text, or sends the author a rater's. It stays open if that failed. */
+export async function saveWording(kind: 'edit' | 'suggest', i: Item, text: string) {
+  const t = strings();
+  const kept = await (kind === 'edit' ? server.setText(i.id, text) : server.suggest(i, text));
+  if (!kept) return;
   closeDialog();
-  const text = typed.trim();
-  if (!text || text === textOf(i)) return;
-  if (kind === 'edit') await server.setText(i.id, text);
-  else if (await server.suggest(i, text)) toast(strings().suggestionSentTo(i.author));
+  toast(kind === 'edit' ? t.saved : t.suggestionSentTo(i.author));
 }
 
 export async function acceptSuggestion(suggestion: Suggestion) {

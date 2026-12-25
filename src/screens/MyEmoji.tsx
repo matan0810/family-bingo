@@ -19,13 +19,3 @@ export function MyEmoji({ me }: { me: string }) {
     </button>
   );
 }
-
-export function Hello({ me }: { me: string }) {
-  const { t } = useI18n();
-  return (
-    <div className="panel hello">
-      <MyEmoji me={me} />
-      <span className="t">{t.hello(me)}</span>
-    </div>
-  );
-}

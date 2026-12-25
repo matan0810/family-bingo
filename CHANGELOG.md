@@ -23,14 +23,21 @@ Everything before 0.1.0 was published without a version; its history is in git.
   button named after the act, and Cancel. What deletes is red, and waits for the word to be typed.
 - Deleting the account says what goes, what stays, and, when it did not work, that nothing was deleted.
 - "Clear for a new trip" is now "Delete all predictions", which is what it does.
-
 - In the account, the look and the language are switches with every option in sight, and installing has a
   small button that opens the device's own offer at once. An iPhone, which has none, gets the steps.
 - An emoji, in the account and in a game, shows in large and is kept by a save button.
+- Writing predictions is one simple list: a card for each person with what you wrote about them. ＋ opens
+  a window for the words; a tap on a prediction edits or deletes it.
 - A stamp in the passport has its trip's name and place beside it, no longer squeezed inside.
+
+### Fixed
+
+- A new wording for a prediction is no longer lost when saving it fails: the window stays open.
+- A message shows over an open window, not behind it.
 
 ### Removed
 
+- The greeting over the predictions and the rating, and the count of predictions about each player.
 - "Another round". An ended game stays as it ended, and another trip is a new game.
 - The owner's backup file: the download replaces it.
 

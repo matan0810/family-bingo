@@ -3,7 +3,6 @@ import { ScoreRow } from '../components/ScoreRow';
 import { useI18n } from '../i18n/context';
 import { isAdmin, progressOf, ratersOf } from '../store/select';
 import { useGame } from '../store/store';
-import { Hello } from './Hello';
 import { MyPredictions } from './MyPredictions';
 import { RateList } from './RateList';
 import { Suggestions } from './Suggestions';
@@ -17,7 +16,6 @@ export function Rate({ me }: { me: string }) {
     <>
       <div className="cols rate">
         <div>
-          <Hello me={me} />
           {isAdmin(s, me) ? <RateList me={me} /> : <div className="panel wait">{t.rateWait}</div>}
         </div>
         <div>
@@ -37,7 +35,7 @@ export function Rate({ me }: { me: string }) {
             })}
           </ul>
           <Fold className="mine" title={t.myPredictionsRate}>
-            <MyPredictions me={me} canDelete={false} />
+            <MyPredictions me={me} />
           </Fold>
           <History />
         </div>

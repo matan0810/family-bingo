@@ -1,6 +1,6 @@
 // UI checks: writing: the subject, involved people and general events; adding and deleting
 import { ITEMS, NEW_ITEMS, PLAYERS as P, ROLE } from '../../fixtures.mjs';
-import { ME, check, chip, devices, done, scenario, settled, typed, whoName } from '../harness.mjs';
+import { ME, check, chip, done, isOpen, scenario, settled, typed } from '../harness.mjs';
 import { db, open, row } from '../server.mjs';
 
 /** Who the last prediction written is about, by name. */
@@ -13,108 +13,103 @@ const lastAbout = (g) =>
     .all(g.id)
     .map((r) => r.name);
 const total = (g) => row('SELECT COUNT(*) AS n FROM predictions WHERE group_id = ?', g.id).n;
-const chosen = (p) => p.locator('input[name=about]:checked').count();
+const mineOn = (subject) =>
+  ITEMS.filter((i) => i.author === ME && (i.about[0] ?? '') === subject).length;
+/** The card of someone, or of a general event: ''. */
+const card = (subject) => `.person:has([data-write="${subject}"])`;
 
 console.log('— writing predictions');
 await scenario(async () => {
   const p = await open('entry');
-  const withRow = () => p.isVisible('#add .with');
+  const others = P.filter((x) => x !== ME);
+  const write = (subject) => p.click(`[data-write="${subject}"]`);
+  const save = async () => {
+    await p.click('#add [type="submit"]');
+    await settled(p);
+  };
+  const cards = await p.locator('[data-write]').evaluateAll((x) => x.map((b) => b.dataset.write));
   check(
-    'only my own predictions are listed',
-    (await p.locator('#list li').count()) === ITEMS.filter((i) => i.author === ME).length,
+    'a card for everyone but me, and one for a general event',
+    JSON.stringify(cards) === JSON.stringify([...others, '']),
+    cards,
   );
-  check('no involved row before a subject is chosen', !(await withRow()));
-  await p.click(chip(ROLE.admin));
-  await p.click(chip(ROLE.admin));
-  check('tapping the chosen name again clears it', (await chosen(p)) === 0);
-  await p.click(chip(ROLE.player));
-  await p.click(chip(ROLE.admin));
+  const wrong = [];
+  for (const x of [...others, ''])
+    if ((await p.locator(`${card(x)} [data-edit]`).count()) !== mineOn(x)) wrong.push(x);
+  check('each holds my own predictions about them, and no others', !wrong.length, wrong);
+
+  await write(ROLE.admin);
+  check('nothing to save before typing', await p.isDisabled('#add [type="submit"]'));
+  check('who else it is about waits behind a button', !(await p.isVisible('#add .with')));
+  await p.fill('#text', typed);
+  await p.click('#writeDlg .x');
+  await settled(p);
+  await write(ROLE.player);
+  check('what is typed about one does not show about another', !(await p.inputValue('#text')));
+  await p.click('#writeDlg .x');
+  await settled(p);
+  await write(ROLE.admin);
+  check('closing loses nothing that was typed', (await p.inputValue('#text')) === typed);
+
+  await p.click('[data-act="more"]');
+  const offered = await p.locator('input[name=with]').evaluateAll((x) => x.map((i) => i.value));
   check(
-    'one subject: choosing another name moves the choice',
-    JSON.stringify(
-      await p.locator('input[name=about]:checked').evaluateAll((x) => x.map((i) => i.value)),
-    ) === JSON.stringify([ROLE.admin]),
-  );
-  check(
-    'involved row shows, without the subject',
-    (await withRow()) && !(await p.isVisible(chip(ROLE.admin, 'with'))),
+    'who else: neither the subject nor me',
+    JSON.stringify(offered) === JSON.stringify(others.filter((x) => x !== ROLE.admin)),
+    offered,
   );
   const involved = [ROLE.player, ROLE.other];
   for (const x of involved) await p.click(chip(x, 'with'));
-  await p.fill('#text', typed);
-  await p.click('#add button');
-  await settled(p);
+  await save();
   check(
     'about = [subject, ...involved]',
     JSON.stringify(lastAbout(p.game)) === JSON.stringify([ROLE.admin, ...involved]),
     lastAbout(p.game),
   );
-  await p.click(chip('כללי', 'general'));
+  const added = p.locator(`${card(ROLE.admin)} [data-edit]`).last();
+  const words = await added.textContent();
   check(
-    "'כללי' clears the subject and the involved",
-    !(await p.locator('input[name=about]:checked,input[name=with]:checked').count()) &&
-      (await p.locator('input[name=general]').isChecked()) &&
-      !(await withRow()),
+    'it closes, and the prediction is on its card, with who else',
+    !(await isOpen(p, 'writeDlg')) &&
+      words.startsWith(typed) &&
+      involved.every((x) => words.includes(x)),
   );
-  await p.click(chip(ROLE.player));
-  check("choosing a person clears 'כללי'", !(await p.locator('input[name=general]').isChecked()));
-  await p.click(chip('כללי', 'general'));
-  await p.fill('#text', typed);
-  await p.click('#add button');
+  await write(ROLE.admin);
+  check('the next one starts empty', !(await p.inputValue('#text')));
+  await p.click('#writeDlg .x');
   await settled(p);
-  check('general event: about is empty', !lastAbout(p.game).length && total(p.game) > ITEMS.length);
-  await p.click(chip('כללי', 'general')); // the choice stays between predictions; clear it
+
+  await write('');
+  check('a general event is about nobody', !(await p.locator('[data-act="more"]').count()));
   await p.fill('#text', typed);
-  await p.click('#add button');
-  await settled(p);
-  check(
-    "must choose someone or 'כללי'",
-    (await p.textContent('#toast')).includes('כללי') && (await p.inputValue('#text')) === typed,
-  );
-  const mine = await p.locator('#list li .who').allTextContents();
-  const myNew = NEW_ITEMS.filter((i) => i.author === ME).map(whoName);
-  check(
-    "my list shows 'כללי' and 'subject (with …)'",
-    myNew.includes('כללי') &&
-      myNew.some((w) => w.includes('(עם ')) &&
-      myNew.every((w) => mine.includes(w)),
-    mine,
-  );
+  await save();
+  check('…and is kept so', !lastAbout(p.game).length && total(p.game) === ITEMS.length + 2);
+
   const n = total(p.game);
-  await p.click('[data-del] >> nth=0');
+  await p.click(`${card('')} [data-edit] >> nth=-1`);
+  await p.click('[data-del]');
   await settled(p);
-  check('deleting asks, and deletes', total(p.game) === n - 1 && p.dialogs.length === 1);
+  check(
+    'deleting is behind the prediction: it asks, deletes and closes',
+    total(p.game) === n - 1 && p.dialogs.length === 1 && !(await isOpen(p, 'editDlg')),
+  );
   await done(p);
 });
 await scenario(async () => {
   const p = await open('entry');
-  const counts = await p
-    .locator('#counts > span')
-    .evaluateAll((x) =>
-      x.map((s) => [
-        s.textContent
-          .replace(s.querySelector('.av').textContent, '')
-          .replace(s.querySelector('b').textContent, '')
-          .trim(),
-        +s.querySelector('b').textContent,
-      ]),
-    );
-  const want = [
-    ...P.map((x) => [x, ITEMS.filter((i) => i.about[0] === x).length]),
-    ['כללי', ITEMS.filter((i) => !i.about.length).length],
-  ];
+  await p.click(`[data-write="${ROLE.admin}"]`);
+  await p.fill('#text', typed);
+  await p.route('**/predictions', (route) => route.abort());
+  await p.click('#add [type="submit"]');
+  await p.waitForFunction(() => {
+    const toast = document.querySelector('#toast.show:popover-open');
+    const box = toast?.getBoundingClientRect();
+    return box && box.top >= 0 && box.bottom <= innerHeight;
+  });
   check(
-    "counts go by the subject only (involved don't count)",
-    JSON.stringify(counts) === JSON.stringify(want),
-    counts,
+    'no reception: it says so over the window, which stays open with the words',
+    (await isOpen(p, 'writeDlg')) && (await p.inputValue('#text')) === typed,
   );
-  await done(p);
-});
-await scenario(async () => {
-  const p = await open('entry', { ctx: devices['Pixel 7'] });
-  await p.tap(chip(ROLE.admin));
-  await p.tap(chip(ROLE.admin));
-  check('touch: tap again clears the chosen name', (await chosen(p)) === 0);
   await done(p);
 });
 await scenario(async () => {

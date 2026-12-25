@@ -127,9 +127,6 @@ dialog h3 {
 .stack .ghost {
   min-height: 48px;
 }
-#editText {
-  margin: 4px 0 0;
-}
 .cell-text {
   font-size: 22px;
   font-weight: 700;

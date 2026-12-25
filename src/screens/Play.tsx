@@ -4,7 +4,7 @@ import type { Strings } from '../i18n/strings';
 import { cardOf, marksOf, ranking, sizeOf, winOf } from '../store/select';
 import { useGame, type State } from '../store/store';
 import { Card } from './Card';
-import { MyEmoji } from './Hello';
+import { MyEmoji } from './MyEmoji';
 import { Scores } from './Scores';
 import { History } from './History';
 

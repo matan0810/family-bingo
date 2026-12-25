@@ -1,12 +1,12 @@
-// UI checks: a wide window shows a phase's two groups side by side, a narrow one stacks them
+// UI checks: a wide window shows a phase's groups side by side, a narrow one stacks them
 import { SIZE } from '../../fixtures.mjs';
 import { STATUSES } from '../../source.mjs';
 import { check, done, noOverflow, scenario } from '../harness.mjs';
 import { open } from '../server.mjs';
 
-/** The two groups' boxes, in the order they are read. */
+/** The boxes of a phase's groups, or of the people one writes about, in the order they are read. */
 const boxes = (p) =>
-  p.$$eval('.cols > div', (all) =>
+  p.$$eval('.cols > div, .person', (all) =>
     all.map((e) => {
       const { top, bottom, left, width } = e.getBoundingClientRect();
       return { top, bottom, left, width };
@@ -26,7 +26,7 @@ for (const phase of STATUSES)
         [first, second],
       );
       check(`${phase} at ${width}px: nothing runs off the side`, await noOverflow(p));
-      const out = await p.$$eval('main li, main .panel', (all) =>
+      const out = await p.$$eval('main li, main .panel, main .person', (all) =>
         all.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
       );
       check(`${phase} at ${width}px: everything fits its own box`, !out.length, out);

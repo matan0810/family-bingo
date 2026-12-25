@@ -52,6 +52,15 @@ const GAME = [
       await p.waitForSelector('#nudge');
     },
   ],
+  [
+    'write',
+    'entry',
+    {},
+    async (p) => {
+      await p.click('[data-write] >> nth=0');
+      await p.click('[data-act="more"]');
+    },
+  ],
   ['wording', 'entry', {}, (p) => p.click('[data-edit] >> nth=0')],
   ['me', 'entry', { path: 'me' }],
   ['me-player', 'play', { me: player, path: 'me' }],

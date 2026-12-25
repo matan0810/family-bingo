@@ -1,6 +1,6 @@
 // A whole game on the real Worker: writing, rating, playing on two phones, no reception, the end.
 import { PLAYERS } from '../../fixtures.mjs';
-import { check, chip, done, scenario, settled, sheet } from '../harness.mjs';
+import { check, done, scenario, settled, sheet } from '../harness.mjs';
 import { as, checkStage, db, group, move, predict, viewOf, visit } from '../server.mjs';
 
 const FAMILY = PLAYERS.slice(0, 4);
@@ -15,10 +15,10 @@ await scenario(async () => {
   const p = await visit({ who: player, group: g });
   const mine = await p.locator('#list [data-edit]').count();
   check('my predictions are there', mine === FAMILY.length + 1, mine);
-  await p.click(chip(owner.name));
+  await p.click(`[data-write="${owner.name}"]`);
   await p.fill('#text', text);
   await p.click('#add button[type="submit"]');
-  await p.waitForSelector(`#list li:has-text("${text}")`);
+  await p.waitForSelector(`#list [data-edit]:has-text("${text}")`);
   check('a prediction is kept', count('predictions WHERE text = ?', text) === 1);
   const page = await p.textContent('body');
   check(

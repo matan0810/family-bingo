@@ -1,41 +1,51 @@
-import { GeneralAvatar } from '../components/GeneralAvatar';
-import { PlayerCounts } from '../components/PlayerCounts';
 import { GENERAL } from '../../shared/game/config';
-import { subjectOf } from '../../shared/game/logic';
+import { byTime, subjectOf, without } from '../../shared/game/logic';
 import { useI18n } from '../i18n/context';
+import { colorOf, emojiOf } from '../store/select';
 import { useGame } from '../store/store';
-import { Hello } from './Hello';
-import { MyPredictions } from './MyPredictions';
-import { PredictionForm } from './PredictionForm';
 import { History } from './History';
+import { PersonPredictions } from './PersonPredictions';
 
-/** Writing predictions: everyone sees only their own. */
+/** Writing predictions: a card for each person, and one for a general event, with only my own. */
 export function Entry({ me }: { me: string }) {
-  const { items } = useGame();
+  const s = useGame();
   const { t } = useI18n();
-  const countOf = (subject?: string) => items.filter((i) => subjectOf(i) === subject).length;
+  const mine = s.items.filter((i) => i.author === me).sort(byTime);
+  const on = (subject?: string) => mine.filter((i) => subjectOf(i) === subject);
+  const others = without(s.config.players, me);
+  // What I wrote about one who left stays mine, to read and to delete.
+  const gone = new Set(
+    mine.map(subjectOf).filter((p) => p !== undefined && p !== me && !others.includes(p)),
+  );
   return (
     <>
-      <div className="cols write">
-        <div>
-          <Hello me={me} />
-          <h2>{t.newPrediction}</h2>
-          <PredictionForm me={me} />
-          <h2>{t.countsTitle}</h2>
-          <PlayerCounts id="counts" count={countOf}>
-            <span style={{ '--c': GENERAL.color }}>
-              <GeneralAvatar />
-              {t.general} <b>{countOf()}</b>
-            </span>
-          </PlayerCounts>
+      <section className="writing">
+        <h2>{t.predictTitle}</h2>
+        <div className="people" id="list">
+          {[...others, ...gone].map(
+            (p) =>
+              p !== undefined && (
+                <PersonPredictions
+                  key={p}
+                  subject={p}
+                  name={p}
+                  emoji={emojiOf(s, p)}
+                  color={colorOf(s, p)}
+                  items={on(p)}
+                  closed={gone.has(p)}
+                />
+              ),
+          )}
+          <PersonPredictions
+            subject={null}
+            name={t.generalCard}
+            emoji={GENERAL.emoji}
+            color={GENERAL.color}
+            items={on()}
+          />
         </div>
-        <div>
-          <h2>{t.myPredictions}</h2>
-          <p className="muted">{t.secrecy}</p>
-          <MyPredictions me={me} canDelete />
-          <History />
-        </div>
-      </div>
+      </section>
+      <History />
     </>
   );
 }

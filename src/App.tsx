@@ -15,6 +15,7 @@ import { HowDialog } from './sheets/HowDialog';
 import { MeDialog } from './sheets/MeDialog';
 import { SettingsSheet } from './sheets/SettingsSheet';
 import { WordingDialog } from './sheets/WordingDialog';
+import { WriteDialog } from './sheets/WriteDialog';
 import { colorOf, titleOf } from './store/select';
 import { useGame } from './store/store';
 
@@ -60,6 +61,7 @@ export function App() {
           <NudgeBar />
           <CellDialog />
           <BoardDialog />
+          <WriteDialog />
           <WordingDialog />
           <SettingsSheet open={screen === 'settings'} />
           {s.me !== null && <MeDialog me={s.me} open={screen === 'me' && !how} />}

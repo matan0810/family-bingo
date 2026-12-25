@@ -1,6 +1,6 @@
 import { Dialog } from '../components/Dialog';
 import { useI18n } from '../i18n/context';
-import { itemsById } from '../store/select';
+import { itemsById, whoEmoji, whoName } from '../store/select';
 import { closeDialog, useGame } from '../store/store';
 import { WordingForm } from './WordingForm';
 
@@ -13,9 +13,15 @@ export function WordingDialog() {
   return (
     <Dialog
       id="editDlg"
+      className="sheet"
       open={Boolean(item)}
       onClose={closeDialog}
-      title={now?.kind === 'suggest' ? t.suggestTitle : t.editTitle}
+      title={
+        item &&
+        (now.kind === 'suggest'
+          ? t.suggestTitle
+          : `${whoEmoji(s, item)} ${item.about.length ? t.predictOn(whoName(item, t)) : t.predictGeneral}`)
+      }
     >
       {item && <WordingForm key={item.id} kind={now.kind} item={item} />}
     </Dialog>
