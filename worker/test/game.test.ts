@@ -313,6 +313,16 @@ describe('playing', () => {
     await move(f, f.owner, 'play', 'ended');
     expect(await past(f.owner)).toMatchObject([{ title: TITLE, place: 1, n: 1 }]);
     expect(await past(f.admin)).toMatchObject([{ title: TITLE, place: 2, n: 0 }]);
+    // A symbol chosen after the end is the ended game's too; one of the next round is not.
+    const choose = (symbols: string[]) =>
+      as(f.owner, 'POST', `/groups/${f.id}/symbols`, { symbols });
+    expect((await read(await choose(['⛺', '🇮🇱']))).symbols).toEqual(['⛺', '🇮🇱']);
+    expect((await past(f.owner))?.[0]?.symbols).toEqual(['⛺', '🇮🇱']);
+    await move(f, f.owner, 'ended', 'entry');
+    await read(await choose([]));
+    expect((await past(f.owner))?.[0]?.symbols).toEqual(['⛺', '🇮🇱']);
+    for (const bad of [['x'], ['⛺', '⛺'], ['⛺', '🇮🇱', '🚗', '🌲']])
+      expect((await choose(bad)).status).toBe(400);
   });
 
   it('a new card starts one player over, and nobody else', async () => {

@@ -73,3 +73,6 @@ export async function rows(statement: Statement): Promise<Row[]> {
 const fail = (): never => {
   throw new HttpError(500, 'Bad stored data');
 };
+
+/** A trip's symbols, as they are stored: with a space between them. */
+export const symbolsIn = (row: Row): string[] => text(row, 'symbols').split(' ').filter(Boolean);

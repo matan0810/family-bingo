@@ -45,6 +45,7 @@
   overflow-x: auto;
 }
 .stamps li {
+  position: relative;
   flex: none;
   display: grid;
   place-content: center;
@@ -74,6 +75,14 @@
   font-size: 25px;
   font-style: normal;
   line-height: 1.2;
+}
+.stamps em {
+  position: absolute;
+  top: -7px;
+  inset-inline-end: -4px;
+  font-size: 27px;
+  font-style: normal;
+  line-height: 1;
 }
 .stamps b {
   max-width: 74px;
@@ -163,4 +172,51 @@
   .ln:hover {
     background: color-mix(in srgb, var(--ink) 5%, var(--card));
   }
+}
+/* a trip's symbols: scenes, then flags with their names, which not every computer draws */
+.symbols {
+  --c: var(--sun);
+  margin: 12px 0;
+}
+.symbols p {
+  margin: 0 14px 8px;
+}
+.scroll {
+  max-height: 300px;
+  padding-bottom: 6px;
+  overflow-y: auto;
+}
+.symbols .field {
+  width: calc(100% - 28px);
+  margin: 10px 14px 0;
+}
+.symbols .tabs {
+  margin: 0 14px;
+}
+.symbols .emojis {
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  margin-top: 10px;
+}
+.symbols .emojis button {
+  min-height: 44px;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--ink) 5%, var(--card));
+  color: var(--ink);
+}
+.symbols .emojis .on {
+  background: color-mix(in srgb, var(--sun) 40%, var(--card));
+  box-shadow: inset 0 0 0 3px var(--sun);
+}
+.symbols .flags {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.flags button {
+  aspect-ratio: auto;
+  padding: 4px;
+}
+.flags small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
 }

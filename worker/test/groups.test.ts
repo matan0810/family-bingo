@@ -74,6 +74,7 @@ describe('my groups', () => {
     const expected = {
       id: f.id,
       title: TITLE,
+      symbols: [],
       status: 'entry',
       members: f.everyone.map(({ name }, k) => ({ name, ...(!k && { emoji: EMOJIS[5]?.[0] }) })),
       wrote: 0,

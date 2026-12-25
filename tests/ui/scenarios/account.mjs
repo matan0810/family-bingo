@@ -1,7 +1,7 @@
 // UI checks: the account: my passport, the default emoji, how to play
 import { HISTORY, PLAYERS as P, ROLE, SIZE, marksFor } from '../../fixtures.mjs';
 import { EMOJIS } from '../../source.mjs';
-import { ME, check, done, isOpen, scenario, settled } from '../harness.mjs';
+import { ME, check, closeSheet, done, isOpen, scenario, settled, sheet } from '../harness.mjs';
 import { as, checkStage, game, group, inviteTo, open, person, row, visit } from '../server.mjs';
 
 const sums = (p) => p.locator('#passport dd').allTextContents();
@@ -24,6 +24,11 @@ await scenario(async () => {
     'a stamp for each trip that ended, with my place',
     JSON.stringify(places) === JSON.stringify(mine.map((r) => r.place)),
     places,
+  );
+  check(
+    '…and the symbols of the trip',
+    (await p.textContent('.stamps li i')) === HISTORY[0].symbols.replace(' ', ''),
+    await p.textContent('.stamps li i'),
   );
   await p.click('[data-set="how"]');
   check('how to play opens from here', await isOpen(p, 'howDlg'));
@@ -74,4 +79,39 @@ await scenario(async () => {
   check('…unless someone has it', second.emoji === null, second.emoji);
   check('…and nothing is said', !(await second.p.isVisible('#toast.show')));
   await done(second.p);
+});
+
+console.log('— the trip’s symbols');
+await scenario(async () => {
+  const p = await visit({ who: await person('Pia', 'symbols'), path: 'new' });
+  await p.fill('#groupTitle', 'symbols');
+  await p.click('#symbols summary');
+  await p.click('[data-symbol="⛺"]');
+  await p.click('[data-kind="flags"]');
+  await p.fill('#flagSearch', 'יוון');
+  const flags = p.locator('.flags button');
+  check('a flag is found by its country', (await flags.count()) === 1, await flags.count());
+  await p.press('#flagSearch', 'Enter');
+  await flags.first().click();
+  await p.click('[data-kind="scenes"]');
+  await p.click('[data-symbol="🚗"]');
+  check(
+    'three at most: no more to choose, only the chosen to take off',
+    (await p.locator('[data-symbol]:enabled').count()) === 2,
+  );
+  await p.click('button[type="submit"]');
+  await checkStage('the game opens with them', p, 'entry');
+  const kept = () => row("SELECT symbols FROM groups WHERE name = 'symbols'").symbols;
+  check('…kept in order', kept() === '⛺ 🇬🇷 🚗', kept());
+  await sheet(p, 'game');
+  await p.click('#symbols summary');
+  await p.click('[data-symbol="🚗"]');
+  await p.click('[data-symbol="⛺"]');
+  await settled(p);
+  check('its admin changes them, two taps in a row', kept() === '🇬🇷', kept());
+  await closeSheet(p);
+  await p.click('#home');
+  await p.waitForSelector('.pin[data-n="1"]');
+  check('and they stand on the road', (await p.textContent('.pin')) === '🇬🇷');
+  await done(p);
 });

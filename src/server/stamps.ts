@@ -4,6 +4,7 @@ import type { GroupSummary } from '../../shared/view';
 export interface Stamp {
   key: string;
   title: string;
+  symbols: readonly string[];
   at: number;
   /** Null while the results were not uncovered on this device: a stamp must not tell first. */
   place: number | null;
@@ -22,12 +23,13 @@ export function passportOf(
     const last = Math.max(...past.map((game) => game.at));
     const covered = isCovered(group);
     if (group.status === 'play') marks += group.card?.filter(Boolean).length ?? 0;
-    for (const { title, at, place, n } of past) {
+    for (const { title, symbols = [], at, place, n } of past) {
       const hidden = covered && at === last;
       marks += n;
       stamps.push({
         key: `${group.id} ${at}`,
         title,
+        symbols,
         at,
         place: hidden ? null : place,
         won: !hidden && place === 1 && n > 0,

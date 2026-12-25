@@ -88,6 +88,7 @@ export const HISTORY = [
     at: PLAY_AT - 86400,
     size: 3,
     title: TITLE2,
+    symbols: '🏖️ 🇬🇷',
     results: PLAYERS.slice(0, 3).map((p, k) => ({
       p,
       place: k + 1,

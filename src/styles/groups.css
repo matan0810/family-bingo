@@ -146,8 +146,17 @@ h2.mine-title {
   border-radius: 50%;
   background: var(--card);
   box-shadow: var(--shadow);
-  font-size: 32px;
+  font-size: calc(var(--symbol, 32px) * var(--fit, 1));
+  line-height: 1.15;
+  text-align: center;
   transition: scale 0.2s;
+}
+/* a trip of a few symbols fits them all in */
+.pin[data-n='2'] {
+  --fit: 0.72;
+}
+.pin[data-n='3'] {
+  --fit: 0.6;
 }
 .sign {
   display: flex;
@@ -394,7 +403,7 @@ header + main .welcome {
   .pin {
     width: 104px;
     height: 104px;
-    font-size: 50px;
+    --symbol: 50px;
   }
   .car {
     translate: 0 -68px;

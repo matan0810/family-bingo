@@ -1,6 +1,7 @@
 import { can } from '../../shared/capabilities';
 import { GroupDanger } from './GroupDanger';
 import { GroupLog } from './GroupLog';
+import { GroupSymbols } from './GroupSymbols';
 import { GroupTitle } from './GroupTitle';
 import { useView } from './group';
 
@@ -12,6 +13,7 @@ export function AboutGame() {
   return (
     <>
       {can(role, 'settings.write') && <GroupTitle key={view.title} title={view.title} />}
+      {can(role, 'settings.write') && <GroupSymbols symbols={view.symbols} />}
       {can(role, 'audit.read') && <GroupLog view={view} />}
       {can(role, 'group.delete') && <GroupDanger writing={view.status === 'entry'} />}
     </>

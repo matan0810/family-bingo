@@ -18,6 +18,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 - On a computer, the arrows move on the bingo card and holding the space bar marks.
 - After the end, a small card opens in large.
 - My passport, in my account: trips, marks and wins, and a stamp for each trip that ended.
+- Symbols for a trip, up to three: scenes and the flags of all countries. They mark it on the road and
+  on its stamp.
 - A default emoji, in my account, to start every new game with. How to play opens from there too.
 
 ### Changed

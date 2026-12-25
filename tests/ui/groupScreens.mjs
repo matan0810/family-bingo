@@ -10,6 +10,11 @@ for (const name of PLAYERS.slice(4))
   await as(writing.owner, 'POST', `/groups/${writing.id}/names`, { name });
 await predict(writing);
 const playing = await group(FAMILY, TITLE2);
+for (const [g, symbols] of [
+  [writing, ['🏔️', '🇮🇹', '⛷️']],
+  [playing, ['🏖️', '🇬🇷']],
+])
+  await as(g.owner, 'POST', `/groups/${g.id}/symbols`, { symbols });
 await predict(playing);
 await move(playing, 'entry', 'rate');
 await move(playing, 'rate', 'play');
@@ -43,6 +48,14 @@ export const GROUP_SCREENS = [
   ['account', at({ who: owner, path: 'account' }, (p) => p.click('#firstLook summary'))],
   ['home-none', at({ who: stranger })],
   ['home-new', at({ who: stranger, path: 'new' })],
+  ['home-symbols', at({ who: stranger, path: 'new' }, (p) => p.click('#symbols summary'))],
+  [
+    'home-flags',
+    at({ who: stranger, path: 'new' }, async (p) => {
+      await p.click('#symbols summary');
+      await p.click('[data-kind="flags"]');
+    }),
+  ],
   ['group-entry', at({ who: player, group: writing })],
   ['group-play', at({ who: owner, group: playing })],
   ['group-tab-owner', at(owning, (p) => p.click(`[data-member="${player.name}"] summary`))],

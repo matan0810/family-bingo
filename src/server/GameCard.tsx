@@ -36,7 +36,7 @@ interface Props {
 /** One of my games, a stop on the way: its phase, how it stands, my card in small, its people. */
 export function GameCard({ group, onEnter, onNear }: Props) {
   const { t } = useI18n();
-  const { status, title, card } = group;
+  const { status, title, card, symbols = [] } = group;
   const faces = facesOf(group.members);
   const more = faces.length - FACES;
   const cells = card?.length ? card : EMPTY;
@@ -49,8 +49,8 @@ export function GameCard({ group, onEnter, onNear }: Props) {
       data-group={title}
       onPointerEnter={(e) => e.pointerType === 'mouse' && onNear()}
     >
-      <span className="pin" aria-hidden="true">
-        {PINS[status]}
+      <span className="pin" data-n={symbols.length} aria-hidden="true">
+        {symbols.join('\u200b') || PINS[status]}
       </span>
       <div className="sign">
         <div className="about">

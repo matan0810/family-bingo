@@ -18,6 +18,7 @@ import {
   readGroup,
   readGroups,
   setTitle,
+  setSymbols,
 } from './groups';
 import { connectLive, openLive } from './live';
 import {
@@ -65,6 +66,7 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/groups/:id', readGroup],
   ['DELETE', '/groups/:id', deleteGroup],
   ['POST', '/groups/:id/title', setTitle],
+  ['POST', '/groups/:id/symbols', setSymbols],
   ['POST', '/groups/:id/offer', offerGroup],
   ['POST', '/groups/:id/owner', acceptGroup],
   ['GET', '/groups/:id/audit', readAudit],

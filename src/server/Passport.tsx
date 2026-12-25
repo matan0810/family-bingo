@@ -1,14 +1,20 @@
 import type { GroupSummary } from '../../shared/view';
 import { useI18n } from '../i18n/context';
-import { passportOf } from './stamps';
+import { passportOf, type Stamp } from './stamps';
 import { isWaiting } from './waiting';
 
 const MEDALS = ['🏆', '🥈', '🥉'];
+/** For the place, beside the trip's own symbols; first with nothing marked is no win. */
+const medalOf = ({ place, won }: Stamp) => {
+  if (place === null) return '🥁';
+  return place > 1 || won ? MEDALS[place - 1] : undefined;
+};
 
 /** My trips: how many, what I marked and won, and a stamp for each that ended. */
 export function Passport({ groups }: { groups: readonly GroupSummary[] }) {
   const { t } = useI18n();
-  const { stamps, ...sums } = passportOf(groups, isWaiting);
+  const { stamps: all, ...sums } = passportOf(groups, isWaiting);
+  const stamps = all.map((stamp) => ({ ...stamp, medal: medalOf(stamp) }));
   const counts = [
     [sums.trips, t.passport.trips],
     [sums.marks, t.passport.marks],
@@ -27,11 +33,10 @@ export function Passport({ groups }: { groups: readonly GroupSummary[] }) {
       </dl>
       {stamps.length ? (
         <ul className="stamps" tabIndex={0} aria-label={t.passport.stamps}>
-          {stamps.map(({ key, title, place, won }) => (
+          {stamps.map(({ key, title, symbols, place, won, medal }) => (
             <li key={key} data-place={place ?? ''} className={won ? 'won' : undefined}>
-              <i aria-hidden="true">
-                {place === null ? '🥁' : won ? MEDALS[0] : (MEDALS[place - 1] ?? '🚗')}
-              </i>
+              <i aria-hidden="true">{symbols.join('') || '🚗'}</i>
+              {medal && <em aria-hidden="true">{medal}</em>}
               <b dir="auto">{title}</b>
               <span>{place === null ? t.passport.covered : t.passport.place(place)}</span>
             </li>

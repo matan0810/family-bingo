@@ -15,7 +15,7 @@ import { json, refuse } from './http';
 import { notify } from './live';
 import { hit } from './rate';
 import { userOf } from './session';
-import { first, int, known, maybe, text, type Sql, type Statement } from './sql';
+import { first, int, known, maybe, text, type Sql, type Statement, symbolsIn } from './sql';
 import { viewOf } from './view';
 
 // Who asks, whether they may, and the one way a group is changed.
@@ -32,6 +32,7 @@ export interface Who {
     size: number | null;
     win: Win;
     ceremony: Ceremony;
+    symbols: string[];
     startedAt: number | null;
     offeredTo: string | null;
   };
@@ -42,7 +43,7 @@ export async function memberOf(env: Env, user: string, groupId: string): Promise
   const row = ID.test(groupId)
     ? await first(
         env.DB.prepare(
-          `SELECT m.id, m.role, g.name, g.version, g.status, g.size, g.win, g.ceremony,
+          `SELECT m.id, m.role, g.name, g.version, g.status, g.size, g.win, g.ceremony, g.symbols,
                   g.started_at, g.offered_to
              FROM members m JOIN groups g ON g.id = m.group_id
             WHERE m.group_id = ?1 AND m.user = ?2`,
@@ -62,6 +63,7 @@ export async function memberOf(env: Env, user: string, groupId: string): Promise
       size: maybe(row, 'size', int),
       win: known(row, 'win', WINS),
       ceremony: known(row, 'ceremony', CEREMONIES),
+      symbols: symbolsIn(row),
       startedAt: maybe(row, 'started_at', int),
       offeredTo: maybe(row, 'offered_to', text),
     },

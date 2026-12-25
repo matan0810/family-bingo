@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MAX_LENGTH } from '../../shared/game/config';
 import { MiniCard } from '../components/MiniCard';
+import { SymbolPicker } from '../components/SymbolPicker';
 import { useI18n } from '../i18n/context';
 import { open, replace } from '../router/route';
 import { createGroup } from './account';
@@ -12,10 +13,11 @@ export function NewGroup() {
   const known = useAccount()?.name ?? '';
   const [title, setTitle] = useState('');
   const [name, setName] = useState(known.slice(0, MAX_LENGTH.name));
+  const [symbols, setSymbols] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const create = async () => {
     setBusy(true);
-    if (await createGroup(title.trim(), name.trim())) {
+    if (await createGroup(title.trim(), name.trim(), symbols)) {
       replace('');
       open('game');
       open('settings/people');
@@ -47,6 +49,7 @@ export function NewGroup() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
+        <SymbolPicker chosen={symbols} onChange={setSymbols} />
         <label className="label" htmlFor="groupName">
           {t.group.myName}
         </label>

@@ -3,6 +3,7 @@ import { isAudit, type AuditEntry } from '../../shared/audit';
 import { ROLES } from '../../shared/capabilities';
 import { bool, isRecord, list, num, shape, str, type Read } from '../../shared/check';
 import { CEREMONIES, STATUSES, WINS } from '../../shared/game/config';
+import { MAX_SYMBOLS } from '../../shared/game/symbols';
 import { ID } from '../../shared/ids';
 import { oneOf } from '../../shared/requests';
 import type {
@@ -20,6 +21,7 @@ import type {
 const OPEN = { open: true };
 const id = str({ max: 22, pattern: ID });
 const text = str({ max: 1000 });
+const symbols = list(text, { max: MAX_SYMBOLS });
 const count = num({ min: 0, int: true });
 const time = num({ min: 0, max: 1e14 });
 const yes: Read<true> = oneOf([true]);
@@ -124,12 +126,13 @@ const group = shape<GroupView>(
   {
     id,
     title: text,
+    // A copy saved by 0.6.0 has none.
+    symbols: (value, path) => symbols(value ?? [], path),
     version: count,
     me: id,
     members: list(member),
     status: oneOf(STATUSES),
     win: oneOf(WINS),
-    // A copy saved by 0.6.0 has none.
     ceremony: (value, path) => oneOf(CEREMONIES)(value ?? CEREMONIES[0], path),
     counts: shape<GroupView['counts']>({ about: record(count), general: count }, {}, OPEN),
     predictions: list(prediction),
@@ -146,6 +149,7 @@ const summary = shape<GroupSummary>(
     members: list(shape<GroupSummary['members'][number]>({ name: text }, { emoji: text }, OPEN)),
   },
   {
+    symbols,
     wrote: count,
     startedAt: time,
     card: list(bool),
@@ -153,7 +157,7 @@ const summary = shape<GroupSummary>(
     past: list(
       shape<NonNullable<GroupSummary['past']>[number]>(
         { title: text, at: time, place: count, n: count },
-        {},
+        { symbols },
         OPEN,
       ),
     ),

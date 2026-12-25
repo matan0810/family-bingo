@@ -214,6 +214,13 @@ export const he = {
   howPlain: 'איך משחקים?',
   firstLook: 'אימוג׳י ברירת מחדל',
   firstLookNone: 'ללא',
+  symbols: {
+    label: 'סמל הטיול',
+    none: 'ללא',
+    kinds: { scenes: '🏕️ סמלים', flags: '🏁 דגלים' },
+    note: (n: number) => `עד ${n} סמלים. לחיצה נוספת מסירה.`,
+    search: 'חיפוש דגל לפי מדינה',
+  },
   passport: {
     title: 'הדרכון שלי',
     trips: 'טיולים',
@@ -221,7 +228,7 @@ export const he = {
     wins: 'ניצחונות',
     stamps: 'החותמות שלי',
     place: (n: number) => `מקום ${n}`,
-    covered: 'מחכה לגילוי',
+    covered: 'עוד לא גילית',
     none: 'החותמת הראשונה מגיעה בסוף הטיול 🏁',
   },
 

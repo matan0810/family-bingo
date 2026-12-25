@@ -28,8 +28,14 @@ export async function fetchGroups(): Promise<GroupSummary[] | Why> {
 export const savedGroups = () =>
   readStored<GroupSummary[] | null>(readSaved(SAVED.groups), null, readGroups);
 
-export async function createGroup(title: string, name: string): Promise<boolean> {
-  const answer = await call('POST', '/groups', { body: { title, name } });
+export async function createGroup(
+  title: string,
+  name: string,
+  symbols: string[],
+): Promise<boolean> {
+  const answer = await call('POST', '/groups', {
+    body: { title, name, ...(symbols.length > 0 && { symbols }) },
+  });
   if (!answer.ok) {
     toast(refusalText(answer.why));
     return false;

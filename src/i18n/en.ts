@@ -202,6 +202,13 @@ export const en: Strings = {
   howPlain: 'How to play',
   firstLook: 'Default emoji',
   firstLookNone: 'None',
+  symbols: {
+    label: 'Trip symbols',
+    none: 'None',
+    kinds: { scenes: '🏕️ Symbols', flags: '🏁 Flags' },
+    note: (n) => `Up to ${n}. Tap one again to remove it.`,
+    search: 'Find a flag by country',
+  },
   passport: {
     title: 'My passport',
     trips: 'Trips',
@@ -209,7 +216,7 @@ export const en: Strings = {
     wins: 'Wins',
     stamps: 'My stamps',
     place: (n) => `Place ${n}`,
-    covered: 'Not uncovered yet',
+    covered: 'Not seen yet',
     none: 'The first stamp comes when a trip ends 🏁',
   },
 

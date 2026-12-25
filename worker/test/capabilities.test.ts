@@ -13,6 +13,7 @@ const NEEDS: Record<string, Action> = {
   'GET /groups/:id': 'group.read',
   'DELETE /groups/:id': 'group.delete',
   'POST /groups/:id/title': 'settings.write',
+  'POST /groups/:id/symbols': 'settings.write',
   'POST /groups/:id/offer': 'group.handover',
   'GET /groups/:id/audit': 'audit.read',
   'GET /groups/:id/export': 'group.export',

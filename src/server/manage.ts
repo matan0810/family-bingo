@@ -11,6 +11,7 @@ import { keepInvite, parseInvite } from './invites';
 import { readLog } from './read';
 
 export const setTitle = (title: string) => send('POST', '/title', { title });
+export const setSymbols = (symbols: string[]) => send('POST', '/symbols', { symbols });
 export const addName = (name: string) => send('POST', '/names', { name });
 
 export function setAdmin(m: MemberView, admin: boolean) {

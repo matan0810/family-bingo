@@ -231,11 +231,12 @@ export async function game({
   if (more.past)
     for (const past of HISTORY)
       run(
-        'INSERT INTO past_games VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO past_games VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         ...[key('h'), g.id, past.at * 1000, past.title, past.size],
         ...[past.results, past.prophets].map((all) =>
           JSON.stringify(all.map((r) => ({ ...r, p: who[r.p].id }))),
         ),
+        past.symbols,
       );
   run(
     'UPDATE groups SET status = ?, size = ?, win = ?, ceremony = ?, started_at = ? WHERE id = ?',

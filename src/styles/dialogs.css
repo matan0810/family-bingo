@@ -105,7 +105,7 @@ dialog h3 {
 .tabs button:active {
   transform: none;
 }
-.tabs button[aria-selected='true'] {
+.tabs :is([aria-selected='true'], [aria-pressed='true']) {
   background: var(--card);
   color: var(--ink);
   box-shadow: 0 1px 4px rgb(0 0 0 / 15%);

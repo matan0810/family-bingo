@@ -182,6 +182,7 @@ export async function viewOf(sql: Sql, who: Who): Promise<GroupView> {
   const view: GroupView = {
     id: group.id,
     title: group.title,
+    symbols: group.symbols,
     version: group.version,
     me,
     members,

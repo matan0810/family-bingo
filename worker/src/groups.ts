@@ -4,7 +4,13 @@ import { scoreRows, winnersOf } from '../../shared/game/logic';
 import { marksOf } from '../../shared/game/marks';
 import { newId, newSecret } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
-import { readConfirm, readCreateGroup, readOffer, readTitle } from '../../shared/requests';
+import {
+  readConfirm,
+  readCreateGroup,
+  readOffer,
+  readSymbols,
+  readTitle,
+} from '../../shared/requests';
 import type { GroupSummary } from '../../shared/view';
 import { answer, audit, change, memberOf, reader, writer, type Who } from './change';
 import type { Env } from './env';
@@ -13,7 +19,7 @@ import { notify } from './live';
 import { keyed } from './pepper';
 import { address, hit } from './rate';
 import { userOf } from './session';
-import { first, int, known, maybe, rows, text, type Row } from './sql';
+import { first, int, known, maybe, rows, text, type Row, symbolsIn } from './sql';
 import { cardsOf, pastGame, viewOf } from './view';
 
 // A group as a whole: opening it, its title, handing it over, its log, its export, its end.
@@ -30,7 +36,7 @@ export async function newInvite(env: Env) {
 export async function createGroup(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
   await hit(env, 'create', address(request), LIMITS.groupsPerAddressPerDay, DAY);
-  const { title, name } = await readBody(request, readCreateGroup);
+  const { title, name, symbols = [] } = await readBody(request, readCreateGroup);
   const counts = await first(
     env.DB.prepare(
       `SELECT (SELECT COUNT(*) FROM groups) AS total,
@@ -43,8 +49,8 @@ export async function createGroup(request: Request, env: Env): Promise<Response>
   const { invite, hash } = await newInvite(env);
   await env.DB.batch([
     env.DB.prepare(
-      'INSERT INTO groups (id, name, invite_hash, created_at) VALUES (?1, ?2, ?3, ?4)',
-    ).bind(groupId, title, hash, now),
+      'INSERT INTO groups (id, name, invite_hash, created_at, symbols) VALUES (?1, ?2, ?3, ?4, ?5)',
+    ).bind(groupId, title, hash, now, symbols.join(' ')),
     env.DB.prepare(
       `INSERT INTO members (id, group_id, user, name, role, joined_at)
          VALUES (?1, ?2, ?3, ?4, 'owner', ?5)`,
@@ -60,7 +66,7 @@ export async function readGroups(request: Request, env: Env): Promise<Response> 
   const [found, dealt, past] = await Promise.all([
     rows(
       env.DB.prepare(
-        `SELECT g.id, g.name AS title, g.status, g.size, g.win, g.started_at, mine.id AS me, m.id AS member,
+        `SELECT g.id, g.name AS title, g.status, g.size, g.win, g.started_at, g.symbols, mine.id AS me, m.id AS member,
                 m.name, m.emoji,
                 CASE WHEN m.id = mine.id
                   THEN (SELECT COUNT(*) FROM predictions p WHERE p.author = m.id) END AS wrote
@@ -102,7 +108,7 @@ export async function readGroups(request: Request, env: Env): Promise<Response> 
 function myPart(row: Row) {
   const { title, at, results } = pastGame(row);
   const mine = results.find((r) => r.p === row.me);
-  return mine ? [{ title, at, place: mine.place, n: mine.n }] : [];
+  return mine ? [{ title, symbols: symbolsIn(row), at, place: mine.place, n: mine.n }] : [];
 }
 
 /** One of them, from a row for each of its people. */
@@ -118,6 +124,7 @@ function summaryOf(
   const summary: GroupSummary = {
     id,
     title: text(group, 'title'),
+    symbols: symbolsIn(group),
     status: known(group, 'status', STATUSES),
     members: people.map((row) => ({
       name: text(row, 'name'),
@@ -153,6 +160,21 @@ export async function setTitle(request: Request, env: Env, groupId: string): Pro
   const { title } = await readBody(request, readTitle);
   await change(env, who, { log: ['group.title'] }, [
     env.DB.prepare('UPDATE groups SET name = ?1 WHERE id = ?2').bind(title, groupId),
+  ]);
+  return answer(env, who);
+}
+
+/** POST /groups/:id/symbols {symbols}: in any phase; after the end, for the game that ended too. */
+export async function setSymbols(request: Request, env: Env, groupId: string): Promise<Response> {
+  const who = await writer(request, env, groupId, 'settings.write');
+  const symbols = (await readBody(request, readSymbols)).symbols.join(' ');
+  await change(env, who, {}, [
+    env.DB.prepare('UPDATE groups SET symbols = ?1 WHERE id = ?2').bind(symbols, groupId),
+    env.DB.prepare(
+      `UPDATE past_games SET symbols = ?1 WHERE id =
+         (SELECT p.id FROM past_games p JOIN groups g ON g.id = p.group_id
+           WHERE g.id = ?2 AND g.status = 'ended' ORDER BY p.ended_at DESC, p.id LIMIT 1)`,
+    ).bind(symbols, groupId),
   ]);
   return answer(env, who);
 }

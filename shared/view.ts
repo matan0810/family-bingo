@@ -9,6 +9,8 @@ import type { PastResult, Prophet } from './game/types.ts';
 export interface GroupView {
   id: string;
   title: string;
+  /** The emojis that stand for the trip. */
+  symbols: string[];
   version: number;
   me: string;
   members: MemberView[];
@@ -91,6 +93,7 @@ export interface PastGameView {
 export interface GroupSummary {
   id: string;
   title: string;
+  symbols?: string[];
   status: Status;
   members: { name: string; emoji?: string }[];
   /** How many predictions this person wrote. */
@@ -102,7 +105,7 @@ export interface GroupSummary {
   /** …and who is first, by name; nobody until something is marked. */
   first?: string[];
   /** This person's part in the group's finished games. */
-  past?: { title: string; at: number; place: number; n: number }[];
+  past?: { title: string; symbols?: string[]; at: number; place: number; n: number }[];
 }
 
 /** What an invite shows before joining (`GET /groups/:id/invite`). */
