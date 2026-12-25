@@ -20,6 +20,8 @@ export const SAVED = {
   /** The group on screen, and how it last looked: shown while there is no reception. */
   group: saved('group'),
   view: saved('view'),
+  /** My games, as the home screen showed them last. */
+  groups: saved('groups'),
   /** The invites to the groups opened here: the server keeps only their hashes. */
   invites: saved('invites'),
   /** An invite that was opened here and not answered yet. */

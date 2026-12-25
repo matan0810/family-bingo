@@ -8,13 +8,27 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Added
+
+- A home screen, my games, with how each stands: its phase, my card in small and who is first. Every
+  game has a way back to it.
+- Sharing the results: one button makes a picture of the winning card and the places, and opens the
+  phone's own sharing. It is made on the device, with no prediction's words.
+
 ### Changed
 
+- The results: the winning card, large, then everyone's in small, the moments of the trip, and the
+  rest folded.
+- The settings are the game's alone, in two tabs, the game and its players. The look, the language
+  and the account moved to the home screen.
+- "A new game" after the end is now "a new round": a quiet button that says what is kept.
+- A game is called a game everywhere, no longer a group.
 - Freeing a name, for someone who lost their Google account, moved from the bottom of the admin's
-  tab to the ⋯ by the name, in the group's tab.
+  tab to the ⋯ by the name, in the players' tab.
 
 ### Removed
 
+- The game's own welcome screen, from the logo: the home screen took its place.
 - Firebase, the first game's home: its code, its rules, their tests and the import. What it left
   on a device is deleted at the next visit.
 

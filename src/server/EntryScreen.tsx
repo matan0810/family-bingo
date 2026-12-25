@@ -1,8 +1,7 @@
 import { useI18n } from '../i18n/context';
 import { Loading } from '../screens/Waiting';
-import { Welcome } from '../screens/Welcome';
 import { useGame } from '../store/store';
-import { GroupsScreen } from './GroupsScreen';
+import { HomeScreen } from './HomeScreen';
 import { JoinScreen } from './JoinScreen';
 import { SignedScreen } from './SignedScreen';
 import { SignInScreen } from './SignInScreen';
@@ -18,10 +17,8 @@ export function EntryScreen({ stage }: { stage: EntryStage }) {
       return <SignedScreen />;
     case 'join':
       return <JoinScreen />;
-    case 'groups':
-      return <GroupsScreen />;
-    case 'welcome':
-      return <Welcome />;
+    case 'home':
+      return <HomeScreen />;
     default:
       // It goes on trying by itself (live.ts).
       return offline ? <p className="panel">{t.group.refused.none}</p> : <Loading />;

@@ -135,7 +135,7 @@ dialog h3 {
   font-size: 13px;
   margin: 0;
 }
-/* the admin tab: the one next step stands out, the rest folds away */
+/* the game's tab: the one next step stands out, the rest folds away */
 .next {
   margin: 12px 0;
   padding: 4px 14px 14px;

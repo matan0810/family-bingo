@@ -1,0 +1,206 @@
+/* the end: cards in small (components/Board.tsx), sized by --w; --u is their unit */
+.board {
+  --u: calc(var(--w) / (var(--n) * 8 + 2.1));
+  display: grid;
+  grid-template-columns: repeat(var(--n), calc(var(--u) * 7));
+  grid-auto-rows: calc(var(--u) * 7);
+  gap: var(--u);
+  width: fit-content;
+  padding: calc(var(--u) * 1.3);
+  border: calc(var(--u) * 0.26) solid color-mix(in srgb, var(--c) 45%, var(--line));
+  border-radius: calc(var(--u) * 3);
+  background: color-mix(in srgb, var(--c) 18%, var(--card));
+}
+.board span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: calc(var(--u) * 0.24) solid var(--line);
+  border-radius: calc(var(--u) * 1.9);
+  background: var(--card);
+  font-size: calc(var(--u) * 3.7);
+  line-height: 1;
+}
+.board i {
+  font-style: normal;
+}
+.board span:not(.on) i {
+  opacity: 0.3;
+  filter: grayscale(0.7);
+}
+.board .on {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 22%, var(--card));
+  box-shadow: 0 calc(var(--u) * 0.36) 0 color-mix(in srgb, var(--c) 60%, #000);
+}
+.board .line {
+  border-color: var(--sun);
+  background: color-mix(in srgb, var(--sun) 34%, var(--card));
+}
+.board .on::after {
+  content: '✓';
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--u) * -0.8);
+  inset-inline-end: calc(var(--u) * -0.8);
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 2.5);
+  height: calc(var(--u) * 2.5);
+  border: calc(var(--u) * 0.24) solid var(--card);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 85%, #000);
+  color: var(--on-hot);
+  font: 800 calc(var(--u) * 1.4) / 1 var(--font);
+}
+/* the winning card, or the cards of those who share the first place */
+.podium {
+  --w: 256px;
+  text-align: center;
+}
+.podium[data-winners='2'] {
+  --w: 164px;
+}
+.podium:is([data-winners='3'], [data-winners='4']) {
+  --w: 112px;
+}
+.won {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+}
+.wcard {
+  position: relative;
+  margin-top: calc(var(--w) * 0.26);
+  rotate: -5deg;
+}
+.wcard .board {
+  box-shadow:
+    0 calc(var(--u) * 0.8) 0 color-mix(in srgb, var(--c) 55%, var(--line)),
+    0 calc(var(--u) * 1.6) calc(var(--u) * 4) rgb(38 33 61 / 18%);
+}
+.wcard .on {
+  animation: stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) calc(0.25s + var(--k) * 0.12s) backwards;
+}
+.wcard > .av {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--w) * -0.25);
+  left: calc(50% - var(--w) * 0.17);
+  width: calc(var(--w) * 0.34);
+  height: calc(var(--w) * 0.34);
+  box-shadow: inset 0 0 0 calc(var(--w) * 0.018) var(--c);
+  background: color-mix(in srgb, var(--c) 24%, var(--card));
+  font-size: calc(var(--w) * 0.19);
+  rotate: 5deg;
+}
+.shout {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--w) * 0.04);
+  left: calc(var(--w) * -0.1);
+  padding: 0.18em 0.7em;
+  border-radius: 0.6em;
+  background: color-mix(in srgb, var(--hot) 74%, #000);
+  color: var(--on-hot);
+  font: 400 calc(var(--w) * 0.1) / 1.35 var(--display);
+  box-shadow: 0 0.16em 0 color-mix(in srgb, var(--hot) 48%, #000);
+  rotate: -13deg;
+}
+.podium .wtitle {
+  margin: 28px 0 18px;
+}
+/* everyone else's */
+.everyone {
+  --w: 92px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.everyone li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 111px;
+  margin: 0;
+  padding: 12px 6px 6px;
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.everyone .name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+}
+.everyone .av {
+  font-size: 14px;
+}
+.everyone b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 18px/1.2 var(--display);
+}
+.num {
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  inset-inline-start: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  border: 3px solid var(--card);
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--card);
+  font: 400 17px/1 var(--display);
+}
+.num:is([data-place='2'], [data-place='3']) {
+  background: var(--sun);
+  color: var(--on-sun);
+}
+.award .av {
+  margin-inline-start: auto;
+  font-size: 20px;
+}
+/* a new round, under the results that are kept */
+.round .step {
+  font: 400 20px/1.3 var(--display);
+}
+.round {
+  margin-bottom: 26px;
+}
+.round hr {
+  margin: 18px 0;
+  border: 0;
+  border-top: 2px solid var(--line);
+}
+.round p {
+  margin: 4px 0 14px;
+}
+.round button {
+  min-height: 44px;
+}
+@media (min-width: 900px) {
+  .cols.ended {
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: 48px;
+  }
+  .podium {
+    --w: 320px;
+  }
+  .podium[data-winners='2'] {
+    --w: 186px;
+  }
+}

@@ -25,7 +25,7 @@ const at = (options, then) => async (ctx) => {
 const owning = {
   who: owner,
   group: writing,
-  path: 'settings/game',
+  path: 'settings/people',
   saved: { 'family-bingo:invites': JSON.stringify({ [writing.id]: writing.invite }) },
 };
 export const GROUP_SCREENS = [
@@ -39,17 +39,16 @@ export const GROUP_SCREENS = [
   ],
   ['join-started', at({ who: stranger, path: inviteTo(playing) })],
   ['join-wrong', at({ path: 'join' })],
-  ['groups', at({ who: owner, path: 'groups' })],
-  ['account', at({ who: owner, path: 'groups/account' }, (p) => p.click('#accountDanger summary'))],
-  ['groups-none', at({ who: stranger })],
-  ['groups-new', at({ who: stranger, path: 'groups/new' })],
+  ['home', at({ who: owner })],
+  ['account', at({ who: owner, path: 'account' }, (p) => p.click('#accountDanger summary'))],
+  ['home-none', at({ who: stranger })],
+  ['home-new', at({ who: stranger, path: 'new' })],
   ['group-entry', at({ who: player, group: writing })],
   ['group-play', at({ who: owner, group: playing })],
-  ['group-me', at({ who: player, group: writing, path: 'settings/me' })],
   ['group-tab-owner', at(owning, (p) => p.click(`[data-member="${player.name}"] summary`))],
   [
     'group-tab-rare',
-    at(owning, async (p) => {
+    at({ ...owning, path: 'settings/game' }, async (p) => {
       await p.click('#grpLog summary');
       await p.waitForSelector('.log li');
       await p.click('#grpDanger summary');
@@ -58,7 +57,7 @@ export const GROUP_SCREENS = [
   [
     'group-tab-player',
     at({ who: player, group: writing }, async (p) => {
-      await sheet(p, 'game');
+      await sheet(p, 'people');
     }),
   ],
 ];

@@ -5,7 +5,7 @@ import { close, open, replace } from '../router/route';
 import { createGroup } from './account';
 import { useAccount } from './session';
 
-/** A group of my own. From here straight to its settings, where the invite is. */
+/** A game of my own. From here straight to its people, where the invite is. */
 export function NewGroup() {
   const { t } = useI18n();
   const known = useAccount()?.name ?? '';
@@ -16,7 +16,8 @@ export function NewGroup() {
     setBusy(true);
     if (await createGroup(title.trim(), name.trim())) {
       replace('');
-      open('settings/game');
+      open('game');
+      open('settings/people');
     } else setBusy(false);
   };
   return (

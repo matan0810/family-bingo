@@ -13,7 +13,6 @@ const fold =
 const { player } = ROLE;
 /** The game's own: a name, the phase, and as open() takes them. */
 const GAME = [
-  ['welcome', 'entry', { path: 'welcome' }],
   ['entry', 'entry', { past: true }],
   ['rate', 'rate', { suggested: true }],
   ['rate-player', 'rate', { me: player }],
@@ -42,11 +41,11 @@ const GAME = [
   ],
   ['wording', 'entry', {}, (p) => p.click('[data-edit] >> nth=0')],
   ['emoji', 'entry', {}, (p) => p.click('.hello .av')],
-  ['settings-me', 'entry', { path: 'settings/me' }],
-  ['settings-admin-entry', 'entry', { path: 'settings/admin' }],
-  ['settings-admin-rate', 'rate', { path: 'settings/admin' }, fold('pool', 'tune')],
-  ['settings-admin-play', 'play', { path: 'settings/admin' }, fold('cards', 'danger')],
-  ['settings-admin-ended', 'ended', { path: 'settings/admin' }],
+  ['settings-player', 'play', { me: player, path: 'settings/people' }],
+  ['settings-game-entry', 'entry', { path: 'settings/game' }],
+  ['settings-game-rate', 'rate', { path: 'settings/game' }, fold('pool', 'tune')],
+  ['settings-game-play', 'play', { path: 'settings/game' }, fold('cards', 'danger')],
+  ['settings-game-ended', 'ended', { path: 'settings/game' }],
 ];
 const SCREENS = [
   ...GAME.map(([name, status, options, then]) => [

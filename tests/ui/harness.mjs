@@ -137,8 +137,8 @@ export const done = async (p) => {
 };
 
 export const isOpen = (p, id) => p.evaluate((id) => document.getElementById(id).open, id);
-/** The settings sheet (⚙️ by the name), on one of its tabs: me, admin (admins) or game (the group). */
-export async function sheet(p, tab = 'me') {
+/** The settings sheet (⚙️), on one of its tabs: game (for admins) or people. */
+export async function sheet(p, tab = 'people') {
   if (!(await isOpen(p, 'setDlg'))) await p.click('#who');
   if (await p.isVisible(`[data-tab="${tab}"]`)) await p.click(`[data-tab="${tab}"]`);
   await settled(p);

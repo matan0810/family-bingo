@@ -1,4 +1,5 @@
 // UI checks: "also on your card" and the end-of-game summary
+import { readFileSync } from 'node:fs';
 import {
   PLAYERS as P,
   ROLE,
@@ -9,7 +10,7 @@ import {
   marksFor,
   nudgeFor,
 } from '../../fixtures.mjs';
-import { ME, check, done, scenario, settled } from '../harness.mjs';
+import { ME, check, devices, done, scenario, settled } from '../harness.mjs';
 import { as, cardOf, open } from '../server.mjs';
 
 const isMarked = (g, id) => cardOf(g, ME).find((c) => c.id === id).at !== null;
@@ -76,7 +77,40 @@ await scenario(async () => {
   );
   check(
     'the summary sits in collapsed sections',
-    !(await p.isVisible('#reveal')) && !(await p.isVisible('#journal')),
+    !(await p.isVisible('#prophets')) &&
+      !(await p.isVisible('#reveal')) &&
+      !(await p.isVisible('#journal')),
   );
+  await done(p);
+});
+// The picture that is shared: a file on a computer, the phone's own sharing on a phone.
+await scenario(async () => {
+  const p = await open('ended', { ctx: { viewport: { width: 1280, height: 800 } } });
+  const [file] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="share"]')]);
+  const png = readFileSync(await file.path());
+  check(
+    'on a computer the results are saved as a picture',
+    file.suggestedFilename().endsWith('.png') &&
+      png.readUInt32BE(16) === 1080 &&
+      png.readUInt32BE(20) === 1350,
+  );
+  if (process.env.SHOTS) await file.saveAs(`${process.env.SHOTS}/shared.png`);
+  await done(p);
+});
+await scenario(async () => {
+  const p = await open('ended', { ctx: devices['Pixel 7'] });
+  await p.evaluate(() => {
+    navigator.canShare = () => true;
+    navigator.share = async ({ files }) => {
+      window.SHARED = files.map((f) => [f.type, f.size > 0]);
+      throw new DOMException('closed', 'AbortError');
+    };
+  });
+  await p.click('[data-act="share"]');
+  await p.waitForFunction(() => window.SHARED);
+  const shared = await p.evaluate(() => window.SHARED);
+  check('on a phone they go to its own sharing', String(shared) === 'image/png,true', shared);
+  await settled(p);
+  check('…and closing it is no failure', !(await p.isVisible('#toast.show')));
   await done(p);
 });

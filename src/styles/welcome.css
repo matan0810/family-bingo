@@ -1,7 +1,4 @@
 /* welcome screen */
-body.intro header {
-  display: none;
-}
 .welcome {
   min-height: calc(100vh - 60px);
   display: flex;
@@ -113,11 +110,6 @@ body.intro header {
   from {
     opacity: 0;
     transform: scale(0) rotate(-40deg);
-  }
-}
-@keyframes bob {
-  50% {
-    transform: translateY(-4px) rotate(12deg);
   }
 }
 @keyframes rise {

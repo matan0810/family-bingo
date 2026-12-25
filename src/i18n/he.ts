@@ -9,7 +9,7 @@ export const he = {
   brand: 'בינגו משפחתי',
   loading: 'טוען…',
   close: 'סגירה',
-  toWelcome: 'למסך הפתיחה',
+  home: 'הבית',
   phase: {
     entry: '🔮 שלב הניחושים',
     rate: '⭐ שלב הדירוג',
@@ -33,7 +33,6 @@ export const he = {
   bingoShout: 'בינגו!',
   welcomeGuess: 'מנחשים מה יקרה בטיול 🔮',
   welcomeMark: 'ומסמנים כשזה קורה ✅',
-  letsGo: 'יאללה! 🚀',
   hello: (p: string) => `היי ${p}! 👋`,
   chooseEmoji: 'בחירת אימוג׳י',
 
@@ -106,16 +105,23 @@ export const he = {
   someoneBingo: (who: string, wins: boolean) => `${who}: בינגו! ${wins ? '🏆' : '🎉'}`,
 
   // The end
-  winners: (who: string) => `🏆 במקום הראשון: ${who} 🏆`,
-  results: '🏆 התוצאות',
-  myCard: '🃏 הכרטיס שלי',
+  winners: (players: readonly string[]) =>
+    `${new Intl.ListFormat('he', { type: 'conjunction' }).format(players)} על הפסגה!`,
+  nobodyWon: 'המשחק נגמר',
+  shareResults: 'שיתוף התוצאות 📤',
+  pictureSaved: '📤 התמונה נשמרה במחשב',
+  pictureFailed: '⚠️ התמונה לא נוצרה. מנסים שוב?',
+  everyone: '🃏 הכרטיסים של כולם',
+  myCard: '👀 הכרטיס שלי, עם הניחושים',
   prophets: '🔮 נביאי המשפחה',
   prophetsNote: 'נקודה לכותב על כל ניחוש שלו שהתגשם.',
-  awards: '🏅 פרסים',
+  awards: '🏅 הרגעים של הטיול',
   noAwards: 'אף ניחוש לא סומן הפעם 🤷',
   fastest: 'הכי מהר',
   fastestNote: (who: string, mins: number | null) =>
     `סימון ראשון: ${who}${mins === null ? '' : `, ${mins === 1 ? 'דקה' : `${mins} דקות`} אחרי ההתחלה`}`,
+  seer: 'הכי הרבה ניחושים שהתגשמו',
+  seerNote: (who: string, n: number) => `${who}: ${n === 1 ? 'ניחוש אחד' : `${n} ניחושים`}`,
   crowd: 'קרה אצל הכי הרבה',
   crowdNote: (n: number, emojis: string) => `${n} שחקנים סימנו: ${emojis}`,
   predictable: 'הכי צפוי',
@@ -162,7 +168,7 @@ export const he = {
 
   // The settings sheet
   settings: 'הגדרות',
-  tabs: { me: '👤 שלי', admin: '🛠️ ניהול', game: '👥 קבוצה' },
+  tabs: { game: '🎲 המשחק', people: '👥 המשתתפים' },
   chooseEmojiTitle: '🎨 בחרו אימוג׳י',
   changeEmoji: '🎨 שינוי אימוג׳י',
   install: '📲 התקנה בטלפון',
@@ -231,9 +237,11 @@ export const he = {
   newCardShort: (p: string, cells: number) =>
     `אין מספיק ניחושים לכרטיס חדש של ${p} (צריך ${cells})`,
   newCardDone: (p: string) => `🎲 ל־${p} יש כרטיס חדש`,
-  endedNext: 'התוצאות נשמרו בהיסטוריה',
-  newGame: '🔄 משחק חדש',
-  newGameAsk: 'להתחיל משחק חדש? הניחושים והדירוגים נשמרים.',
+  endedNext: 'התוצאות שמורות בהיסטוריה.',
+  newGameTitle: 'עוד סיבוב עם אותם אנשים?',
+  newGameNote: 'הניחושים והדירוגים נשארים, אפשר להוסיף עליהם, והכרטיסים מתחלקים מחדש.',
+  newGame: 'פתיחת סיבוב חדש',
+  newGameAsk: 'לפתוח סיבוב חדש? הניחושים והדירוגים נשמרים.',
 
   // What can't be undone
   danger: '⚠️ אזור מסוכן',
@@ -264,6 +272,21 @@ export const he = {
   wipeHistoryDone: '🗑️ ההיסטוריה נמחקה',
 
   // With the game's own server: signing in, groups and the invite
+  /** A game's card on the home screen. */
+  game: {
+    phase: {
+      entry: 'כותבים ניחושים',
+      rate: 'מדרגים',
+      play: 'משחקים עכשיו',
+      ended: 'נגמר',
+    } satisfies Record<Status, string>,
+    wrote: (n: number) =>
+      n === 0 ? 'עוד לא כתבת ניחושים' : n === 1 ? 'כתבת ניחוש אחד' : `כתבת ${n} ניחושים`,
+    rating: 'תכף מתחילים',
+    marked: (n: number, cells: number) => `${n} מתוך ${cells} אצלך`,
+    first: (who: string) => `${who} במקום הראשון`,
+    goOn: 'ממשיכים לשחק',
+  },
   offline: '📵 אין קליטה',
   privacy: 'פרטיות',
   group: {
@@ -281,25 +304,24 @@ export const he = {
     joinIt: 'מצטרפים',
     claimAsk: (p: string) => `להיכנס בתור ${p}?`,
     inside: (names: string) => `כבר בפנים: ${names}`,
-    full: 'הקבוצה מלאה.',
+    full: 'אין עוד מקום במשחק.',
     closed: 'המשחק כבר התחיל, ואין שם פנוי. אפשר לבקש ממי ששלח את ההזמנה.',
     again: 'ניסיון נוסף',
     toHome: 'לדף הראשי',
     back: 'חזרה',
 
-    mine: 'הקבוצות שלי',
-    toMine: '👥 הקבוצות שלי',
-    none: 'פותחים קבוצה, מזמינים את המשפחה, ומתחילים לנחש 🔮',
+    mine: 'המשחקים שלי',
+    none: 'פותחים משחק, מזמינים את המשפחה, ומתחילים לנחש 🔮',
     hi: (name: string) => `היי ${name}!`,
     haveInvite: 'קיבלתם הזמנה? פשוט פותחים את הקישור.',
-    createFirst: 'פותחים קבוצה 🚀',
+    createFirst: 'פותחים משחק 🚀',
     createNote: 'הקישור להזמנה מחכה בפנים',
     players: (n: number) => `${n} שחקנים`,
-    enter: 'נכנסים',
-    enterTo: (title: string) => `נכנסים אל ${title}`,
-    create: 'קבוצה חדשה',
-    createIt: 'פתיחת הקבוצה',
-    title: 'שם הקבוצה',
+    enter: 'כניסה',
+    create: 'משחק חדש',
+    createWhat: 'טיול, חופשה או ארוחת שישי',
+    createIt: 'פתיחת המשחק',
+    title: 'שם המשחק',
     account: 'החשבון שלי',
 
     invite: 'הזמנה למשפחה',
@@ -315,7 +337,7 @@ export const he = {
     newLinkAsk: 'ליצור קישור חדש? הקישור הקודם יפסיק לעבוד. מי שכבר בפנים נשאר.',
     newLinkMade: '🔗 הקישור החדש מוכן',
 
-    members: 'מי בקבוצה',
+    members: 'מי משחק',
     roles: { owner: '👑 בעלים', admin: '🛠️ ניהול' },
     waiting: '⏳ עוד לא נכנס',
     addNote: 'השם מחכה למי שנכנס מהקישור.',
@@ -328,25 +350,25 @@ export const he = {
     removeAsk: (p: string) =>
       `להוציא את ${p} מהמשחק?\nהניחושים של ${p} ועל ${p} יוצאים מהמשחק, אבל נשמרים: אפשר להחזיר.`,
     offer: '👑 העברת הבעלות',
-    offerAsk: (p: string) => `להציע ל־${p} את הבעלות על הקבוצה? היא עוברת רק אחרי אישור.`,
+    offerAsk: (p: string) => `להציע ל־${p} את הבעלות על המשחק? היא עוברת רק אחרי אישור.`,
     offeredTo: (p: string) => `👑 הבעלות הוצעה ל־${p}, ומחכה לאישור.`,
     unoffer: 'ביטול ההצעה',
-    offered: '👑 הציעו לך את הבעלות על הקבוצה',
+    offered: '👑 הציעו לך את הבעלות על המשחק',
     accept: 'קבלת הבעלות',
-    acceptAsk: 'לקבל את הבעלות על הקבוצה?',
-    former: 'מי שהיה בקבוצה',
+    acceptAsk: 'לקבל את הבעלות על המשחק?',
+    former: 'מי ששיחק פעם',
     emojiTaken: '✋ האימוג׳י הזה כבר תפוס',
 
     log: '📜 יומן',
     logged: {
-      'group.create': () => 'פתיחת הקבוצה',
-      'group.title': () => 'שינוי שם הקבוצה',
+      'group.create': () => 'פתיחת המשחק',
+      'group.title': () => 'שינוי שם המשחק',
       'invite.rotate': () => 'קישור הזמנה חדש',
       'member.join': () => 'הצטרפות',
       'member.claim': () => 'כניסה לשם שחיכה',
       'member.add': (p) => `הוספת ${p}`,
       'member.remove': (p) => `הוצאת ${p}`,
-      'member.leave': () => 'יציאה מהקבוצה',
+      'member.leave': () => 'יציאה מהמשחק',
       'member.release': (p) => `שחרור השם ${p}`,
       'role.admin': (p) => `הוספת ${p} לניהול`,
       'role.member': (p) => `הורדת ${p} מהניהול`,
@@ -362,23 +384,23 @@ export const he = {
       'group.export': () => 'הורדת גיבוי',
     } satisfies Record<AuditAction, (subject: string) => string>,
 
-    dangerNote: 'מחיקה דורשת להקליד את שם הקבוצה, ואין דרך חזרה.',
+    dangerNote: 'מחיקה דורשת להקליד את שם המשחק, ואין דרך חזרה.',
     wipeTripAsk: (title: string) =>
       `לנקות הכול לטיול חדש? כל הניחושים והדירוגים יימחקו. ההיסטוריה נשארת.\n\nכדי לאשר, מקלידים: ${title}`,
     wipeHistoryAsk: (title: string) => `למחוק את כל ההיסטוריה?\n\nכדי לאשר, מקלידים: ${title}`,
-    delete: '🗑️ מחיקת הקבוצה',
+    delete: '🗑️ מחיקת המשחק',
     deleteAsk: (title: string) =>
-      `למחוק את הקבוצה עם כל מה שיש בה, לכולם?\n\nכדי לאשר, מקלידים: ${title}`,
-    deleted: '🗑️ הקבוצה נמחקה',
+      `למחוק את המשחק עם כל מה שיש בה, לכולם?\n\nכדי לאשר, מקלידים: ${title}`,
+    deleted: '🗑️ המשחק נמחק',
     wrongTitle: 'השם לא תואם. לא נמחק כלום.',
 
-    quit: '👋 יציאה מהקבוצה',
+    quit: '👋 יציאה מהמשחק',
     quitAsk: (title: string) => `לצאת מ"${title}"? כדי לחזור צריך קישור הזמנה.`,
-    outOf: 'הקבוצה כבר לא פתוחה בפניך',
+    outOf: 'המשחק כבר לא פתוח בפניך',
     signOutAsk: 'להתנתק? הכול נשמר, וחוזרים עם אותו חשבון Google.',
     deleteAccount: '🗑️ מחיקת החשבון',
-    deleteAccountAsk: 'למחוק את החשבון?\n⚠️ השם שלך יוצא מכל הקבוצות, והניחושים שלך ועליך נמחקים.',
-    deleteAccountOwner: 'יש קבוצה בבעלותך עם עוד אנשים. קודם מעבירים את הבעלות או מוחקים אותה.',
+    deleteAccountAsk: 'למחוק את החשבון?\n⚠️ השם שלך יוצא מכל המשחקים, והניחושים שלך ועליך נמחקים.',
+    deleteAccountOwner: 'יש משחק בבעלותך עם עוד אנשים. קודם מעבירים את הבעלות או מוחקים אותו.',
     accountDeleted: '🗑️ החשבון נמחק',
 
     refused: {
@@ -388,7 +410,7 @@ export const he = {
       'invite-wrong': 'הקישור כבר לא בתוקף. בקשו קישור חדש ממי ששלח.',
       'not-found': '⚠️ זה כבר לא קיים',
       'name-taken': '✋ השם הזה כבר תפוס',
-      'group-full': '✋ הקבוצה מלאה',
+      'group-full': '✋ אין עוד מקום במשחק',
       'too-many': '✋ הגעתם למספר המרבי',
       'owner-stays': '✋ קודם מעבירים את הבעלות',
       'wrong-phase': '✋ המשחק כבר עבר לשלב אחר',

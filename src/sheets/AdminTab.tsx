@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Fold, type FoldState } from '../components/Fold';
 import { useI18n } from '../i18n/context';
+import { AboutGame } from '../server/AboutGame';
 import { backToRating, endGame, newGame, resetGame } from '../store/phases';
 import { isOwner, sizeOf, winOf } from '../store/select';
 import { useGame } from '../store/store';
@@ -11,7 +12,7 @@ import { PhaseBar } from './PhaseBar';
 import { RateStep } from './RateStep';
 import { StepButton } from './StepButton';
 
-/** Running the game: where it is, the one next step, and rarer tools folded away. */
+/** Running the game: where it is, the one next step, and rarer tools below or folded away. */
 export function AdminTab({ fold }: { fold: FoldState }) {
   const s = useGame();
   const { t } = useI18n();
@@ -27,7 +28,18 @@ export function AdminTab({ fold }: { fold: FoldState }) {
         {isOwner(s, s.me) && <NewCards fold={fold} />}
       </>
     ),
-    ended: () => <NextStep title={t.endedNext} act="new" label={t.newGame} run={newGame} />,
+    ended: () => (
+      <div className="round">
+        <div className="step">{t.phase.ended}</div>
+        <p className="muted">{t.endedNext}</p>
+        <hr />
+        <div className="step">{t.newGameTitle}</div>
+        <p className="muted">{t.newGameNote}</p>
+        <StepButton className="ghost" act="new" run={newGame}>
+          {t.newGame}
+        </StepButton>
+      </div>
+    ),
   };
   return (
     <section className="pane" id="adm">
@@ -46,6 +58,7 @@ export function AdminTab({ fold }: { fold: FoldState }) {
           </div>
         </Fold>
       )}
+      <AboutGame />
     </section>
   );
 }

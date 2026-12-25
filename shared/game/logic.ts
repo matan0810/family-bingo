@@ -135,6 +135,10 @@ export const scoreRows = (
     win === 'line' ? byLine : byFull,
   );
 
+/** Who is first, once anything is marked. */
+export const winnersOf = <T extends { n: number; place: number }>(rows: readonly T[]) =>
+  rows.filter((r) => r.place === 1 && r.n > 0);
+
 // ---- ratings and drawing ----
 
 const UNRATED = 1.5;

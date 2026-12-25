@@ -8,6 +8,7 @@ import {
   involves,
   isActive,
   makeCards,
+  bingoCells,
   scoreRows,
   weightOf,
 } from '../../shared/game/logic';
@@ -91,6 +92,36 @@ export const ranking = (s: State) =>
     s.marks,
     winOf(s),
   );
+
+/** Everyone's card at the end, by place: who each cell is about, never its words. */
+export function resultsOf(s: State) {
+  const byId = itemsById(s);
+  const n = sizeOf(s);
+  return ranking(s).map(({ p, place, n: marked, bingo }) => {
+    const ids = cardOf(s, p);
+    const on = marksOf(s, p);
+    const inLine = bingoCells(ids, on, n);
+    return {
+      player: p,
+      emoji: emojiOf(s, p),
+      color: colorOf(s, p),
+      place,
+      n: marked,
+      bingo,
+      cells: ids.map((id, k) => {
+        const item = byId.get(id);
+        const subject = item?.about[0];
+        return {
+          emoji: item && (subject === undefined ? GENERAL.emoji : emojiOf(s, subject)),
+          on: on.has(id),
+          inLine: inLine.has(k),
+        };
+      }),
+    };
+  });
+}
+export type Result = ReturnType<typeof resultsOf>[number];
+
 /** What the next cards are made with. */
 export const nextSize = (s: State) => s.pick.size ?? s.game.size ?? DEFAULT_SIZE;
 export const nextWin = (s: State) => s.pick.win ?? winOf(s);

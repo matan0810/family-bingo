@@ -27,8 +27,8 @@ tools are folded away; each role sees only its own tabs.
 
 1. **entry**: each player adds predictions `{about, text}`: about one subject (optionally with involved people) or a general event, never about themselves. **Secrecy:** a player sees only the predictions they wrote. The server enforces this, not just the UI. Authors can edit (✏️) and delete (🗑️) their own predictions.
 2. **rate** (fixed phase): **the admins (the owner included) are the raters**; there is no rater picker. Each rater gives 0–3 stars (🥱 = 0) to predictions that are neither about them nor written by them. No adding or deleting, but authors can still edit their text, and raters can send the author a wording suggestion (✏️) that the author accepts or declines. Pending suggestions are dropped when the phase ends. From `play` on, texts are locked.
-3. **play**: the admin picks the board size (2×2, 3×3, 4×4 or 5×5) and the win condition (`WINS`: `full` = a full card, the default; `line` = the first bingo) and makes the cards (see "Cards" below). Tapping a cell opens it with the full text; marking or unmarking takes the "✅ זה קרה!" button there, so a stray tap never marks (also after the game, read-only). A row, column or diagonal is a bingo, and a full card is a blackout; which one wins is said in the rule line, the banner, the scoreboard's badges and the toast. **New card for one player** (the owner only, in play only): folded in the admin tab. It acts at once, after a confirm: a card of the same size, the best of a few draws against the old one, with no marks; that player's device says "🎲 קיבלת כרטיס חדש!". **"גם אצלך!"**: when another player marks a cell that is also on my card and not marked here, a bar offers to mark it with one tap (once per cell in a game). Toasts and confetti show for everyone, and a live scoreboard shows places 🥇🥈🥉.
-4. **ended**: only the admin ends the game (a win does not end it; `win` is kept in the ended state). Results (and the prophets table) go to the history, and everyone sees the winner, the final table, their own card read-only, and the summary (`endStats`): "🔮 נביאי המשפחה" (a point to the author of every prediction someone marked), awards (fastest, marked by most players, most predictable subject, best-rated that never happened), "🎭 מי ניחש מה" (the reveal: every prediction on a card with its author) and "📜 יומן הטיול" (the marks by time). **The reveal:** in `ended` every member may read every text, including ones about themselves. "New game" goes back to entry, and predictions and ratings are kept.
+3. **play**: the admin picks the board size (2×2, 3×3, 4×4 or 5×5) and the win condition (`WINS`: `full` = a full card, the default; `line` = the first bingo) and makes the cards (see "Cards" below). Tapping a cell opens it with the full text; marking or unmarking takes the "✅ זה קרה!" button there, so a stray tap never marks (also after the game, read-only). A row, column or diagonal is a bingo, and a full card is a blackout; which one wins is said in the rule line, the banner, the scoreboard's badges and the toast. **New card for one player** (the owner only, in play only): folded in the game's tab. It acts at once, after a confirm: a card of the same size, the best of a few draws against the old one, with no marks; that player's device says "🎲 קיבלת כרטיס חדש!". **"גם אצלך!"**: when another player marks a cell that is also on my card and not marked here, a bar offers to mark it with one tap (once per cell in a game). Toasts and confetti show for everyone, and a live scoreboard shows places 🥇🥈🥉.
+4. **ended**: only the admin ends the game (a win does not end it; `win` is kept in the ended state). Results (and the prophets table) go to the history, and everyone sees the winning card, large and tilted, with the winning line lit (the cards side by side when the first place is shared; none when nothing was marked), then everyone's card in small, by place. A small card shows on each cell the emoji of whoever it is about, never its words. Below are the moments of the trip (`endStats`: fastest, whose predictions came true most, marked by most players, most predictable subject, best-rated that never happened), one's own card read-only, and folded: "🔮 נביאי המשפחה" (a point to the author of every prediction someone marked), "🎭 מי ניחש מה" (the reveal: every prediction on a card with its author) and "📜 יומן הטיול" (the marks by time). **The reveal:** in `ended` every member may read every text, including ones about themselves. **Sharing:** one button makes a picture of 1080×1350 on the device (`src/ui/picture.ts`): the winning card, the names and the places, no prediction's words. A phone opens its own sharing with it, a computer saves it; the server never gets it. "A new round" (a quiet button in the settings) goes back to entry, and predictions and ratings are kept.
 
 The admin can move backwards with a confirmation each time: rate → entry, entry → rate, and play → rate (which wipes the cards and marks). Ratings always survive.
 
@@ -41,28 +41,32 @@ The admin can move backwards with a confirmation each time: rate → entry, entr
 1. **Shared moments:** one small "hot" set is drawn from all active ones; each card first takes `k` of them (those allowed for its owner), so some events hit several cards at once. The smaller the set relative to `k`, the more crossings.
 2. **Variety:** the rest is drawn with a cap per subject (`subjectOf(i)`, general events as one bucket) of `ceil(N / subjects in the pool) + extra`. When nothing under the cap is left, the cap is ignored rather than leaving cells empty.
 3. **Shuffle:** positions are shuffled, since drawing by weight puts the strongest predictions first (they would crowd the top rows).
-4. **Enough predictions (📊 `#enough`, the admin tab in entry and rate):** per board size, from the smallest `poolFor` across players: ✅ at 2.5× the cells, 👌 at 1×, ❌ below.
+4. **Enough predictions (📊 `#enough`, the game's tab in entry and rate):** per board size, from the smallest `poolFor` across players: ✅ at 2.5× the cells, 👌 at 1×, ❌ below.
 5. **Tuning (`TUNE`):** the admin picks, in a collapsed "🎛️ כוונון הכרטיסים" before generating, three levels (middle = default): crossings (`k = round(N·f)`, hot set `k·h`), how much stars count (the power 1/2/3), and subject variety (cap extra ∞/1/0). It lives in memory only. While open, `cardStats` averages a few dry runs of `makeCards` into a preview: cells two cards share, and the most cells one person gets on a card.
 
 ## 4. Addresses
 
-`#/` is the game. The others open over it, and the phone's back button closes them back to it:
-`#/welcome` (the logo), `#/how` (how to play) and `#/settings`, with a tab each: `/me`, `/admin`,
-`/game` (the group). A cell, an emoji or a wording is chosen in a dialog with no address.
+`#/` is the home screen: my games, or a welcome when there are none. Over it open `#/new` (a new
+game), `#/account` (the look, the language, installing, the account) and `#/game`, the game last
+entered. Over the game open `#/how` (how to play) and `#/settings`, with a tab each: `/game` and
+`/people`. The phone's back button closes each to what it is over. A cell, an emoji or a wording is
+chosen in a dialog with no address.
 
-There are also `#/groups` (my groups), `#/groups/account` (the look and the account, over them) and `#/groups/new`,
-`#/join/<group>/<secret>` (an invite: kept on the device and at once replaced by `#/join`, so the
-secret stays out of the history and of the way to Google) and `#/signed-in`, where Google's sign-in
-comes back. `#/` is then the game of the group last opened here; with none it is my groups, and with
-one group only, that group.
+There are also `#/join/<group>/<secret>` (an invite: kept on the device and at once replaced by
+`#/join`, so the secret stays out of the history and of the way to Google) and `#/signed-in`, where
+Google's sign-in comes back. Any other address is the home screen.
+
+**The home screen** belongs to no game. Each game is a card with its phase, how it stands (what I
+wrote; what I marked and who is first), my own card in small and its people. A game being played
+comes first, with the one strong button. With no reception it lists the games as last seen.
 
 ## 5. People and settings
 
 - **No names are in the code.** The title, the players and their roles are the group's (section 6). A game without a title shows the site's name.
-- **One settings sheet** (`#setDlg`, from the name button ⚙️), with a tab for each part: "👤 שלי" (emoji, how to play, light or dark, language, the account), "🛠️ ניהול" for the admins and "👥 קבוצה" (section 6). The last tab is remembered on the device. There is no admin mode and no admin panel on the page.
-- **The admin tab:** the stepper, then one `.next` card with the phase's single primary button and its choices (size, win, tuning); everything rarer is a fold that stays open while the sheet is (the new card for a player, the owner only; ⚠️ the danger zone). Phase moves return whether they went ahead, and the sheet closes when they did.
+- **What is mine in every game** (the look, the language, installing, signing out) is in the account, at home. **What is a game's** is in its one settings sheet (`#setDlg`, from ⚙️): "🎲 המשחק" for its admins, and "👥 המשתתפים" for everyone (section 6). The last tab is remembered on the device. There is no admin mode and no admin panel on the page.
+- **The game's tab:** the stepper, then one `.next` card with the phase's single primary button and its choices (size, win, tuning); after the end, only a quiet button for a new round. Then what is rarer: the name, the log, and folds that stay open while the sheet is (the new card for a player, the owner only; ⚠️ the danger zones). Phase moves return whether they went ahead, and the sheet closes when they did.
 - **Destructive actions** take a typed word, not just `confirm()`: back to rating from play and reset take "מחיקה" ("delete" in English); a wipe, or deleting the group, its name.
-- **Freeing a name** is for someone who lost the account they joined with: behind ⋯ by the name, in the group's tab. An admin's name is freed by the owner alone.
+- **Freeing a name** is for someone who lost the account they joined with: behind ⋯ by the name, in the people's tab. An admin's name is freed by the owner alone.
 - `EMOJIS`: 30 avatars, each with a fixed color. A player without a chosen one gets `autoEmoji(p)`: the emoji at their position in the player list, skipping ones already taken.
 
 ## 6. The server
@@ -103,9 +107,9 @@ middle of the request. Moving names the phase the person saw, so two admins cann
 **Without reception** nothing can be marked (the owner, 2026-11-27). The game still opens as it was
 last seen on the device, and the header says there is no reception.
 
-**The group's tab** is for everyone, and shows each only what their role may do: who is in it; for
-admins the log; for the owner the name, the invite, the members and, folded, the danger zone, where
-a wipe takes the group's name, typed. An invite's link is known only on the device that made it (the
+**The people's tab** is for everyone, and shows each only what their role may do: who is in it, my
+emoji and leaving; for the owner the invite and the members. The game's tab adds, for admins, the
+log, and for the owner the name and, folded, the danger zone, where a wipe takes the name, typed. An invite's link is known only on the device that made it (the
 server keeps its hash): elsewhere the owner makes a new one, which ends the last.
 
 **Live.** A group's devices hold an open connection to its room, which only says that something

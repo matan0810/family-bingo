@@ -14,7 +14,7 @@ export function NoGroups() {
         {name ? t.group.hi(name) : t.brand}
       </h1>
       <p className="wsub">{t.group.none}</p>
-      <button type="button" className="go" data-act="new-group" onClick={() => open('groups/new')}>
+      <button type="button" className="go" data-act="new-group" onClick={() => open('new')}>
         {t.group.createFirst}
       </button>
       <p className="muted invited">{t.group.haveInvite}</p>

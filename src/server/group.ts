@@ -133,5 +133,5 @@ export function leaveGroup() {
   update({ ...START, signedIn, offline });
 }
 
-/** To the first screen, whatever is open. */
+/** To the home screen, whatever is open. */
 export const goHome = () => void replace('');

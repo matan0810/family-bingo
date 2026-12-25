@@ -1,9 +1,10 @@
-// UI checks: settings, dialogs, emoji, logo
+// UI checks: settings, dialogs, emoji, the way home
 import { PLAYERS as P, ROLE } from '../../fixtures.mjs';
 import { EMOJIS, VERSION } from '../../source.mjs';
 import {
   ME,
   check,
+  choice,
   closeSheet,
   done,
   isOpen,
@@ -12,21 +13,16 @@ import {
   settled,
   sheet,
 } from '../harness.mjs';
-import { open, row } from '../server.mjs';
+import { checkStage, open, row } from '../server.mjs';
 
 const tabs = (p) =>
   p.locator('#setTabs [data-tab]:visible').evaluateAll((b) => b.map((x) => x.dataset.tab));
 
-console.log('— settings, dialogs, emoji, logo');
+console.log('— settings, dialogs, emoji, the way home');
 await scenario(async () => {
   const p = await open('entry');
   await p.click('#who');
   check('settings open from the header', await isOpen(p, 'setDlg'));
-  check(
-    'the version is shown in the settings',
-    (await p.locator('#version').textContent()) === `v${VERSION}`,
-    await p.locator('#version').textContent(),
-  );
   await p.mouse.click(5, 5);
   check('tapping outside closes a dialog', !(await isOpen(p, 'setDlg')));
   await p.click('#who');
@@ -52,16 +48,19 @@ await scenario(async () => {
     (await isOpen(p, 'howDlg')) && (await p.locator('#steps li').count()) > 0,
   );
   await p.click('#howDlg .dlg-head .x');
-  await p.click('#logo');
-  await settled(p);
-  check('logo opens the welcome screen', await p.isVisible('.welcome'));
+  await p.click('#home');
+  await checkStage('the way home leads to my games', p, 'home');
+  await p.click('.game button');
+  await checkStage('…and into the game', p, 'entry');
   await p.goBack();
-  await settled(p);
-  check('back button returns to the game', await p.isVisible('#add'));
-  await p.click('#logo');
-  await p.click('[data-act="start"]');
-  await settled(p);
-  check("'יאללה' returns too", await p.isVisible('#add'));
+  await checkStage('the back button leads home too', p, 'home');
+  await p.click('#account');
+  check(
+    'the account has the look, the language and the version',
+    (await isOpen(p, 'accountDlg')) &&
+      (await p.isVisible(choice('theme', 0))) &&
+      (await p.textContent('#version')) === `v${VERSION}`,
+  );
   await done(p);
 });
 // one settings sheet: a tab per role, and nothing about running the game on the page itself
@@ -73,15 +72,13 @@ await scenario(async () => {
   );
   await sheet(p);
   check(
-    'an admin: my tab, running the game, the group',
-    JSON.stringify(await tabs(p)) === JSON.stringify(['me', 'admin', 'game']),
+    'an admin: running the game, and its people',
+    JSON.stringify(await tabs(p)) === JSON.stringify(['game', 'people']),
   );
-  await sheet(p, 'admin');
+  await sheet(p, 'game');
   check(
-    'the admin tab shows only its own pane',
-    (await p.isVisible('#adm .stepper')) &&
-      !(await p.isVisible('#setMenu')) &&
-      !(await p.isVisible('#grp')),
+    'the tab of the game shows only its own pane',
+    (await p.isVisible('#adm .stepper')) && !(await p.isVisible('#grp')),
   );
   await closeSheet(p);
   await p.reload();
@@ -95,9 +92,8 @@ await scenario(async () => {
   const p = await open('entry', { me: ROLE.player });
   await sheet(p);
   check(
-    'a player: my tab and the group',
-    JSON.stringify(await tabs(p)) === JSON.stringify(['me', 'game']) &&
-      !(await p.isVisible('#adm')),
+    'a player: the people, and no tabs',
+    !(await tabs(p)).length && (await p.isVisible('#grp')) && !(await p.isVisible('#adm')),
   );
   await done(p);
 });

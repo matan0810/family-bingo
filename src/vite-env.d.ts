@@ -19,6 +19,8 @@ declare module 'react' {
     '--p'?: number;
     /** Place in a row, for staggered animations. */
     '--k'?: number;
+    /** How many cells a side of a small card has. */
+    '--n'?: number;
     '--d'?: number;
   }
 }

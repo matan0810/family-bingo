@@ -143,7 +143,7 @@ const summary = shape<GroupSummary>(
     status: oneOf(STATUSES),
     members: list(shape<GroupSummary['members'][number]>({ name: text }, { emoji: text }, OPEN)),
   },
-  {},
+  { wrote: count, card: list(bool), first: list(text) },
   OPEN,
 );
 const invite = shape<InviteView>(

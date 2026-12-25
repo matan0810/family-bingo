@@ -1,8 +1,9 @@
 /** The account and its groups: opening one, joining, leaving, and leaving for good. */
 import { isRecord } from '../../shared/check';
 import type { GroupSummary, InviteView } from '../../shared/view';
-import { writeSaved } from '../hooks/storage';
+import { readSaved, readStored, writeSaved, writeStored } from '../hooks/storage';
 import { strings } from '../i18n/current';
+import { open } from '../router/route';
 import { SAVED } from '../saved';
 import { typedWord } from '../ui/ask';
 import { toast } from '../ui/toast';
@@ -16,8 +17,15 @@ type Why = (Answer & { ok: false })['why'];
 
 export async function fetchGroups(): Promise<GroupSummary[] | Why> {
   const answer = await call('GET', '/groups');
-  return answer.ok ? (readGroups(answer.body) ?? 'failed') : answer.why;
+  if (!answer.ok) return answer.why;
+  const groups = readGroups(answer.body);
+  if (!groups) return 'failed';
+  writeStored(SAVED.groups, groups);
+  return groups;
 }
+/** My games as the server told them last: shown until it answers, and with no reception. */
+export const savedGroups = () =>
+  readStored<GroupSummary[] | null>(readSaved(SAVED.groups), null, readGroups);
 
 export async function createGroup(title: string, name: string): Promise<boolean> {
   const answer = await call('POST', '/groups', { body: { title, name } });
@@ -59,7 +67,9 @@ export async function join(invite: Invite, name: string, claim: boolean): Promis
 export function enter(id: string, now?: unknown) {
   saveJoining(null);
   openGroup(id, now);
+  // Over the home screen, so that back leads there.
   goHome();
+  open('game');
 }
 
 /** Out of the group on screen, for good. */
@@ -103,5 +113,6 @@ export async function deleteAccount() {
 export function forgetAccount() {
   leaveGroup();
   writeSaved(SAVED.view, null);
+  writeSaved(SAVED.groups, null);
   forgetInvites();
 }

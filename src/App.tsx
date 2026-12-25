@@ -17,17 +17,18 @@ import { colorOf, titleOf } from './store/select';
 import { useGame } from './store/store';
 
 /** The screens with a title of their own, big, in place of the header. */
-const BARE = new Set<string>(['welcome', 'signin', 'signed', 'join']);
+const BARE = new Set<string>(['signin', 'signed', 'join']);
 
 /** The game's screen, by how far this device has come, and what opens over it by address. */
 export function App() {
   const s = useGame();
   const { t } = useI18n();
-  const screen = useRoute().parts[0];
-  const before = entryStage(s, screen);
+  const { parts } = useRoute();
+  const [screen] = parts;
+  const before = entryStage(s, parts);
   const stage = before ?? s.game.status;
 
-  const title = stage === 'groups' ? t.brand : titleOf(s, t);
+  const title = stage === 'home' ? t.brand : titleOf(s, t);
   useEffect(() => {
     document.title = title;
   }, [title]);
@@ -36,16 +37,16 @@ export function App() {
   useEffect(() => {
     document.documentElement.style.setProperty('--me', color);
   }, [color]);
-  // Opening the welcome screen or leaving it starts at the top.
+  // Another screen starts at its top.
   const bare = BARE.has(stage);
   useEffect(() => {
     // In braces: newer browsers answer with a promise, which React would take for a cleanup.
     window.scrollTo(0, 0);
-  }, [bare]);
+  }, [bare, stage]);
 
   return (
     <>
-      {!bare && <Header playing={!before} />}
+      {!bare && <Header home={stage === 'home'} />}
       <main id="app" data-stage={stage}>
         {before && <EntryScreen stage={before} />}
         {!before && s.me !== null && <Screen status={s.game.status} me={s.me} />}

@@ -5,21 +5,20 @@ import { open } from '../server.mjs';
 console.log('— addresses, theme, language, upgrade');
 await scenario(async () => {
   const p = await open('entry', { ctx: devices['Pixel 7'] });
-  await sheet(p, 'game');
+  await sheet(p, 'people');
   await p.goBack();
   await settled(p);
   check(
     'back closes the settings, whichever tab is open',
     !(await isOpen(p, 'setDlg')) && (await p.isVisible('#add')),
   );
-  await sheet(p, 'game');
+  await sheet(p, 'people');
   await p.keyboard.press('Escape');
   await settled(p);
   check('Escape closes them too', !(await isOpen(p, 'setDlg')));
-  await sheet(p, 'me');
-  await p.click('[data-set="howto"]');
+  await p.click('[data-act="howto"]');
   await settled(p);
-  check('how to play opens from the settings', await isOpen(p, 'howDlg'));
+  check('how to play opens over the game', await isOpen(p, 'howDlg'));
   await p.goBack();
   await settled(p);
   check(
@@ -29,17 +28,15 @@ await scenario(async () => {
   await done(p);
 });
 await scenario(async () => {
-  const p = await open('play', { ctx: { colorScheme: 'light' } });
+  const p = await open('play', { path: 'account', ctx: { colorScheme: 'light' } });
   const dark = () => p.evaluate(() => document.documentElement.hasAttribute('data-dark'));
-  await sheet(p, 'me');
   await p.click(choice('theme', 2));
   check('the chosen theme wins over the device', await dark());
-  await p.click('#setMenu [lang="en"]');
+  await p.click('#accountDlg [lang="en"]');
   check(
     'the language changes at once, direction too',
     (await p.getAttribute('html', 'dir')) === 'ltr' &&
-      (await p.textContent('#setTabs')).includes('Group'),
-    await p.textContent('#setTabs'),
+      (await p.textContent('.mine-title')).includes('My games'),
   );
   await p.reload();
   await settled(p);

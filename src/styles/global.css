@@ -121,29 +121,29 @@ h1 {
   align-items: center;
   gap: 10px;
 }
-.logo {
-  all: unset;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  border-radius: 12px;
-}
-.logo:focus-visible {
-  outline: 3px solid var(--sky);
-  outline-offset: 4px;
-}
-.logo:active {
-  transform: scale(0.96);
-}
 h1 .ball {
   width: 1.35em;
   height: 1.35em;
   border-radius: 28%;
   box-shadow: 0 3px 8px rgb(0 0 0 / 18%);
-  animation: bob 2.4s ease-in-out infinite;
 }
-h1 .word {
+/* a game's own header: home, its name, its settings */
+.in-game > div {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.in-game h1 {
+  display: block;
+  font-size: clamp(20px, 6vw, 32px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.in-game button {
+  min-height: 44px;
+}
+.word {
   background: linear-gradient(90deg, var(--hot), var(--orange), var(--sun));
   -webkit-background-clip: text;
   background-clip: text;

@@ -1,7 +1,8 @@
-import type { endStats } from '../../shared/game/logic';
+import { winnersOf, type endStats } from '../../shared/game/logic';
 import type { Item } from '../../shared/game/types';
+import { Avatar } from '../components/Avatar';
 import { useI18n } from '../i18n/context';
-import { emojiOf, shownText, who, whoName } from '../store/select';
+import { emojiOf, shownText, whoName } from '../store/select';
 import { useGame } from '../store/store';
 
 interface Award {
@@ -9,19 +10,29 @@ interface Award {
   title: string;
   note: string;
   item?: Item;
+  player?: string;
 }
 
 export function Awards({ summary }: { summary: ReturnType<typeof endStats> }) {
   const s = useGame();
   const { t } = useI18n();
-  const { fastest, crowd, predictable, missed } = summary;
+  const { prophets, fastest, crowd, predictable, missed } = summary;
   const awards: Award[] = [];
   if (fastest)
     awards.push({
       emoji: '⚡',
       title: t.fastest,
       item: fastest.item,
-      note: t.fastestNote(who(s, fastest.player), fastest.mins),
+      note: t.fastestNote(fastest.player, fastest.mins),
+      player: fastest.player,
+    });
+  const seers = winnersOf(prophets);
+  if (seers[0])
+    awards.push({
+      emoji: '🔮',
+      title: t.seer,
+      note: t.seerNote(seers.map((r) => r.p).join(', '), seers[0].n),
+      ...(seers.length === 1 && { player: seers[0].p }),
     });
   if (crowd)
     awards.push({
@@ -34,7 +45,8 @@ export function Awards({ summary }: { summary: ReturnType<typeof endStats> }) {
     awards.push({
       emoji: '🎯',
       title: t.predictable,
-      note: t.predictableNote(predictable.n, who(s, predictable.p)),
+      note: t.predictableNote(predictable.n, predictable.p),
+      player: predictable.p,
     });
   if (missed)
     awards.push({
@@ -46,7 +58,7 @@ export function Awards({ summary }: { summary: ReturnType<typeof endStats> }) {
   return (
     <ul id="awards">
       {!awards.length && <li className="empty">{t.noAwards}</li>}
-      {awards.map(({ emoji, title, item, note }) => (
+      {awards.map(({ emoji, title, item, note, player }) => (
         <li key={emoji} className="award">
           <span className="ae">{emoji}</span>
           <span className="t">
@@ -60,6 +72,7 @@ export function Awards({ summary }: { summary: ReturnType<typeof endStats> }) {
             <br />
             <span className="muted">{note}</span>
           </span>
+          {player !== undefined && <Avatar player={player} />}
         </li>
       ))}
     </ul>

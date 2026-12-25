@@ -92,6 +92,12 @@ export interface GroupSummary {
   title: string;
   status: Status;
   members: { name: string; emoji?: string }[];
+  /** How many predictions this person wrote. */
+  wrote?: number;
+  /** Once the cards are dealt: which cells of this person's card are marked, in order. */
+  card?: boolean[];
+  /** …and who is first, by name; nobody until something is marked. */
+  first?: string[];
 }
 
 /** What an invite shows before joining (`GET /groups/:id/invite`). */

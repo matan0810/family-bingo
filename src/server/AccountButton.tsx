@@ -2,20 +2,13 @@ import { useI18n } from '../i18n/context';
 import { open } from '../router/route';
 import { useAccount } from './session';
 
-/** At the header's end before a game is open, where a game has the player's settings. */
+/** At the header's end at home, where a game has its settings. */
 export function AccountButton() {
   const { t } = useI18n();
-  const account = useAccount();
-  if (!account) return null;
+  if (!useAccount()) return null;
   return (
-    <button
-      type="button"
-      className="ghost"
-      id="account"
-      title={t.settings}
-      onClick={() => open('groups/account')}
-    >
-      {account.name || t.group.account} ⚙️
+    <button type="button" className="ghost" id="account" onClick={() => open('account')}>
+      {t.group.account}
     </button>
   );
 }

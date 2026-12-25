@@ -72,7 +72,7 @@ await scenario(async () => {
   await settled(p);
   check('…which takes it back', JSON.stringify(marked(g, ME)) === JSON.stringify(before));
 
-  await sheet(p, 'admin');
+  await sheet(p, 'game');
   check(
     'wiping tools wait in the collapsed danger zone',
     !(await p.isVisible('[data-act="backRate"]')),
@@ -95,7 +95,7 @@ await scenario(async () => {
 });
 await scenario(async () => {
   const p = await open('play');
-  await sheet(p, 'admin');
+  await sheet(p, 'game');
   await p.click('[data-act="end"]');
   await checkStage('the game ends', p, 'ended');
   const past = row('SELECT * FROM past_games WHERE group_id = ?', p.game.id);
@@ -128,8 +128,8 @@ await scenario(async () => {
       (await p.textContent('#score li:first-child')).includes(ME) &&
       (await p.textContent('#score')).includes('🏆 בינגו'),
   );
-  await sheet(p, 'admin');
-  check('…and the admin tab shows it', (await p.textContent('#adm')).includes('שורה ראשונה'));
+  await sheet(p, 'game');
+  check('…and the tab of the game shows it', (await p.textContent('#adm')).includes('שורה ראשונה'));
   await p.click('[data-act="end"]');
   await checkStage('…and so it ends', p, 'ended');
   const { results } = row('SELECT results FROM past_games WHERE group_id = ?', p.game.id);
@@ -137,12 +137,15 @@ await scenario(async () => {
   await done(p);
 });
 
-// the owner gives one player a new card, from the admin tab
+// the owner gives one player a new card, from the game's tab
 await scenario(async () => {
   const p = await open('play', { admin: true });
   const g = p.game;
   const who = P.find((x) => x !== ME && marksFor(SIZE)[x].length > 0);
-  check('new card: folded away in the admin tab', !(await p.isVisible(`[data-card="${who}"]`)));
+  check(
+    'new card: folded away in the tab of the game',
+    !(await p.isVisible(`[data-card="${who}"]`)),
+  );
   await p.click('#cards summary');
   check('…a row per player', (await p.locator('[data-card]').count()) === P.length);
   await p.click(`[data-card="${who}"]`);
@@ -175,7 +178,25 @@ await scenario(async () => {
 });
 await scenario(async () => {
   const p = await open('ended', { past: true });
-  check('ended: winner banner', (await p.textContent('#winner')).includes('🏆'));
+  const most = Math.max(...P.map((x) => marked(p.game, x).length));
+  const winner = await p.textContent('#winner');
+  check(
+    'ended: the winner is named, over their card',
+    P.some((x) => marked(p.game, x).length === most && winner.includes(x)) &&
+      (await p.locator('.wcard .board > .on').count()) === most,
+    winner,
+  );
+  check(
+    "ended: everyone else's card is there, by place, with its marks",
+    (
+      await p
+        .locator('#everyone li')
+        .evaluateAll((all) =>
+          all.map((li) => [li.dataset.player, li.querySelectorAll('.board > .on').length]),
+        )
+    ).every(([x, n]) => marked(p.game, x).length === n) &&
+      (await p.locator('#everyone li').count()) === P.length - 1,
+  );
   await p.click('[data-cell] >> nth=0');
   check(
     "ended: a cell still opens with its text, but can't be marked",
@@ -191,8 +212,8 @@ await scenario(async () => {
       HISTORY[0].prophets.filter((x) => x.n < top).every((x) => !hist.includes(`${x.p} (`)),
     hist,
   );
-  await sheet(p, 'admin');
+  await sheet(p, 'game');
   await p.click('[data-act="new"]');
-  await checkStage('a new game starts from the predictions', p, 'entry');
+  await checkStage('a new round starts from the predictions', p, 'entry');
   await done(p);
 });

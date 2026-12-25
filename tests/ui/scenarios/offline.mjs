@@ -28,6 +28,7 @@ await scenario(async () => {
     await caches.open('hall-of-fame-v2');
   });
   await p.goto(SITE);
+  await p.click('.game button');
   await p.waitForFunction(() => navigator.serviceWorker.controller);
   await p.waitForFunction(async () => !(await caches.has('bingo-v9')));
   await p.waitForSelector('.cell');
@@ -45,7 +46,11 @@ await scenario(async () => {
   );
   // The browser's own cache must not stand in for the worker.
   await p.context().setOffline(true);
+  await p.goto(SITE);
   await p.reload();
+  await p.waitForSelector('.refused');
+  check('with no reception my games are listed', (await p.locator('.game').count()) === 1);
+  await p.click('.game button');
   await p.waitForSelector('.cell');
   check(
     'with no reception the game opens with the card',

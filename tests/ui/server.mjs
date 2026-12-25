@@ -248,7 +248,7 @@ export async function open(
   const g = await game({ status, ...rest });
   const p = await visit({ who: g.who[me], group: g, path, saved, ctx });
   p.game = g;
-  if (admin) await sheet(p, 'admin');
+  if (admin) await sheet(p, 'game');
   await settled(p);
   return p;
 }
@@ -260,8 +260,14 @@ export const cardOf = (g, name) =>
     .map((c) => ({ id: c.prediction.split('_')[0], at: c.marked_at }));
 export const statusOf = (g) => row('SELECT status, size, win FROM groups WHERE id = ?', g.id);
 
-/** The site on a phone of its own: of someone signed in, in a group or not; or of nobody. */
-export async function visit({ who = null, group: g = null, path = '', saved = {}, ctx = {} } = {}) {
+/** The site on a phone of its own: of someone signed in, at home or in a group's game; or of nobody. */
+export async function visit({
+  who = null,
+  group: g = null,
+  path = g ? 'game' : '',
+  saved = {},
+  ctx = {},
+} = {}) {
   const page = await newPage(ctx);
   await page.context().routeWebSocket(/\/live$/, (line) => {
     lines.add(line);

@@ -4,25 +4,24 @@ import { readSaved, writeSaved } from '../hooks/storage';
 import { useI18n } from '../i18n/context';
 import { close, replace, useRoute } from '../router/route';
 import { SAVED } from '../saved';
-import { GroupTab } from '../server/GroupTab';
-import { isAdmin, who } from '../store/select';
+import { PeopleTab } from '../server/PeopleTab';
+import { isAdmin, titleOf } from '../store/select';
 import { useGame } from '../store/store';
 import { AdminTab } from './AdminTab';
-import { MyTab } from './MyTab';
 
-const TABS = ['me', 'admin', 'game'] as const;
+const TABS = ['game', 'people'] as const;
 type Tab = (typeof TABS)[number];
-/** One sheet for every setting, with a tab for each role. */
+/** The game's settings: running it, for its admins, and who is in it. */
 export function SettingsSheet({ open }: { open: boolean }) {
   const s = useGame();
   const { t } = useI18n();
   const [, named] = useRoute().parts;
-  // Kept here, over the tabs: the folds open in the admin's tab.
+  // Kept here, over the tabs: the folds open in the game's tab.
   const [folds, setFolds] = useState<ReadonlySet<string>>(new Set());
 
-  const tabs = TABS.filter((x) => x !== 'admin' || isAdmin(s, s.me));
+  const tabs = TABS.filter((x) => x !== 'game' || isAdmin(s, s.me));
   const wanted = named ?? readSaved(SAVED.tab);
-  const tab = tabs.find((x) => x === wanted) ?? 'me';
+  const tab = tabs.find((x) => x === wanted) ?? tabs[0] ?? 'people';
   const show = (next: Tab) => {
     writeSaved(SAVED.tab, next);
     replace(`settings/${next}`);
@@ -57,12 +56,11 @@ export function SettingsSheet({ open }: { open: boolean }) {
       className={tabBar ? 'tabbed' : undefined}
       open={open}
       onClose={close}
-      title={s.me !== null && who(s, s.me)}
+      title={titleOf(s, t)}
       head={tabBar}
     >
-      {tab === 'me' && <MyTab />}
-      {tab === 'admin' && <AdminTab fold={fold} />}
-      {tab === 'game' && <GroupTab />}
+      {tab === 'game' && <AdminTab fold={fold} />}
+      {tab === 'people' && <PeopleTab />}
     </Dialog>
   );
 }

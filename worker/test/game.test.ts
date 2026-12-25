@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LIMITS } from '../../shared/limits';
-import type { GroupView } from '../../shared/view';
+import type { GroupSummary, GroupView } from '../../shared/view';
 import { TITLE } from '../../tests/fixtures.mjs';
 import { env } from './client';
 import {
@@ -287,6 +287,20 @@ describe('playing', () => {
     const score = (await view(f, player(f))).play?.scores.find((s) => s.member === f.owner.id);
     expect(score).toMatchObject({ cells: DEAL.size ** 2, marked: DEAL.size ** 2 });
     expect(score?.fullAt).toBeGreaterThanOrEqual(score?.bingoAt ?? Infinity);
+  });
+
+  it('tells the home screen my card and who is first, once something is marked', async () => {
+    const f = await playing();
+    const home = async (who: Person) =>
+      (await read<GroupSummary[]>(await as(who, 'GET', '/groups')))[0];
+    const none = Array<boolean>(DEAL.size ** 2).fill(false);
+    expect(await home(f.admin)).toMatchObject({ card: none, first: [] });
+    expect((await home(f.admin))?.wrote).toBeGreaterThan(0);
+    const [, second] = (await view(f, f.owner)).play?.card ?? [];
+    await read(await mark(f, f.owner, second ?? ''));
+    expect((await home(f.owner))?.card).toEqual(none.map((_, k) => k === 1));
+    // Another's marks are not told: only who leads.
+    expect(await home(f.admin)).toMatchObject({ card: none, first: [f.owner.name] });
   });
 
   it('a new card starts one player over, and nobody else', async () => {

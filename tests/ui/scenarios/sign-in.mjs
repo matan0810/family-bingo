@@ -1,7 +1,7 @@
 // Signing in with Google, opening a group, and joining one by its invite: the whole way, on the
 // real Worker.
 import { NEW_PLAYER, PLAYERS, TITLE, UNKNOWN } from '../../fixtures.mjs';
-import { check, done, isOpen, scenario, settled, sheet } from '../harness.mjs';
+import { check, done, isOpen, scenario, settled } from '../harness.mjs';
 import { as, checkStage, db, group, inviteTo, SITE, visit } from '../server.mjs';
 
 const [OWNER, FRIEND, WAITS] = PLAYERS;
@@ -21,7 +21,7 @@ await scenario(async () => {
   await checkStage('a sign-in that was cancelled says so', p, 'signed');
   await p.waitForSelector('[role="alert"]');
   await signIn(p, OWNER);
-  await checkStage('…and works the next time: no groups yet', p, 'groups');
+  await checkStage('…and works the next time: no groups yet', p, 'home');
   check('nothing of the sign-in stays in the address', !p.url().includes('signed-in'), p.url());
   await p.click('[data-act="new-group"]');
   await settled(p);
@@ -55,7 +55,7 @@ await scenario(async () => {
   await q.fill('#myName', FRIEND);
   await q.click('.newname button');
   await checkStage('a new name goes in', q, 'entry');
-  check('…as that player', (await q.textContent('#who')).includes(FRIEND));
+  check('…as that player', (await q.getAttribute('#who', 'aria-label')).includes(FRIEND));
 
   await p.waitForSelector(`#grpPeople li:has-text("${FRIEND}")`);
   check('the owner sees them come in, with nothing to refresh', true);
@@ -68,7 +68,7 @@ await scenario(async () => {
   await checkStage('taking a name asks first', r, 'join');
   await r.click(`[data-name="${WAITS}"]`);
   await checkStage('a name that waited is taken', r, 'entry');
-  check('…by its own name', (await r.textContent('#who')).includes(WAITS));
+  check('…by its own name', (await r.getAttribute('#who', 'aria-label')).includes(WAITS));
   for (const page of [p, q, r]) await done(page);
 });
 await scenario(async () => {
@@ -76,23 +76,20 @@ await scenario(async () => {
   const g = await group(PLAYERS.slice(3, 5));
   const friend = g.people[1];
   const p = await visit({ who: friend });
-  await checkStage('with one group, it opens by itself', p, 'entry');
-  await sheet(p, 'me');
-  await p.click('[data-set="groups"]');
-  await checkStage('my groups are reached from the settings', p, 'groups');
+  await checkStage('the site opens on my games', p, 'home');
   await p.click(`[data-group="${g.title}"] button`);
-  await checkStage('…and go back into the game', p, 'entry');
+  await checkStage('…and one tap goes into one', p, 'entry');
   await p.goto(`${SITE}#/${inviteTo(g)}`);
   await checkStage('an invite to a group I am in goes in', p, 'entry');
   await p.goto(`${SITE}#/join/${g.id}/wrong`);
   await checkStage('a broken invite says so', p, 'join');
   await p.click('[data-act="home"]');
-  await checkStage('…and leads back', p, 'entry');
-  await sheet(p, 'me');
+  await checkStage('…and leads home', p, 'home');
+  await p.click('#account');
   await p.click('[data-set="logout"]');
   await checkStage('signing out asks for a sign-in again', p, 'signin');
   const kept = await p.evaluate(() =>
-    ['account', 'group', 'view', 'invites'].filter((k) =>
+    ['account', 'group', 'view', 'groups', 'invites'].filter((k) =>
       localStorage.getItem(`family-bingo:${k}`),
     ),
   );

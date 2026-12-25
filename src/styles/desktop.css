@@ -95,7 +95,8 @@
 /* what is short stays in sight while the long side scrolls */
 @media (min-width: 900px) and (min-height: 760px) {
   .write > :first-child,
-  :is(.rate, .ended) > :last-child {
+  .rate > :last-child,
+  .ended > :first-child {
     position: sticky;
     top: 12px;
   }

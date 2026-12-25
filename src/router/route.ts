@@ -1,24 +1,22 @@
 import { useMemo } from 'react';
 import { createValue } from '../hooks/value';
-import { readRoute, type Route } from './address';
+import { readRoute, under, type Route } from './address';
 
-/** The addresses of the site: '' is the game; the others open over it and close back to it. */
+/** The addresses of the site: '' is the home screen, 'game' the game; the others open over them. */
 export type Path =
   | ''
-  | 'welcome'
+  | 'game'
   | 'how'
   | 'settings'
-  | 'settings/me'
-  | 'settings/admin'
   | 'settings/game'
-  | 'groups'
-  | 'groups/new'
-  | 'groups/account'
+  | 'settings/people'
+  | 'new'
+  | 'account'
   | 'join';
 const addressOf = (path: Path) => `#/${path}`;
 
 const shown = createValue(window.location.hash);
-/** Going back to the game: until the browser has, nothing else may be opened. */
+/** Going back: until the browser has, nothing else may be opened. */
 let leaving = false;
 let afterLeaving: Path | null = null;
 
@@ -36,7 +34,7 @@ function onMoved() {
 }
 window.addEventListener('popstate', onMoved);
 
-/** Opens an address over the game, so that the back button closes it. */
+/** Opens an address over what is shown, so that the back button closes it. */
 export function open(path: Path) {
   if (leaving) {
     afterLeaving = path;
@@ -54,13 +52,14 @@ export function replace(path: Path) {
   shown.set(to);
 }
 
-/** Closes what is open over the game. */
+/** Closes what is open: back to what it is over. */
 export function close() {
+  const back = under(readRoute(shown.get()).parts);
   const state: unknown = window.history.state;
   const over = typeof state === 'object' && state !== null && 'over' in state;
   // Opened by its address: there is nothing of ours to go back to.
-  if (!over) return replace('');
-  shown.set(addressOf(''));
+  if (!over) return replace(back);
+  shown.set(addressOf(back));
   leaving = true;
   window.history.back();
 }

@@ -1,46 +1,46 @@
 import { useI18n } from '../i18n/context';
-import { open } from '../router/route';
+import { close, open } from '../router/route';
 import { AccountButton } from '../server/AccountButton';
-import { titleOf, who } from '../store/select';
+import { emojiOf, titleOf, who } from '../store/select';
 import { useGame } from '../store/store';
 
-/** The game's name (back to the welcome screen), its phase, and the settings by my name. */
-export function Header({ playing }: { playing: boolean }) {
+/** At home, the site's name and my account; in a game, the way home, its name and its settings. */
+export function Header({ home }: { home: boolean }) {
   const s = useGame();
   const { t } = useI18n();
-  const title = playing || !s.me ? titleOf(s, t) : t.brand;
-  return (
-    <header>
-      <div>
+  if (home)
+    return (
+      <header>
         <h1>
-          <button
-            type="button"
-            className="logo"
-            id="logo"
-            title={t.toWelcome}
-            onClick={() => s.live && open('welcome')}
-          >
-            <img className="ball" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" />
-            <span className="word" dir="auto">
-              {title}
-            </span>
-          </button>
+          <img className="ball" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" />
+          <span className="word">{t.brand}</span>
+        </h1>
+        <AccountButton />
+      </header>
+    );
+  return (
+    <header className="in-game">
+      <button type="button" className="ghost" id="home" onClick={close}>
+        <span aria-hidden="true">‹</span> {t.home}
+      </button>
+      <div>
+        <h1 className="word" id="title" dir="auto">
+          {titleOf(s, t)}
         </h1>
         <div className="sub" id="phase">
-          {s.live && (playing || !s.me) && t.phase[s.game.status]}
-          {playing && s.offline && <span className="offline"> · {t.offline}</span>}
+          {s.live && t.phase[s.game.status]}
+          {s.offline && <span className="offline"> · {t.offline}</span>}
         </div>
       </div>
-      {!playing && <AccountButton />}
-      {playing && s.me !== null && (
+      {s.me !== null && (
         <button
           type="button"
           className="ghost"
           id="who"
-          title={t.settings}
+          aria-label={`${who(s, s.me)} ⚙️ ${t.settings}`}
           onClick={() => open('settings')}
         >
-          {who(s, s.me)} ⚙️
+          {emojiOf(s, s.me)} ⚙️
         </button>
       )}
     </header>

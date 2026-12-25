@@ -9,7 +9,7 @@ import { emojiOf, shownText, who } from '../store/select';
 import { useGame } from '../store/store';
 import { Awards } from './Awards';
 
-/** The end of the game: the prophets, the awards, who wrote what, and the trip's journal. */
+/** The end of the game: the awards, the prophets, who wrote what, and the trip's journal. */
 export function Summary() {
   const s = useGame();
   const { t } = useI18n();
@@ -18,15 +18,16 @@ export function Summary() {
   const top = Math.max(1, prophets[0]?.n ?? 0);
   return (
     <>
-      <h2>{t.prophets}</h2>
-      <p className="muted">{t.prophetsNote}</p>
-      <ul className="score" id="prophets">
-        {prophets.map((r) => (
-          <ScoreRow key={r.p} player={r.p} place={r.place} part={r.n / top} number={r.n} />
-        ))}
-      </ul>
       <h2>{t.awards}</h2>
       <Awards summary={summary} />
+      <Fold className="mine" title={t.prophets}>
+        <p className="muted">{t.prophetsNote}</p>
+        <ul className="score" id="prophets">
+          {prophets.map((r) => (
+            <ScoreRow key={r.p} player={r.p} place={r.place} part={r.n / top} number={r.n} />
+          ))}
+        </ul>
+      </Fold>
       <Fold className="mine" title={t.reveal}>
         <ul id="reveal">
           {reveal.map(({ item, by }) => (

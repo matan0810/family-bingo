@@ -67,15 +67,20 @@ export async function ratingsIn(sql: Sql, groupId: string): Promise<StoredRating
 }
 
 /** Everyone's cards, each in the order of its places. */
-export async function cardsIn(sql: Sql, groupId: string) {
-  const found = await rows(
-    sql
-      .prepare(
-        `SELECT c.member, c.prediction, c.marked_at FROM cards c JOIN members m ON m.id = c.member
-          WHERE m.group_id = ?1 ORDER BY m.joined_at, c.member, c.place`,
-      )
-      .bind(groupId),
+export const cardsIn = async (sql: Sql, groupId: string) =>
+  cardsOf(
+    await rows(
+      sql
+        .prepare(
+          `SELECT c.member, c.prediction, c.marked_at FROM cards c JOIN members m ON m.id = c.member
+            WHERE m.group_id = ?1 ORDER BY m.joined_at, c.member, c.place`,
+        )
+        .bind(groupId),
+    ),
   );
+
+/** Rows of the table `cards`, by whose card each is on. */
+export function cardsOf(found: readonly Row[]) {
   const cards = new Map<string, { prediction: string | null; markedAt: number | null }[]>();
   for (const row of found) {
     const member = text(row, 'member');
