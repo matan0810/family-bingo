@@ -24,6 +24,8 @@ export const SAVED = {
   groups: saved('groups'),
   /** Of each group, the game whose results were uncovered here: a second look skips to the end. */
   uncovered: saved('uncovered'),
+  /** The emoji to start a game with, once chosen. */
+  emoji: saved('emoji'),
   /** The invites to the groups opened here: the server keeps only their hashes. */
   invites: saved('invites'),
   /** An invite that was opened here and not answered yet. */

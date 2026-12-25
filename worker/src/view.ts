@@ -116,7 +116,7 @@ export const membersIn = async (sql: Sql, groupId: string): Promise<MemberView[]
     )
   ).map(memberView);
 
-const pastGame = (row: Row): PastGameView => {
+export const pastGame = (row: Row): PastGameView => {
   // Written by the Worker itself (game.ts), from its own typed values.
   const results = JSON.parse(text(row, 'results')) as PastResult[];
   const prophets = JSON.parse(text(row, 'prophets')) as Prophet[];

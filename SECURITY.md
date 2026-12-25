@@ -22,6 +22,7 @@ Signing out removes these:
 | `family-bingo:view`      | The group as this person last saw it, so it opens with no reception     |
 | `family-bingo:groups`    | My games as the home screen showed them last, for no reception          |
 | `family-bingo:uncovered` | Of each group, when the game whose results were uncovered here began    |
+| `family-bingo:emoji`     | The default emoji, once chosen                                          |
 | `family-bingo:invites`   | The invites made on this device                                         |
 | `family-bingo:joining`   | An invite opened here and not answered yet (stays until it is answered) |
 

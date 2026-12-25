@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { readRoute } from './address';
+import { isGame, readRoute, under } from './address';
 
 it('splits an address into its path and its query', () => {
   for (const home of ['', '#', '#/']) expect(readRoute(home).parts).toEqual([]);
@@ -7,4 +7,12 @@ it('splits an address into its path and its query', () => {
   expect(parts).toEqual(['a', 'b.c']);
   expect(params.get('x')).toBe('/d?e');
   expect(params.get('y')).toBe('1');
+});
+
+it('knows what each address closes back to', () => {
+  const back = ['how', 'settings/people', 'account/how', 'account', 'game', 'new'].map((path) =>
+    under(readRoute(`#/${path}`).parts),
+  );
+  expect(back).toEqual(['game', 'game', 'account', '', '', '']);
+  expect(isGame(['account', 'how'])).toBe(false);
 });

@@ -14,7 +14,7 @@ import { keyed } from './pepper';
 import { address, hit } from './rate';
 import { userOf } from './session';
 import { first, int, known, maybe, rows, text, type Row } from './sql';
-import { cardsOf, viewOf } from './view';
+import { cardsOf, pastGame, viewOf } from './view';
 
 // A group as a whole: opening it, its title, handing it over, its log, its export, its end.
 
@@ -57,7 +57,7 @@ export async function createGroup(request: Request, env: Env): Promise<Response>
 /** GET /groups: the groups of the person signed in, the last joined first, and how each stands. */
 export async function readGroups(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
-  const [found, dealt] = await Promise.all([
+  const [found, dealt, past] = await Promise.all([
     rows(
       env.DB.prepare(
         `SELECT g.id, g.name AS title, g.status, g.size, g.win, g.started_at, mine.id AS me, m.id AS member,
@@ -77,6 +77,12 @@ export async function readGroups(request: Request, env: Env): Promise<Response> 
           WHERE mine.user = ?1 ORDER BY c.member, c.place`,
       ).bind(user),
     ),
+    rows(
+      env.DB.prepare(
+        `SELECT p.*, mine.id AS me FROM members mine JOIN past_games p ON p.group_id = mine.group_id
+          WHERE mine.user = ?1 ORDER BY p.ended_at DESC, p.id`,
+      ).bind(user),
+    ),
   ]);
   const cards = cardsOf(dealt);
   const byGroup = new Map<string, Row[]>();
@@ -84,7 +90,19 @@ export async function readGroups(request: Request, env: Env): Promise<Response> 
     const id = text(row, 'id');
     byGroup.set(id, [...(byGroup.get(id) ?? []), row]);
   }
-  return json([...byGroup].map(([id, people]) => summaryOf(id, people, cards)));
+  return json(
+    [...byGroup].map(([id, people]) => ({
+      ...summaryOf(id, people, cards),
+      past: past.filter((row) => row.group_id === id).flatMap(myPart),
+    })),
+  );
+}
+
+/** What a finished game was for the person who asks; nothing if they did not play it. */
+function myPart(row: Row) {
+  const { title, at, results } = pastGame(row);
+  const mine = results.find((r) => r.p === row.me);
+  return mine ? [{ title, at, place: mine.place, n: mine.n }] : [];
 }
 
 /** One of them, from a row for each of its people. */

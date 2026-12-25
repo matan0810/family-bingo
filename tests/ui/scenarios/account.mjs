@@ -1,0 +1,77 @@
+// UI checks: the account: my passport, the default emoji, how to play
+import { HISTORY, PLAYERS as P, ROLE, SIZE, marksFor } from '../../fixtures.mjs';
+import { EMOJIS } from '../../source.mjs';
+import { ME, check, done, isOpen, scenario, settled } from '../harness.mjs';
+import { as, checkStage, game, group, inviteTo, open, person, row, visit } from '../server.mjs';
+
+const sums = (p) => p.locator('#passport dd').allTextContents();
+
+console.log('— the account');
+await scenario(async () => {
+  const p = await open('play', { path: 'account', past: true });
+  const mine = HISTORY.map((past) => past.results.find((r) => r.p === ME)).filter(Boolean);
+  const marks = marksFor(SIZE)[ME].length + mine.reduce((n, r) => n + r.n, 0);
+  const wins = mine.filter((r) => r.place === 1).length;
+  check(
+    'my passport: trips, marks and wins',
+    JSON.stringify(await sums(p)) === JSON.stringify([mine.length, marks, wins].map(String)),
+    await sums(p),
+  );
+  const places = await p
+    .locator('.stamps li')
+    .evaluateAll((all) => all.map((li) => Number(li.dataset.place)));
+  check(
+    'a stamp for each trip that ended, with my place',
+    JSON.stringify(places) === JSON.stringify(mine.map((r) => r.place)),
+    places,
+  );
+  await p.click('[data-set="how"]');
+  check('how to play opens from here', await isOpen(p, 'howDlg'));
+  await p.click('#howDlg .dlg-head .x');
+  await settled(p);
+  check('…and closes back to here', await isOpen(p, 'accountDlg'));
+  await done(p);
+});
+await scenario(async () => {
+  const count = (x) => marksFor(SIZE)[x].length;
+  const winner = P.find((x) => P.every((y) => count(x) >= count(y)));
+  const g = await game({ status: 'play' });
+  await as(g.owner, 'POST', `/groups/${g.id}/phase`, { from: 'play', to: 'ended' });
+  const p = await visit({ who: g.who[winner], group: g, path: 'account' });
+  const stamp = () => p.getAttribute('.stamps li', 'data-place');
+  check('a trip not uncovered yet does not tell', (await stamp()) === '', await stamp());
+  check('…nor in the wins', (await sums(p))[2] === '0', await sums(p));
+  await p.click('#accountDlg .x');
+  await p.click('.game button');
+  await p.click('[data-act="skip"]');
+  await p.click('#home');
+  await p.click('#account');
+  check('…and once uncovered it does', (await stamp()) === '1', await stamp());
+  check('a win has a stamp of its own', (await p.locator('.stamps .won').count()) === 1);
+  await done(p);
+});
+await scenario(async () => {
+  const chosen = EMOJIS.at(-1);
+  const g = await group([ROLE.owner, ROLE.admin], 'emoji');
+  const joining = async (name) => {
+    const p = await visit({ who: await person(name, 'joining'), path: 'account' });
+    await p.click('#firstLook summary');
+    await p.click(`[data-e="${chosen}"]`);
+    await p.goto(p.url().replace('account', inviteTo(g)));
+    await p.click('button[type="submit"]');
+    await checkStage(`${name} joins`, p, 'entry');
+    await settled(p);
+    const { emoji } = row(
+      'SELECT emoji FROM members WHERE group_id = ? AND name = ?',
+      ...[g.id, name],
+    );
+    return { p, emoji };
+  };
+  const first = await joining('Nia');
+  check('the default emoji is taken on joining', first.emoji === chosen, first.emoji);
+  await done(first.p);
+  const second = await joining('Omer');
+  check('…unless someone has it', second.emoji === null, second.emoji);
+  check('…and nothing is said', !(await second.p.isVisible('#toast.show')));
+  await done(second.p);
+});

@@ -1,5 +1,5 @@
 // The addresses and the back button, the theme, the language, and what an earlier version saved.
-import { check, choice, devices, done, isOpen, scenario, settled, sheet } from '../harness.mjs';
+import { check, devices, done, isOpen, scenario, settled, sheet } from '../harness.mjs';
 import { open } from '../server.mjs';
 
 console.log('— addresses, theme, language, upgrade');
@@ -30,9 +30,9 @@ await scenario(async () => {
 await scenario(async () => {
   const p = await open('play', { path: 'account', ctx: { colorScheme: 'light' } });
   const dark = () => p.evaluate(() => document.documentElement.hasAttribute('data-dark'));
-  await p.click(choice('theme', 2));
+  await p.selectOption('[data-pick="theme"]', 'dark');
   check('the chosen theme wins over the device', await dark());
-  await p.click('#accountDlg [lang="en"]');
+  await p.selectOption('[data-pick="language"]', 'en');
   check(
     'the language changes at once, direction too',
     (await p.getAttribute('html', 'dir')) === 'ltr' &&

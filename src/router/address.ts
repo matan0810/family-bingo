@@ -16,5 +16,7 @@ const OVER_GAME = ['how', 'settings'];
 export const isGame = ([screen = '']: readonly string[]) =>
   screen === 'game' || OVER_GAME.includes(screen);
 /** What an address closes back to. */
-export const under = ([screen = '']: readonly string[]) =>
-  OVER_GAME.includes(screen) ? 'game' : '';
+export const under = ([screen = '', over]: readonly string[]) => {
+  if (screen === 'account' && over !== undefined) return 'account';
+  return OVER_GAME.includes(screen) ? 'game' : '';
+};

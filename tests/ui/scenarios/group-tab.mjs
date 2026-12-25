@@ -126,13 +126,11 @@ await scenario(async () => {
   check('an owner cannot just leave', !(await p.locator('[data-set="quit"]').count()));
   p.promptAnswer = 'מחיקה';
   await p.goto(`${SITE}#/account`);
-  await p.click('#accountDanger summary');
   await p.click('[data-set="delete-account"]');
   await p.waitForSelector('#toast.show');
   await checkStage('…nor delete the account under the others', p, 'home');
   const q = await visit({ who: friend, path: 'account' });
   q.promptAnswer = 'מחיקה';
-  await q.click('#accountDanger summary');
   await q.click('[data-set="delete-account"]');
   await checkStage('an account is deleted by its person', q, 'signin');
   check('…with its place in the group', (await viewOf(g, owner)).members.length === 1);

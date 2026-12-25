@@ -11,7 +11,7 @@ import { NoGroups } from './NoGroups';
 
 /** My games, and opening a new one. */
 export function HomeScreen() {
-  const [screen] = useRoute().parts;
+  const [screen, over] = useRoute().parts;
   const { t } = useI18n();
   const [groups, setGroups] = useState(savedGroups);
   const [refused, setRefused] = useState<Exclude<
@@ -57,7 +57,7 @@ export function HomeScreen() {
         </>
       )}
       {groups?.length === 0 && <NoGroups />}
-      <AccountDialog open={screen === 'account'} />
+      <AccountDialog open={screen === 'account' && over !== 'how'} groups={groups ?? []} />
     </>
   );
 }

@@ -2,18 +2,14 @@ import type { Status } from '../../shared/game/config';
 import type { GroupSummary } from '../../shared/view';
 import type { Strings } from '../i18n/strings';
 import { useI18n } from '../i18n/context';
-import { isUncovered } from '../store/uncovered';
 import { facesOf } from './faces';
+import { isWaiting } from './waiting';
 
 /** The little grid of a game whose cards are not dealt. */
 const EMPTY = Array<boolean>(9).fill(false);
 /** More people than this are counted, not shown. */
 const FACES = 6;
 const PINS: Record<Status, string> = { entry: '🔮', rate: '⭐', play: '🎲', ended: '🏁' };
-
-/** Over, and who won was not uncovered here yet. */
-const isWaiting = ({ id, status, first = [], startedAt }: GroupSummary) =>
-  status === 'ended' && first.length > 0 && startedAt !== undefined && !isUncovered(id, startedAt);
 
 /** Where a game stands, in a line. */
 function standing(group: GroupSummary, t: Strings) {

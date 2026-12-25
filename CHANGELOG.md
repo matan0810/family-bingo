@@ -17,12 +17,16 @@ Everything before 0.1.0 was published without a version; its history is in git.
   3, and go back to the last one. The list is still there, folded.
 - On a computer, the arrows move on the bingo card and holding the space bar marks.
 - After the end, a small card opens in large.
+- My passport, in my account: trips, marks and wins, and a stamp for each trip that ended.
+- A default emoji, in my account, to start every new game with. How to play opens from there too.
 
 ### Changed
 
 - My games are stops on a road, with a car that drives to the one in hand.
 - Every screen on a computer is of one width, so the header no longer jumps. In a new game the way
   back is in the header, as everywhere.
+- My account is one clean list. Deleting the account is a small link at its end, and still takes a
+  typed word.
 - The confetti waits for the winner to be uncovered.
 
 ### Fixed

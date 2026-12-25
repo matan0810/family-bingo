@@ -26,6 +26,7 @@ export function App() {
   const { t } = useI18n();
   const { parts } = useRoute();
   const [screen] = parts;
+  const how = screen === 'how' || (screen === 'account' && parts[1] === 'how');
   const before = entryStage(s, parts);
   const stage = before ?? s.game.status;
 
@@ -63,7 +64,7 @@ export function App() {
           <SettingsSheet open={screen === 'settings'} />
         </>
       )}
-      <HowDialog open={screen === 'how'} />
+      <HowDialog open={how} />
       <Confetti />
     </>
   );

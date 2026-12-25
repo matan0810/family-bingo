@@ -66,23 +66,6 @@ dialog h3 {
 #cellMark.ghost {
   width: 100%;
 }
-.menu {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.menu button {
-  text-align: start;
-  font-size: 17px;
-  padding: 12px 14px;
-}
-.menu hr {
-  width: 100%;
-  border: 0;
-  border-top: 1px solid var(--line);
-  margin: 6px 0;
-}
 /* the settings sheet: one tab per role, a steady height so switching tabs doesn't jump */
 #setDlg {
   width: min(440px, calc(100% - 24px));
@@ -129,11 +112,6 @@ dialog h3 {
 }
 .pane {
   padding-top: 4px;
-}
-.version {
-  text-align: center;
-  font-size: 13px;
-  margin: 0;
 }
 /* the game's tab: the one next step stands out, the rest folds away */
 .next {
@@ -319,17 +297,6 @@ button.ghost.warn {
   font-size: 12px;
   color: var(--muted);
   align-self: center;
-}
-.menu .chips {
-  margin: 0;
-}
-.menu .label {
-  margin: 4px 0 0;
-}
-.menu .chips button {
-  font-size: 15px;
-  min-height: 44px;
-  padding: 6px 12px;
 }
 /* The fold's arrow points into the line, in either direction. */
 [dir='ltr'] :is(.fold, .danger) summary::after {

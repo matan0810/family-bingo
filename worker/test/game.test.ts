@@ -303,6 +303,18 @@ describe('playing', () => {
     expect(await home(f.admin)).toMatchObject({ card: none, first: [f.owner.name] });
   });
 
+  it('tells the home screen what each finished game was for me', async () => {
+    const f = await playing();
+    const [first] = (await view(f, f.owner)).play?.card ?? [];
+    await read(await mark(f, f.owner, first ?? ''));
+    const past = async (who: Person) =>
+      (await read<GroupSummary[]>(await as(who, 'GET', '/groups')))[0]?.past;
+    expect(await past(f.owner)).toEqual([]);
+    await move(f, f.owner, 'play', 'ended');
+    expect(await past(f.owner)).toMatchObject([{ title: TITLE, place: 1, n: 1 }]);
+    expect(await past(f.admin)).toMatchObject([{ title: TITLE, place: 2, n: 0 }]);
+  });
+
   it('a new card starts one player over, and nobody else', async () => {
     const f = await playing();
     for (const who of [f.owner, f.admin]) {

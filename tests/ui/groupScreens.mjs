@@ -40,7 +40,7 @@ export const GROUP_SCREENS = [
   ['join-started', at({ who: stranger, path: inviteTo(playing) })],
   ['join-wrong', at({ path: 'join' })],
   ['home', at({ who: owner })],
-  ['account', at({ who: owner, path: 'account' }, (p) => p.click('#accountDanger summary'))],
+  ['account', at({ who: owner, path: 'account' }, (p) => p.click('#firstLook summary'))],
   ['home-none', at({ who: stranger })],
   ['home-new', at({ who: stranger, path: 'new' })],
   ['group-entry', at({ who: player, group: writing })],

@@ -12,6 +12,7 @@ const ALL = [
   'rating',
   'interactions',
   'ceremony',
+  'account',
   'group-game',
   'group-tab',
   'sign-in',

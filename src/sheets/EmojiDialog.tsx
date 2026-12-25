@@ -1,5 +1,5 @@
 import { Dialog } from '../components/Dialog';
-import { EMOJIS } from '../../shared/game/config';
+import { EmojiGrid } from '../components/EmojiGrid';
 import { useI18n } from '../i18n/context';
 import { setLook } from '../server/actions';
 import { emojiOf } from '../store/select';
@@ -18,25 +18,14 @@ export function EmojiDialog() {
       onClose={closeDialog}
       title={t.chooseEmojiTitle}
     >
-      <div className="emojis" id="emojis">
-        {EMOJIS.map(([emoji, color]) => (
-          <button
-            key={emoji}
-            type="button"
-            data-e={emoji}
-            style={{ '--c': color }}
-            className={emoji === mine ? 'on' : undefined}
-            aria-pressed={emoji === mine}
-            disabled={emoji !== mine && taken.has(emoji)}
-            onClick={() => {
-              closeDialog();
-              void setLook(emoji);
-            }}
-          >
-            {emoji}
-          </button>
-        ))}
-      </div>
+      <EmojiGrid
+        mine={mine}
+        taken={taken}
+        onChoose={(emoji) => {
+          closeDialog();
+          void setLook(emoji);
+        }}
+      />
     </Dialog>
   );
 }

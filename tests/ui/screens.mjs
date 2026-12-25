@@ -37,6 +37,7 @@ const GAME = [
     },
   ]),
   ['ended-card', 'ended', {}, (p) => p.click('#everyone button >> nth=0')],
+  ['account-stamps', 'ended', { path: 'account', past: true }],
   ['home-one', 'ended', { path: '' }],
   ['how', 'entry', { path: 'how' }],
   ['cell', 'play', {}, (p) => p.click('.cell >> nth=0')],

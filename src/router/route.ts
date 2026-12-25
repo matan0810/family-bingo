@@ -12,6 +12,7 @@ export type Path =
   | 'settings/people'
   | 'new'
   | 'account'
+  | 'account/how'
   | 'join';
 const addressOf = (path: Path) => `#/${path}`;
 

@@ -77,6 +77,7 @@ describe('my groups', () => {
       status: 'entry',
       members: f.everyone.map(({ name }, k) => ({ name, ...(!k && { emoji: EMOJIS[5]?.[0] }) })),
       wrote: 0,
+      past: [],
     };
     expect(await mine(f.owner)).toEqual([expected]);
     expect(await mine(one(f))).toEqual([expected]);

@@ -4,7 +4,6 @@ import { EMOJIS, VERSION } from '../../source.mjs';
 import {
   ME,
   check,
-  choice,
   closeSheet,
   done,
   isOpen,
@@ -58,7 +57,7 @@ await scenario(async () => {
   check(
     'the account has the look, the language and the version',
     (await isOpen(p, 'accountDlg')) &&
-      (await p.isVisible(choice('theme', 0))) &&
+      (await p.isVisible('[data-pick="theme"]')) &&
       (await p.textContent('#version')) === `v${VERSION}`,
   );
   await done(p);

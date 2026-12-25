@@ -101,6 +101,8 @@ export interface GroupSummary {
   card?: boolean[];
   /** …and who is first, by name; nobody until something is marked. */
   first?: string[];
+  /** This person's part in the group's finished games. */
+  past?: { title: string; at: number; place: number; n: number }[];
 }
 
 /** What an invite shows before joining (`GET /groups/:id/invite`). */

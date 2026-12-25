@@ -9,6 +9,7 @@ import { typedWord } from '../ui/ask';
 import { toast } from '../ui/toast';
 import { call, type Answer } from './api';
 import { getView, goHome, leaveGroup, openGroup, refusalText } from './group';
+import { saveFirstLook, takeFirstLook } from './firstLook';
 import { forgetInvites, keepInvite, parseInvite, saveJoining, type Invite } from './invites';
 import { readGroups, readInviteView } from './read';
 import { saveAccount } from './session';
@@ -38,6 +39,7 @@ export async function createGroup(title: string, name: string): Promise<boolean>
   if (!made) return false;
   keepInvite(made);
   openGroup(made.id, group);
+  takeFirstLook();
   return true;
 }
 
@@ -60,6 +62,7 @@ export async function join(invite: Invite, name: string, claim: boolean): Promis
     return false;
   }
   enter(invite.id, answer.body);
+  takeFirstLook();
   return true;
 }
 
@@ -115,5 +118,6 @@ export function forgetAccount() {
   writeSaved(SAVED.view, null);
   writeSaved(SAVED.groups, null);
   writeSaved(SAVED.uncovered, null);
+  saveFirstLook(null);
   forgetInvites();
 }
