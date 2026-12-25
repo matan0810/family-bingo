@@ -216,7 +216,7 @@ export const en: Strings = {
     wins: 'Wins',
     stamps: 'My stamps',
     place: (n) => `Place ${n}`,
-    covered: 'Not seen yet',
+    covered: 'Ended',
     none: 'The first stamp comes when a trip ends 🏁',
   },
 

@@ -34,12 +34,13 @@ export function SymbolPicker({ chosen, onChange }: Props) {
         type="button"
         data-symbol={symbol}
         className={on ? 'on' : undefined}
+        aria-label={name}
+        title={name}
         aria-pressed={on}
         disabled={!on && full}
         onClick={() => onChange(on ? chosen.filter((x) => x !== symbol) : [...chosen, symbol])}
       >
         {symbol}
-        {name !== undefined && <small>{name}</small>}
       </button>
     );
   };
@@ -84,7 +85,7 @@ export function SymbolPicker({ chosen, onChange }: Props) {
           {kind === 'scenes' ? (
             <div className="emojis">{SCENES.flat().map((symbol) => button(symbol))}</div>
           ) : (
-            <div className="emojis flags">{flags.map(({ flag, name }) => button(flag, name))}</div>
+            <div className="emojis">{flags.map(({ flag, name }) => button(flag, name))}</div>
           )}
         </div>
       </OpenLine>

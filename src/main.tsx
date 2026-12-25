@@ -8,11 +8,13 @@ import { forgetOld } from './saved';
 import { start } from './server/start';
 import { registerServiceWorker } from './serviceWorker';
 import { ThemeProvider } from './theme/ThemeProvider';
+import { drawFlags } from './ui/flags';
 import { listenForInstall } from './ui/install';
 
 forgetOld();
 start();
 listenForInstall();
+drawFlags();
 if (import.meta.env.PROD) registerServiceWorker(import.meta.env.BASE_URL);
 
 const root = document.getElementById('root');

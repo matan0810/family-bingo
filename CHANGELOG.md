@@ -19,7 +19,7 @@ Everything before 0.1.0 was published without a version; its history is in git.
 - After the end, a small card opens in large.
 - My passport, in my account: trips, marks and wins, and a stamp for each trip that ended.
 - Symbols for a trip, up to three: scenes and the flags of all countries. They mark it on the road and
-  on its stamp.
+  on its stamp. Flags show on Windows too.
 - A default emoji, in my account, to start every new game with. How to play opens from there too.
 
 ### Changed

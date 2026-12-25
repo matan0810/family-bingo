@@ -228,7 +228,7 @@ export const he = {
     wins: 'ניצחונות',
     stamps: 'החותמות שלי',
     place: (n: number) => `מקום ${n}`,
-    covered: 'עוד לא גילית',
+    covered: 'הסתיים',
     none: 'החותמת הראשונה מגיעה בסוף הטיול 🏁',
   },
 

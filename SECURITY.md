@@ -68,12 +68,12 @@ Everything read from the server, the address or the device is parsed and checked
 
 ## Threats and what answers them
 
-| Threat                      | Answer                                                                                                                                                | Checked by                                                              |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Script injection (XSS)      | React renders text as text; the Content Security Policy and Trusted Types                                                                             | browser test (`predictions`, and every page fails on a blocked request) |
-| A compromised dependency    | Few ship (React, two fonts), from the lockfile, with no install scripts; `npm audit` in CI; the policy lets the page speak to the owner's server only | CI, browser test (`shipped`)                                            |
-| A compromised workflow step | Read-only permissions by default; checkouts keep no token                                                                                             | review                                                                  |
-| A forged release            | Releases only from the deploy workflow; version, commit and date checked                                                                              | unit (`changelog.test.ts`)                                              |
+| Threat                      | Answer                                                                                                                                                  | Checked by                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Script injection (XSS)      | React renders text as text; the Content Security Policy and Trusted Types                                                                               | browser test (`predictions`, and every page fails on a blocked request) |
+| A compromised dependency    | Few ship (React, three fonts), from the lockfile, with no install scripts; `npm audit` in CI; the policy lets the page speak to the owner's server only | CI, browser test (`shipped`)                                            |
+| A compromised workflow step | Read-only permissions by default; checkouts keep no token                                                                                               | review                                                                  |
+| A forged release            | Releases only from the deploy workflow; version, commit and date checked                                                                                | unit (`changelog.test.ts`)                                              |
 
 ## Known limits, accepted
 

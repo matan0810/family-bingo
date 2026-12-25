@@ -31,8 +31,8 @@
   /* The player's own colour (App.tsx). */
   --me: var(--hot);
 
-  --font: 'Rubik', system-ui, sans-serif;
-  --display: 'Secular One', 'Rubik', system-ui, sans-serif;
+  --font: Flags, 'Rubik', system-ui, sans-serif;
+  --display: Flags, 'Secular One', 'Rubik', system-ui, sans-serif;
 }
 
 /* The dark theme: the device's, or the visitor's choice (src/theme/). */
@@ -64,10 +64,7 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
-  font:
-    17px/1.5 Rubik,
-    system-ui,
-    sans-serif;
+  font: 17px/1.5 var(--font);
   -webkit-tap-highlight-color: transparent;
 }
 body::before {

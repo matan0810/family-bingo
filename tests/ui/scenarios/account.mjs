@@ -89,7 +89,7 @@ await scenario(async () => {
   await p.click('[data-symbol="⛺"]');
   await p.click('[data-kind="flags"]');
   await p.fill('#flagSearch', 'יוון');
-  const flags = p.locator('.flags button');
+  const flags = p.locator('.symbols .emojis button');
   check('a flag is found by its country', (await flags.count()) === 1, await flags.count());
   await p.press('#flagSearch', 'Enter');
   await flags.first().click();
@@ -114,4 +114,30 @@ await scenario(async () => {
   await p.waitForSelector('.pin[data-n="1"]');
   check('and they stand on the road', (await p.textContent('.pin')) === '🇬🇷');
   await done(p);
+});
+
+console.log('— flags on Windows, which has none');
+await scenario(async () => {
+  const flagFont = /TwemojiCountryFlags.*\.woff2$/;
+  for (const [system, wanted] of [
+    ['Windows NT 10.0; Win64; x64', true],
+    ['Linux; Android 16', false],
+  ]) {
+    const p = await visit({
+      who: await person('Pia', wanted ? 'flags-windows' : 'flags-phone'),
+      path: 'new',
+      ctx: { userAgent: `Mozilla/5.0 (${system}) Chrome/153.0.0.0` },
+    });
+    const fetched = [];
+    p.on('requestfinished', (r) => flagFont.test(r.url()) && fetched.push(r.url()));
+    await p.click('#symbols summary');
+    check(`${system}: no flag yet, no font`, !fetched.length, fetched);
+    await p.click('[data-kind="flags"]');
+    await settled(p);
+    await p.evaluate(() => document.fonts.ready);
+    check(`${system}: ${wanted ? 'our font' : 'its own flags'}`, !!fetched.length === wanted);
+    if (wanted && process.env.SHOTS)
+      await p.screenshot({ path: `${process.env.SHOTS}/windows.png` });
+    await done(p);
+  }
 });

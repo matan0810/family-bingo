@@ -57,3 +57,6 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 | `scripts/`                                              | Version bump, CHANGELOG, releases, uptime, size, brand                 |
 | `tests/`                                                | The browser test, and the invented data all tests share                |
 | `.github/`                                              | Checks, deploy and releases, weekly uptime check, Dependabot           |
+
+Flags on Windows are drawn by the font of [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill)
+(MIT), whose pictures are [Twemoji](https://github.com/twitter/twemoji)'s, CC BY 4.0.

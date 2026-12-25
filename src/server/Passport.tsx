@@ -6,7 +6,7 @@ import { isWaiting } from './waiting';
 const MEDALS = ['🏆', '🥈', '🥉'];
 /** For the place, beside the trip's own symbols; first with nothing marked is no win. */
 const medalOf = ({ place, won }: Stamp) => {
-  if (place === null) return '🥁';
+  if (place === null) return '🏁';
   return place > 1 || won ? MEDALS[place - 1] : undefined;
 };
 
