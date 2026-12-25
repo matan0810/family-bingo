@@ -10,13 +10,14 @@ await scenario(async () => {
     (url) => url.hostname !== 'localhost',
     (route) => {
       outside.push(route.request().url());
-      return route.abort();
+      // A blank page, not a failure: the browser's error page could land on the next visit.
+      return route.fulfill({ contentType: 'text/html', body: '' });
     },
   );
   await p.goto(SHIPPED);
   await p.waitForSelector('#app[data-stage="signin"]');
   check('it asks nobody anything before the sign-in', !outside.length, outside);
-  await Promise.all([p.waitForEvent('requestfailed'), p.click('.google')]);
+  await Promise.all([p.waitForURL((url) => url.hostname !== 'localhost'), p.click('.google')]);
   check(
     "the sign-in goes to the owner's server, and nowhere else",
     outside.length > 0 && outside.every((u) => u.startsWith(`${API}/auth/google?`)),
