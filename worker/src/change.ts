@@ -34,7 +34,6 @@ export interface Who {
     ceremony: Ceremony;
     symbols: string[];
     startedAt: number | null;
-    offeredTo: string | null;
   };
 }
 
@@ -44,7 +43,7 @@ export async function memberOf(env: Env, user: string, groupId: string): Promise
     ? await first(
         env.DB.prepare(
           `SELECT m.id, m.role, g.name, g.version, g.status, g.size, g.win, g.ceremony, g.symbols,
-                  g.started_at, g.offered_to
+                  g.started_at
              FROM members m JOIN groups g ON g.id = m.group_id
             WHERE m.group_id = ?1 AND m.user = ?2`,
         ).bind(groupId, user),
@@ -65,7 +64,6 @@ export async function memberOf(env: Env, user: string, groupId: string): Promise
       ceremony: known(row, 'ceremony', CEREMONIES),
       symbols: symbolsIn(row),
       startedAt: maybe(row, 'started_at', int),
-      offeredTo: maybe(row, 'offered_to', text),
     },
   };
 }

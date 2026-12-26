@@ -1,7 +1,7 @@
 // The game's settings: what each role sees and may do, on the real Worker.
 import { NEW_PLAYER, PLAYERS, TITLE, TITLE2 } from '../../fixtures.mjs';
 import { check, done, pagesOf, scenario, settled, sheet } from '../harness.mjs';
-import { checkStage, db, group, inviteTo, SITE, viewOf, visit } from '../server.mjs';
+import { checkStage, db, group, inviteTo, run, SITE, viewOf, visit } from '../server.mjs';
 
 const FAMILY = PLAYERS.slice(0, 4);
 
@@ -20,16 +20,21 @@ await scenario(async () => {
   await sheet(a);
   const pages = await pagesOf(a);
   check(
-    'an admin has the log, and nothing that deletes',
-    pages.includes('log') && !pages.includes('danger'),
+    'an admin has the log and the game’s name, and nothing that deletes',
+    pages.includes('log') && pages.includes('name') && !pages.includes('danger'),
     pages,
   );
   await sheet(a, 'people');
   check(
     '…and may free a name',
-    (await a.locator('#grp [data-do="free"]').count()) === FAMILY.length - 2 &&
-      !(await a.locator('.inv').count()),
+    (await a.locator('#grp [data-do="free"]').count()) === FAMILY.length - 2,
   );
+  const linkOn = async (page) => {
+    await page.waitForSelector('[data-link]');
+    return (await page.getAttribute('[data-link]', 'data-link')).split('#/')[1];
+  };
+  check('…and has the invite, on a phone that did not make it', (await linkOn(a)) === inviteTo(g));
+  check('…but no new one in its place', !(await a.locator('[data-grp="new-link"]').count()));
 
   const p = await visit({ who: owner, group: g });
   await sheet(p, 'name');
@@ -81,38 +86,62 @@ await scenario(async () => {
   await p.waitForSelector(`[data-member="${NEW_PLAYER}"]`);
   check('…and they can be brought back', true);
 
-  check('a link this phone did not make is not known', !(await p.locator('[data-link]').count()));
+  const last = await linkOn(p);
   await p.click('[data-grp="new-link"]');
-  await p.waitForSelector('[data-link]');
+  await p.waitForFunction(
+    (was) => !document.querySelector('[data-link]')?.dataset.link.endsWith(was),
+    last,
+  );
+  await a.waitForFunction(
+    (now) => document.querySelector('[data-link]')?.dataset.link.endsWith(now),
+    await linkOn(p),
+  );
+  check('a new link shows at once to the other admins too', true);
   const old = await visit({ path: inviteTo(g) });
   await checkStage('a new link ends the last one', old, 'join');
   check('…which says so', await old.isVisible('[role="alert"]'));
 
-  await act(admin, 'offer');
-  await a.waitForSelector('[data-grp="accept"]');
-  check('nothing passes before it is accepted', (await member(owner)).role === 'owner');
-  await a.click('[data-grp="accept"]');
-  await a.waitForSelector('.inv');
-  check('the group is handed over', (await member(admin)).role === 'owner');
-  await p.waitForSelector('.inv', { state: 'detached' });
-  check('…and the last owner has an admin’s tab', true);
-
-  await sheet(a, 'danger');
-  a.promptAnswer = 'x';
-  await a.click('[data-grp="delete"]');
-  await settled(a);
+  await sheet(p, 'danger');
+  p.promptAnswer = 'x';
+  await p.click('[data-grp="delete"]');
+  await settled(p);
   check('deleting takes the right name', db.prepare('SELECT 1 FROM groups').get() !== undefined);
 
   await q.click('#setDlg .x');
   await q.click('#me');
   await q.click('[data-set="quit"]');
   await checkStage('leaving the group leads home', q, 'home');
-  a.promptAnswer = TITLE2;
-  await a.click('[data-grp="delete"]');
-  await checkStage('the group is deleted', a, 'home');
-  await checkStage('…for whoever was in it', p, 'home');
+  p.promptAnswer = TITLE2;
+  await p.click('[data-grp="delete"]');
+  await checkStage('the group is deleted', p, 'home');
+  await checkStage('…for whoever was in it', a, 'home');
   check('and nothing of it stays', db.prepare('SELECT 1 FROM members').get() === undefined);
   for (const page of [p, q, a, old]) await done(page);
+});
+await scenario(async () => {
+  // A link from before the server kept it, on the phone that made it.
+  const g = await group(FAMILY.slice(0, 2), TITLE);
+  const forget = () => run('UPDATE groups SET invite_sealed = NULL WHERE id = ?', g.id);
+  forget();
+  const a = await visit({ who: g.admin, group: g, path: 'settings/people' });
+  await a.waitForFunction(() => /הבעלים/.test(document.querySelector('.inv')?.textContent ?? ''));
+  check('a link nobody knows any more says who can make another', true);
+  const p = await visit({
+    who: g.owner,
+    group: g,
+    path: 'settings/people',
+    saved: { 'family-bingo:invites': JSON.stringify({ [g.id]: g.invite }) },
+  });
+  await p.waitForSelector('[data-link]');
+  const shown = await p.getAttribute('[data-link]', 'data-link');
+  check('an old link is handed over, and is the same', shown.endsWith(inviteTo(g)), shown);
+  const kept = () => p.evaluate(() => localStorage.getItem('family-bingo:invites'));
+  check('…and leaves the device', !(await kept())?.includes(g.id), await kept());
+  await a.reload();
+  await a.waitForSelector('[data-link]');
+  check('…for the other admins too', true);
+  await done(a);
+  await done(p);
 });
 await scenario(async () => {
   const g = await group(FAMILY.slice(0, 2), TITLE);

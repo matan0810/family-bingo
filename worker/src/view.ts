@@ -186,9 +186,6 @@ export async function viewOf(sql: Sql, who: Who): Promise<GroupView> {
     version: group.version,
     me,
     members,
-    ...(group.offeredTo && (who.role === 'owner' || group.offeredTo === me)
-      ? { offeredTo: group.offeredTo }
-      : {}),
     status,
     ...(group.size !== null && { size: group.size }),
     win: group.win,

@@ -1,4 +1,4 @@
-/** Invites: the links to groups opened on this device, and the one that was opened here. */
+/** Invites on this device: the one that was opened here, and links the server does not have yet. */
 import { isRecord } from '../../shared/check';
 import { ID, SECRET } from '../../shared/ids';
 import { readSaved, readStored, writeStored } from '../hooks/storage';
@@ -37,17 +37,14 @@ const parseLinks = (value: unknown): Record<string, string> | undefined =>
     : undefined;
 const links = createValue(readStored(readSaved(SAVED.invites), {}, parseLinks));
 
-export function keepInvite({ id, secret }: Invite) {
-  links.set({ ...links.get(), [id]: secret });
+/** The links this device made before the server kept them, until they are handed over. */
+export const keptInvite = (id: string): string | undefined => links.get()[id];
+export function dropInvite(id: string) {
+  if (keptInvite(id) === undefined) return;
+  links.set(Object.fromEntries(Object.entries(links.get()).filter(([kept]) => kept !== id)));
   writeStored(SAVED.invites, links.get());
 }
 export function forgetInvites() {
   links.set({});
   writeStored(SAVED.invites, undefined);
-}
-/** The link to a group, when this device made it: the server keeps only its hash. */
-export function useInviteLink(id: string): string | null {
-  const secret = links.useValue()[id];
-  if (secret === undefined) return null;
-  return `${window.location.origin}${import.meta.env.BASE_URL}#/join/${id}/${secret}`;
 }

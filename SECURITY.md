@@ -22,7 +22,7 @@ Signing out removes these:
 | `family-bingo:groups`    | My games as the home screen showed them last, for no reception          |
 | `family-bingo:uncovered` | Of each group, when the game whose results were uncovered here began    |
 | `family-bingo:emoji`     | The default emoji, once chosen                                          |
-| `family-bingo:invites`   | The invites made on this device                                         |
+| `family-bingo:invites`   | Invites made here before the server kept them, until it does            |
 | `family-bingo:joining`   | An invite opened here and not answered yet (stays until it is answered) |
 
 What versions before the server left, the copy of the first game among it, is deleted
@@ -36,7 +36,7 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
   In a group: the name they typed, their emoji, their role, and what they wrote, rated and marked.
 - **Of a session:** the keyed hash of its token, for a year. An address is kept only as a keyed hash,
   for the hour or the day of the limit that counts it.
-- **Of a group:** the keyed hash of its invite, its game, its past games, and a log of who did what
+- **Of a group:** its invite, as a keyed hash and sealed, its game, its past games, and a log of who did what
   (never a prediction's words), for a year.
 - **Of someone put aside in a group:** the same as before, and when it was, for a year (`DESIGN.md`, section 6).
 - **Deleted on time** every ten minutes (`worker/src/cleanup.ts`); with an account, `DESIGN.md`,
@@ -50,6 +50,7 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
 | Two writes at once, or a late one            | One transaction, which checks the phase itself                                                             | `game.test.ts`, `tests/worker/run.mjs`                       |
 | Listening to a group's live line             | A signed ticket, for one member, one group and a minute; the site's origin only; the line carries no data  | `live.test.ts`, `tests/worker/run.mjs`                       |
 | Stolen or forged sign-in                     | The code flow with PKCE, a one-time code tied to the browser that began                                    | `accounts.test.ts`                                           |
+| An invite read out of the database           | Sealed with AES-GCM under a key made of `ACCOUNT_PEPPER` and the group; told to the group's admins only    | `groups.test.ts`                                             |
 | An invite leaking from the address           | It leaves the address and the history at once, and is never part of the way to Google                      | browser test (`sign-in`)                                     |
 | The admin's deletion misused                 | Checked first on every request; both names in full, no list and no words of anyone's; the name typed again | `people.test.ts`, `app.test.ts`, browser test (`site-admin`) |
 | Flooding                                     | Limits on every write, by account or by address                                                            | `groups.test.ts`, `accounts.test.ts`                         |

@@ -32,7 +32,6 @@ const owning = {
   who: owner,
   group: writing,
   path: 'settings/people',
-  saved: { 'family-bingo:invites': JSON.stringify({ [writing.id]: writing.invite }) },
 };
 const search = async (p, name) => {
   await p.fill('#adminTitle', writing.title);
@@ -70,8 +69,18 @@ export const GROUP_SCREENS = [
   ],
   ['group-entry', at({ who: player, group: writing })],
   ['group-play', at({ who: owner, group: playing })],
-  ['group-people-owner', at(owning, (p) => p.click(`[data-member="${player.name}"] summary`))],
+  [
+    'group-people-owner',
+    at(owning, async (p) => {
+      await p.waitForSelector('[data-link]');
+      await p.click(`[data-member="${player.name}"] summary`);
+    }),
+  ],
   ['group-log', at({ ...owning, path: 'settings/log' }, (p) => p.waitForSelector('.log li'))],
   ['group-danger', at({ ...owning, path: 'settings/danger' })],
+  [
+    'group-people-admin',
+    at({ ...owning, who: writing.admin }, (p) => p.waitForSelector('[data-link]')),
+  ],
   ['group-people-player', at({ who: player, group: writing, path: 'settings/people' })],
 ];

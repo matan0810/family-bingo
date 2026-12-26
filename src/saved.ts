@@ -24,7 +24,7 @@ export const SAVED = {
   uncovered: saved('uncovered'),
   /** The emoji to start a game with, once chosen. */
   emoji: saved('emoji'),
-  /** The invites to the groups opened here: the server keeps only their hashes. */
+  /** Invites made here before the server kept them, until it does (server/inviteLink.ts). */
   invites: saved('invites'),
   /** An invite that was opened here and not answered yet. */
   joining: saved('joining'),

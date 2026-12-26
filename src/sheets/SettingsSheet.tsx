@@ -21,7 +21,7 @@ const ANY: readonly Status[] = ['entry', 'rate', 'play', 'ended'];
 /** Who has each page, and when. */
 const NEEDS: Readonly<Record<Page, readonly [Action, readonly Status[]]>> = {
   people: ['group.read', ANY],
-  name: ['settings.write', ANY],
+  name: ['group.title', ANY],
   pool: ['game.run', ['entry', 'rate']],
   cards: ['game.run', ['rate']],
   'new-card': ['settings.write', ['play']],

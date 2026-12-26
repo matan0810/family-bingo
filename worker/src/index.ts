@@ -9,5 +9,5 @@ export { Room } from './live';
 export default {
   fetch: handle,
   // The cron of wrangler.jsonc: the deletions that must happen on time, not on a request.
-  scheduled: async (_event: unknown, env: Env): Promise<void> => cleanUp(env.DB),
+  scheduled: async (_event: unknown, env: Env): Promise<void> => cleanUp(env),
 };

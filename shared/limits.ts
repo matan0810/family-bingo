@@ -27,4 +27,6 @@ export const LIMITS = {
   auditDays: 365,
   /** How long someone put aside can be brought back; then they are deleted for good. */
   removedDays: 365,
+  /** An account nobody signed in with or used for this long is deleted. */
+  idleYears: 8,
 } as const;

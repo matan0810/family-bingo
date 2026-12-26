@@ -1,3 +1,4 @@
+import { LIMITS } from '../../shared/limits';
 import type { GroupSummary } from '../../shared/view';
 import { Dialog } from '../components/Dialog';
 import { EmojiForm } from '../components/EmojiForm';
@@ -135,6 +136,7 @@ export function AccountDialog({
           v{__APP_VERSION__}
         </span>
       </div>
+      <p className="foot">{t.group.idleNote(LIMITS.idleYears)}</p>
     </Dialog>
   );
 }

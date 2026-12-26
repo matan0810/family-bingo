@@ -53,10 +53,10 @@ describe('someone put aside', () => {
     await predict(f, f.owner, [f.admin], 'about another');
     await remove(f, player);
     const now = Date.now();
-    await cleanUp(env.DB, now + YEAR - DAY);
+    await cleanUp(env, now + YEAR - DAY);
     expect(rowOf(player)).toMatchObject({ active: 0 });
     expect(count('predictions')).toBe(3);
-    await cleanUp(env.DB, now + YEAR + DAY);
+    await cleanUp(env, now + YEAR + DAY);
     expect(rowOf(player)).toBeUndefined();
     expect(everything()).not.toContain(player.name);
     expect(count('predictions')).toBe(1);
@@ -68,7 +68,7 @@ describe('someone put aside', () => {
     await remove(f, player);
     await addName(f, player.name);
     const back = Date.now();
-    await cleanUp(env.DB, back + YEAR + DAY);
+    await cleanUp(env, back + YEAR + DAY);
     expect(rowOf(player)).toEqual({ active: 1, at: null });
   });
 
@@ -81,7 +81,7 @@ describe('someone put aside', () => {
     await predictions({ ...f, everyone: f.everyone.filter((p) => p !== early) });
     await through(f, 'rate', 'play');
     await leave(late);
-    await cleanUp(env.DB, Date.now() + YEAR + DAY);
+    await cleanUp(env, Date.now() + YEAR + DAY);
     expect(rowOf(early)).toBeUndefined();
     expect(rowOf(late)).toMatchObject({ active: 1 });
   });
@@ -92,10 +92,10 @@ describe('someone put aside', () => {
     await remove(f, player);
     env.DB.raw.prepare('UPDATE members SET removed_at = NULL').run();
     const first = Date.now();
-    await cleanUp(env.DB, first);
-    await cleanUp(env.DB, first + YEAR - DAY);
+    await cleanUp(env, first);
+    await cleanUp(env, first + YEAR - DAY);
     expect(rowOf(player)).toMatchObject({ at: first });
-    await cleanUp(env.DB, first + YEAR + DAY);
+    await cleanUp(env, first + YEAR + DAY);
     expect(rowOf(player)).toBeUndefined();
   });
 });

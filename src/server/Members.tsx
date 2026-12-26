@@ -3,7 +3,7 @@ import { can, type Role } from '../../shared/capabilities';
 import { MAX_LENGTH, MAX_PLAYERS } from '../../shared/game/config';
 import type { GroupView, MemberView } from '../../shared/view';
 import { useI18n } from '../i18n/context';
-import { addName, offer } from './manage';
+import { addName } from './manage';
 import { MemberRow } from './MemberRow';
 
 export function Members({ view, role }: { view: GroupView; role: Role }) {
@@ -20,9 +20,6 @@ export function Members({ view, role }: { view: GroupView; role: Role }) {
     m.id !== view.me &&
     !m.waiting &&
     (m.role === 'member' || (m.role === 'admin' && role === 'owner'));
-  const offered = can(role, 'group.handover')
-    ? view.members.find((m) => m.id === view.offeredTo)
-    : undefined;
   return (
     <>
       <ul className="people" id="grpPeople">
@@ -30,19 +27,6 @@ export function Members({ view, role }: { view: GroupView; role: Role }) {
           <MemberRow key={m.id} member={m} manages={manages} writing={writing} frees={mayFree(m)} />
         ))}
       </ul>
-      {offered && (
-        <p className="muted">
-          {t.group.offeredTo(offered.name)}{' '}
-          <button
-            type="button"
-            className="ghost small"
-            data-grp="unoffer"
-            onClick={() => void offer(null)}
-          >
-            {t.group.unoffer}
-          </button>
-        </p>
-      )}
       {manages && writing && room && (
         <form
           onSubmit={(e) => {

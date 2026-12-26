@@ -2,37 +2,25 @@ import { AUDIT, type AuditEntry } from '../../shared/audit';
 import { STATUSES, WINS } from '../../shared/game/config';
 import { scoreRows, winnersOf } from '../../shared/game/logic';
 import { marksOf } from '../../shared/game/marks';
-import { newId, newSecret } from '../../shared/ids';
+import { newId } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
-import {
-  readConfirm,
-  readCreateGroup,
-  readOffer,
-  readSymbols,
-  readTitle,
-} from '../../shared/requests';
+import { readConfirm, readCreateGroup, readSymbols, readTitle } from '../../shared/requests';
 import type { GroupSummary } from '../../shared/view';
 import { answer, audit, change, memberOf, reader, writer, type Who } from './change';
 import type { Env } from './env';
 import { done, json, readBody, refuse } from './http';
+import { newInvite } from './invites';
 import { notify } from './live';
-import { keyed } from './pepper';
 import { address, hit } from './rate';
 import { userOf } from './session';
 import { first, int, known, maybe, rows, text, type Row, symbolsIn } from './sql';
 import { cardsOf, pastGame, viewOf } from './view';
 
-// A group as a whole: opening it, its title, handing it over, its log, its export, its end.
+// A group as a whole: opening it, its title, its log, its export, its end.
 
 const DAY = 24 * 60 * 60;
 
-/** The invite's secret, and the form it is stored in. */
-export async function newInvite(env: Env) {
-  const invite = newSecret();
-  return { invite, hash: await keyed(env, `invite:${invite}`) };
-}
-
-/** POST /groups {title, name}: whoever opens a group owns it. Answers with the invite, once. */
+/** POST /groups {title, name}: whoever opens a group owns it. */
 export async function createGroup(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
   await hit(env, 'create', address(request), LIMITS.groupsPerAddressPerDay, DAY);
@@ -46,11 +34,12 @@ export async function createGroup(request: Request, env: Env): Promise<Response>
   if (counts && int(counts, 'total') >= LIMITS.groupsTotal) throw refuse('service-full');
   if (counts && int(counts, 'mine') >= LIMITS.groupsPerAccount) throw refuse('too-many');
   const [groupId, memberId, now] = [newId(), newId(), Date.now()];
-  const { invite, hash } = await newInvite(env);
+  const { invite, hash, sealed } = await newInvite(env, groupId);
   await env.DB.batch([
     env.DB.prepare(
-      'INSERT INTO groups (id, name, invite_hash, created_at, symbols) VALUES (?1, ?2, ?3, ?4, ?5)',
-    ).bind(groupId, title, hash, now, symbols.join(' ')),
+      `INSERT INTO groups (id, name, invite_hash, invite_sealed, created_at, symbols)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)`,
+    ).bind(groupId, title, hash, sealed, now, symbols.join(' ')),
     env.DB.prepare(
       `INSERT INTO members (id, group_id, user, name, role, joined_at)
          VALUES (?1, ?2, ?3, ?4, 'owner', ?5)`,
@@ -156,7 +145,7 @@ export async function readGroup(request: Request, env: Env, groupId: string): Pr
 }
 
 export async function setTitle(request: Request, env: Env, groupId: string): Promise<Response> {
-  const who = await writer(request, env, groupId, 'settings.write');
+  const who = await writer(request, env, groupId, 'group.title');
   const { title } = await readBody(request, readTitle);
   await change(env, who, { log: ['group.title'] }, [
     env.DB.prepare('UPDATE groups SET name = ?1 WHERE id = ?2').bind(title, groupId),
@@ -166,7 +155,7 @@ export async function setTitle(request: Request, env: Env, groupId: string): Pro
 
 /** POST /groups/:id/symbols {symbols}: in any phase; after the end, for the game that ended too. */
 export async function setSymbols(request: Request, env: Env, groupId: string): Promise<Response> {
-  const who = await writer(request, env, groupId, 'settings.write');
+  const who = await writer(request, env, groupId, 'group.title');
   const symbols = (await readBody(request, readSymbols)).symbols.join(' ');
   await change(env, who, {}, [
     env.DB.prepare('UPDATE groups SET symbols = ?1 WHERE id = ?2').bind(symbols, groupId),
@@ -192,47 +181,6 @@ export async function deleteGroup(request: Request, env: Env, groupId: string): 
   await env.DB.prepare('DELETE FROM groups WHERE id = ?1').bind(groupId).run();
   await notify(env, groupId);
   return done();
-}
-
-/** POST /groups/:id/offer {to}: the first of two steps; null takes the offer back. */
-export async function offerGroup(request: Request, env: Env, groupId: string): Promise<Response> {
-  const who = await writer(request, env, groupId, 'group.handover');
-  const { to } = await readBody(request, readOffer);
-  if (to !== null) {
-    const member = await first(
-      env.DB.prepare(
-        `SELECT id FROM members WHERE id = ?1 AND group_id = ?2 AND user IS NOT NULL
-            AND role <> 'owner'`,
-      ).bind(to, groupId),
-    );
-    if (!member) throw refuse('not-found');
-  }
-  await change(env, who, to === null ? {} : { log: ['group.offer', to] }, [
-    env.DB.prepare('UPDATE groups SET offered_to = ?1 WHERE id = ?2').bind(to, groupId),
-  ]);
-  return answer(env, who);
-}
-
-/** POST /groups/:id/owner: the second step, by whom it was offered to. */
-export async function acceptGroup(request: Request, env: Env, groupId: string): Promise<Response> {
-  const who = await writer(request, env, groupId, 'group.read');
-  if (who.group.offeredTo !== who.id) throw refuse('forbidden');
-  // Each step holds only while the offer does; there is one owner at every moment.
-  const offered = 'EXISTS (SELECT 1 FROM groups WHERE id = ?1 AND offered_to = ?2)';
-  await change(env, who, { log: ['group.handover', who.id] }, [
-    env.DB.prepare(
-      `UPDATE members SET role = 'admin' WHERE group_id = ?1 AND role = 'owner' AND ${offered}`,
-    ).bind(groupId, who.id),
-    env.DB.prepare(`UPDATE members SET role = 'owner' WHERE id = ?2 AND ${offered}`).bind(
-      groupId,
-      who.id,
-    ),
-    env.DB.prepare('UPDATE groups SET offered_to = NULL WHERE id = ?1 AND offered_to = ?2').bind(
-      groupId,
-      who.id,
-    ),
-  ]);
-  return answer(env, who);
 }
 
 export async function readAudit(request: Request, env: Env, groupId: string): Promise<Response> {

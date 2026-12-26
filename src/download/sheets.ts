@@ -50,7 +50,7 @@ export function sheetsOf(data: GameData, t: Strings): Sheet[] {
       head: [c.when, c.player, c.what],
       rows: (data.log ?? []).map((e) => [
         time(e.at),
-        e.who ?? t.group.former,
+        e.what === 'owner.change' ? t.group.site : (e.who ?? t.group.former),
         isAudit(e.what) ? t.group.logged[e.what](e.whom ?? t.group.former) : e.what,
       ]),
     },

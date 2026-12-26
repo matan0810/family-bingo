@@ -29,7 +29,8 @@ export function LogPage() {
       {log.map((e, k) => (
         <li key={`${e.at}-${k}`}>
           <span>
-            <b>{nameOf(e.actor)}</b>: {t.group.logged[e.action](nameOf(e.subject))}
+            <b>{e.action === 'owner.change' ? t.group.site : nameOf(e.actor)}</b>:{' '}
+            {t.group.logged[e.action](nameOf(e.subject))}
           </span>
           <small>{when.format(e.at)}</small>
         </li>

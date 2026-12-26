@@ -64,7 +64,7 @@ comes first, with the strong button; one whose results wait to be uncovered has 
 ## 5. People and settings
 
 - **No names are in the code.** The title, the players and their roles are the group's (section 6). A game without a title shows the site's name.
-- **What is mine in every game** is in the account, at home, as lines of one kind: the look, the language, how to play, installing, a default emoji, signing out, and small at the end the privacy page, deleting the account (which takes a typed word) and the version. Over them **my passport**: trips that ended, marks (a game being played counts too), wins, and a stamp for each trip that ended, the last first, round, in one ink, worn and a little tilted like a passport's, on paper: the trip's symbols (🚗 without), its name, my place (or that I won) and round it the day it ended. The inks take turns from my first trip on, so a stamp never changes its own. The last four show, and a button opens the rest. They are of the games I am still in. A trip whose results were not uncovered on this device says only that. The look and the language are chosen among options that are all in sight, and an emoji, here and in a game, is kept by a save button. **The default emoji** is kept on the device and taken on opening or joining a game, unless the name had one already or someone else has it. **A trip's symbols** are up to three emojis out of a closed list (`game/symbols.ts`: scenes, and every country's flag, found by name; Windows, which draws none, gets a font of ours for them), chosen by the owner when opening the game or in its settings. They stand on its stop on the road, in place of the phase's emoji, and on its stamp. A finished game keeps its own; changing them after the end changes that game's too. **What is a game's** is in its settings (⚙️), and what is mine in this game behind my emoji beside it. There is no admin mode and no admin panel on the page.
+- **What is mine in every game** is in the account, at home, as lines of one kind: the look, the language, how to play, installing, a default emoji, signing out, and small at the end the privacy page, deleting the account (which takes a typed word) and the version. Over them **my passport**: trips that ended, marks (a game being played counts too), wins, and a stamp for each trip that ended, the last first, round, in one ink, worn and a little tilted like a passport's, on paper: the trip's symbols (🚗 without), its name, my place (or that I won) and round it the day it ended. The inks take turns from my first trip on, so a stamp never changes its own. The last four show, and a button opens the rest. They are of the games I am still in. A trip whose results were not uncovered on this device says only that. The look and the language are chosen among options that are all in sight, and an emoji, here and in a game, is kept by a save button. **The default emoji** is kept on the device and taken on opening or joining a game, unless the name had one already or someone else has it. **A trip's symbols** are up to three emojis out of a closed list (`game/symbols.ts`: scenes, and every country's flag, found by name; Windows, which draws none, gets a font of ours for them), chosen when opening the game, or in its settings by an admin. They stand on its stop on the road, in place of the phase's emoji, and on its stamp. A finished game keeps its own; changing them after the end changes that game's too. **What is a game's** is in its settings (⚙️), and what is mine in this game behind my emoji beside it. There is no admin mode and no admin panel on the page.
 - **The settings** (the owner's choice, 2026-12-25) open from the bottom edge on a phone and in the middle on a computer. On top, for whoever runs the game, one `.next` card with the phase's single button; making the cards has a page of its own. Under it a line for each thing, with how it stands now, each to its page: what a role may not do, or what is not for this phase, is not there (`SettingsSheet.tsx`, `NEEDS`). What deletes is one line apart. A page with something to write has one save button, always in sight. A phase move that went ahead closes the window.
 - **Questions** are asked in the site's own window (`ui/ask.ts`), never the browser's: the question, what will happen, a button named after the act, and _Cancel_, which has the focus. If the game moved on while a question stood, its answer does nothing.
 - **Destructive actions** take a typed word, and their button is red and off until then: back to rating from play and reset take "מחיקה" ("delete" in English); a wipe, or deleting the group, its name.
@@ -76,11 +76,12 @@ comes first, with the strong button; one whose results wait to be uncovered has 
 The home of the game, by the template's `SERVER.md`.
 
 **Who.** Everyone signs in with Google. A family is a _group_, opened by one person, its _owner_,
-who invites the others with a link. A person types their name on joining; a name someone holds is
+who invites the others with a link. A person types their nickname on joining; one someone holds is
 theirs, and nobody can take it. Who may do what is `shared/capabilities.ts`: a **member** writes
-predictions and marks a card; an **admin** also rates, runs the phases, frees names and reads the log;
-the **owner** also names admins, sets the title, adds and removes players, gives a new card, wipes,
-hands the group over (offered, then accepted), and deletes it.
+predictions and marks a card; an **admin** also rates, runs the phases, frees nicknames, sends the
+invite, sets the game's name and symbols, and reads the log; the **owner** also names admins, makes a
+new invite, adds and removes players, gives a new card, wipes, and deletes the group. A group is never
+handed over (the owner, 2026-12-26).
 
 **Joining.** The invite's secret opens the group's title and names, and joining. A new name joins
 only in `entry`; a name that waits for its person can be claimed at any time. A freed name keeps its
@@ -111,8 +112,10 @@ middle of the request. Moving names the phase the person saw, so two admins cann
 last seen on the device, and the header says there is no reception.
 
 **The players' page** is for everyone, and shows each only what their role may do: who is in it, and for
-the owner the invite and the members. An invite's link is known only on the device that made it (the
-server keeps its hash): elsewhere the owner makes a new one, which ends the last.
+the admins the invite, and for the owner the members. The server keeps the invite's secret sealed, so any
+admin can send the link at any time, from any device. A link from before 0.10.0 is known only on the
+device that made it, which hands it over the next time that page opens there; until then, or with
+that device gone, the owner makes a new one, which ends the last.
 
 **Live.** A group's devices hold an open connection to its room, which only says that something
 changed; each then reads the group again as its person may see it. A rater's stars are told once,
@@ -123,8 +126,10 @@ those about them, are put aside and come back with them within a year (`LIMITS.r
 the clean-up deletes them for good. One who leaves later leaves a name that waits, in sight, for as
 long as the group does. Deleting an account deletes its name, what it wrote and what was written about it; past games
 keep its places, with no name. In the middle of a game, a cell whose prediction went is free. An
-owner of a group others are in hands it over or deletes it first. An account unused for two years is
-deleted the same, and a group it owned passes to whoever has been in it longest, an admin first.
+owner of a group others are in deletes it first. An account unused for eight years
+(`LIMITS.idleYears`; never the site's admin's) is deleted the same, and the account's window says so. A
+group it owned passes to the admin who has been in it longest, or with none to another with an account,
+at random; the log says so. With nobody else who has an account, it is deleted.
 
 **The site's admin** (`ADMIN_USERS`; the owner, 2026-12-26) deletes one person for good at once, for a
 request that came by email: `#/account/admin`, a line of the account that only the admin sees. Both the

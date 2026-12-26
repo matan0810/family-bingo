@@ -13,7 +13,7 @@ export async function readMe(request: Request, env: Env): Promise<Response> {
 
 /**
  * DELETE /me: the account and everything it has, on every device, in one batch. Not while it
- * owns a group others are in: that is handed over or deleted first, by the person's own choice.
+ * owns a group others are in: that is deleted first, by the person's own choice.
  */
 export async function deleteAccount(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
@@ -53,7 +53,7 @@ export const forgetMembers = (sql: Sql, where: string, ...values: Value[]): Stat
  *
  * Of a group: one that nobody else has joined goes whole. In any other, their name goes with
  * every prediction by them or about them, and a group they owned (an account left idle) passes
- * to whoever has been in it longest, an admin before a player.
+ * to the admin who has been in it longest, or with none to another with an account, at random.
  */
 export function forgetUsers(sql: Sql, where: string, ...values: Value[]): Statement[] {
   const picked = `SELECT id FROM users WHERE ${where}`;
@@ -64,15 +64,28 @@ export function forgetUsers(sql: Sql, where: string, ...values: Value[]): Statem
          AND NOT EXISTS (SELECT 1 FROM members m WHERE m.group_id = groups.id
                             AND m.user IS NOT NULL AND m.user NOT IN (${picked}))`,
     ),
-    ofGroups(`UPDATE members SET role = 'member' WHERE user IN (${picked})`),
+    // An admin among the picked is, for a moment, whoever was an owner: what the log is told by.
+    ofGroups(
+      `UPDATE members SET role = CASE role WHEN 'owner' THEN 'admin' ELSE 'member' END
+        WHERE user IN (${picked})`,
+    ),
     ofGroups(
       `UPDATE members SET role = 'owner' WHERE id IN (
          SELECT (SELECT h.id FROM members h WHERE h.group_id = g.id
                     AND h.user IS NOT NULL AND h.user NOT IN (${picked})
-                  ORDER BY h.role <> 'admin', h.joined_at, h.id LIMIT 1)
+                  ORDER BY h.role <> 'admin',
+                    CASE h.role WHEN 'admin' THEN h.joined_at END, RANDOM() LIMIT 1)
            FROM groups g WHERE g.id IN (SELECT group_id FROM members WHERE user IN (${picked}))
             AND NOT EXISTS (SELECT 1 FROM members o WHERE o.group_id = g.id AND o.role = 'owner'))`,
     ),
+    sql
+      .prepare(
+        `INSERT INTO audit (group_id, at, action, subject)
+           SELECT heir.group_id, ?${values.length + 1}, 'owner.change', heir.id
+             FROM members was JOIN members heir ON heir.group_id = was.group_id
+            WHERE was.role = 'admin' AND was.user IN (${picked}) AND heir.role = 'owner'`,
+      )
+      .bind(...values, Date.now()),
     ...forgetMembers(sql, `user IN (${picked})`, ...values),
     sql.prepare(`DELETE FROM sign_in_codes WHERE user IN (${picked})`).bind(...values),
     sql.prepare(`DELETE FROM sessions WHERE user IN (${picked})`).bind(...values),

@@ -4,7 +4,7 @@ import { newSecret } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
 import { EMOJIS } from '../../shared/game/config';
 import type { GroupSummary } from '../../shared/view';
-import { EXTRA_PLAYER, NEW_PLAYER, PLAYERS, TITLE, TITLE2 } from '../../tests/fixtures.mjs';
+import { EXTRA_PLAYER, NEW_PLAYER, TITLE, TITLE2 } from '../../tests/fixtures.mjs';
 import { IDLE_ACCOUNT_MS, cleanUp } from '../src/cleanup';
 import { account, call, env } from './client';
 import {
@@ -35,7 +35,7 @@ const post = (f: Family, who: Person, path: string, body: unknown = {}) =>
   as(who, 'POST', `/groups/${f.id}${path}`, body);
 
 describe('opening a group', () => {
-  it('makes whoever opens it its one owner, and tells the invite once', async () => {
+  it('makes whoever opens it its one owner, and never tells the invite with it', async () => {
     const f = await family(2);
     const group = await view(f, f.owner);
     expect(group).toMatchObject({ title: TITLE, status: 'entry', me: f.owner.id });
@@ -124,6 +124,55 @@ describe('the invite', () => {
   });
 });
 
+describe('the link', () => {
+  const link = async (f: Family, who: Person) =>
+    (await read<{ invite: string | null }>(await as(who, 'GET', `/groups/${f.id}/link`))).invite;
+  const keep = (f: Family, who: Person, secret: string) =>
+    as(who, 'POST', `/groups/${f.id}/link`, {}, { 'X-Invite': secret });
+  /** As a link from before the server kept it. */
+  const unseal = (f: Family) =>
+    env.DB.raw.prepare('UPDATE groups SET invite_sealed = NULL WHERE id = ?').run(f.id);
+
+  it('is there for every admin at any time, the new one once renewed, and never for a player', async () => {
+    const f = await family(3);
+    expect(await link(f, f.owner)).toBe(f.invite);
+    expect(await link(f, f.admin)).toBe(f.invite);
+    expect(await refusal(await as(one(f), 'GET', `/groups/${f.id}/link`))).toEqual([
+      403,
+      'forbidden',
+    ]);
+    const { invite } = await read<{ invite: string }>(await post(f, f.owner, '/invite'));
+    expect(await link(f, f.admin)).toBe(invite);
+  });
+
+  it('from before it was kept is handed over by the device that made it, and goes on working', async () => {
+    const f = await family(2);
+    unseal(f);
+    expect(await link(f, f.owner)).toBeNull();
+    expect(await refusal(await keep(f, f.owner, newSecret()))).toEqual([403, 'invite-wrong']);
+    await read(await keep(f, f.owner, f.invite));
+    expect(await link(f, f.admin)).toBe(f.invite);
+    expect((await invited(f, f.invite)).status).toBe(200);
+  });
+
+  it('is sealed for its own group: another’s does not open, nor one that was changed', async () => {
+    const f = await family(2);
+    const g = await family(2);
+    env.DB.raw
+      .prepare(
+        'UPDATE groups SET invite_sealed = (SELECT invite_sealed FROM groups WHERE id = ?) WHERE id = ?',
+      )
+      .run(g.id, f.id);
+    expect(await link(f, f.owner)).toBeNull();
+    const twice = env.DB.raw.prepare('SELECT invite_sealed AS s FROM groups WHERE id = ?');
+    const before = twice.get(g.id)?.s;
+    await read(await keep(g, g.owner, g.invite));
+    // The same text never looks the same twice.
+    expect(twice.get(g.id)?.s).not.toBe(before);
+    expect(await link(g, g.owner)).toBe(g.invite);
+  });
+});
+
 describe('joining', () => {
   it('never gives a name someone holds, however it is written', async () => {
     const f = await family(2);
@@ -208,23 +257,6 @@ describe('the people', () => {
     expect((await post(f, f.admin, '/emoji', { emoji: 'x' })).status).toBe(400);
   });
 
-  it('hands the group over in two steps, with one owner at every moment', async () => {
-    const f = await family(3);
-    const player = one(f);
-    expect(await refusal(await post(f, player, '/owner'))).toEqual([403, 'forbidden']);
-    await read(await post(f, f.owner, '/offer', { to: player.id }));
-    expect((await view(f, player)).offeredTo).toBe(player.id);
-    expect((await view(f, f.admin)).offeredTo).toBeUndefined();
-    expect(await refusal(await post(f, f.admin, '/owner'))).toEqual([403, 'forbidden']);
-    await read(await post(f, f.owner, '/offer', { to: null }));
-    expect(await refusal(await post(f, player, '/owner'))).toEqual([403, 'forbidden']);
-    await read(await post(f, f.owner, '/offer', { to: player.id }));
-    const group = await read(await post(f, player, '/owner'));
-    expect(group.members.map((m) => m.role)).toEqual(['admin', 'admin', 'owner']);
-    expect(group.offeredTo).toBeUndefined();
-    expect((await post(f, player, '/owner')).status).toBe(403);
-  });
-
   it('a player leaves, and the owner cannot', async () => {
     const f = await family(3);
     const leave = (who: Person) => as(who, 'DELETE', `/groups/${f.id}/members/me`);
@@ -263,7 +295,7 @@ describe('the group’s end and its record', () => {
     for (let k = 0; k < LIMITS.auditEntries; k++) add.run(f.id, Date.now());
     await read(await post(f, f.owner, '/title', { title: TITLE2 }));
     expect(count('audit')).toBe(LIMITS.auditEntries);
-    await cleanUp(env.DB, Date.now() + (LIMITS.auditDays + 1) * 24 * 60 * 60 * 1000);
+    await cleanUp(env, Date.now() + (LIMITS.auditDays + 1) * 24 * 60 * 60 * 1000);
     expect(count('audit')).toBe(0);
   });
 });
@@ -294,21 +326,48 @@ describe('deleting an account', () => {
     expect(count('groups')).toBe(0);
   });
 
-  it('left idle, passes its group to an admin before a player', async () => {
-    const [first] = PLAYERS;
+  /** The clean-up, once the account of each of these was unused for too long. */
+  const idle = async (...people: Person[]) => {
+    const now = Date.now();
+    for (const { user } of people)
+      env.DB.raw
+        .prepare('UPDATE users SET last_seen_at = ? WHERE id = ?')
+        .run(now - IDLE_ACCOUNT_MS - 1, user);
+    await cleanUp(env, now);
+  };
+
+  it('left idle, passes its group to an admin before a player, and the log says so', async () => {
     const f = await family(4);
-    expect(f.owner.name).toBe(first);
     await read(await post(f, f.owner, `/members/${f.admin.id}/role`, { role: 'member' }));
     const last = f.players[1];
     if (!last) throw new Error('no player');
     await read(await post(f, f.owner, `/members/${last.id}/role`, { role: 'admin' }));
-    const now = Date.now();
-    env.DB.raw
-      .prepare('UPDATE users SET last_seen_at = ? WHERE id = ?')
-      .run(now - IDLE_ACCOUNT_MS - 1, f.owner.user);
-    await cleanUp(env.DB, now);
+    await idle(f.owner);
     const group = await view(f, last);
     expect(memberIn(group, last.id)?.role).toBe('owner');
     expect(group.members).toHaveLength(3);
+    const [said] = await read<AuditEntry[]>(await as(last, 'GET', `/groups/${f.id}/audit`));
+    expect(said).toMatchObject({ actor: null, action: 'owner.change', subject: last.id });
+  });
+
+  it('left idle, with no admin, passes its group to someone with an account; never to a name that waits', async () => {
+    const f = await family(3);
+    await read(await post(f, f.owner, '/names', { name: EXTRA_PLAYER }), 201);
+    await read(await post(f, f.owner, `/members/${f.admin.id}/role`, { role: 'member' }));
+    await idle(f.owner);
+    const owners = (await view(f, f.admin)).members.filter((m) => m.role === 'owner');
+    expect(owners).toHaveLength(1);
+    expect([f.admin.id, one(f).id]).toContain(owners[0]?.id);
+  });
+
+  it('left idle, takes a group nobody else with an account is in; a player’s passes nothing', async () => {
+    const f = await family(3);
+    await idle(one(f));
+    const group = await view(f, f.owner);
+    expect(memberIn(group, f.owner.id)?.role).toBe('owner');
+    const log = await read<AuditEntry[]>(await as(f.owner, 'GET', `/groups/${f.id}/audit`));
+    expect(log.map((e) => e.action)).not.toContain('owner.change');
+    await idle(f.owner, f.admin);
+    expect(count('groups')).toBe(0);
   });
 });

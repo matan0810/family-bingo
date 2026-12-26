@@ -1,69 +1,19 @@
 import { ROLES } from '../../shared/capabilities';
 import { LIMITS } from '../../shared/limits';
-import { ID, newId, SECRET } from '../../shared/ids';
+import { ID, newId } from '../../shared/ids';
 import { readEmoji, readJoin, readName, readRole } from '../../shared/requests';
-import type { InviteView } from '../../shared/view';
 import { answer, audit, change, memberOf, writer, type Who } from './change';
 import type { Env } from './env';
-import { newInvite } from './groups';
-import { done, json, readBody, refuse } from './http';
+import { done, readBody, refuse } from './http';
+import { invited } from './invites';
 import { notify } from './live';
-import { keyed } from './pepper';
 import { address, hit } from './rate';
 import { userOf } from './session';
-import { first, int, known, maybe, rows, text, type Statement } from './sql';
+import { first, int, known, maybe, text, type Statement } from './sql';
 
-// The people of a group: the invite, joining, the names, the roles.
+// The people of a group: joining, the names, the roles.
 
 const HOUR = 60 * 60;
-
-/** The group an invite opens. A wrong one is counted, and says nothing of what is wrong. */
-async function invited(request: Request, env: Env, groupId: string) {
-  const secret = request.headers.get('X-Invite') ?? '';
-  const row =
-    ID.test(groupId) && SECRET.test(secret)
-      ? await first(
-          env.DB.prepare('SELECT name, status FROM groups WHERE id = ?1 AND invite_hash = ?2').bind(
-            groupId,
-            await keyed(env, `invite:${secret}`),
-          ),
-        )
-      : undefined;
-  if (row) return { title: text(row, 'name'), entry: row.status === 'entry' };
-  await hit(env, 'invite', address(request), LIMITS.wrongInvitesPerHour, HOUR);
-  throw refuse('invite-wrong');
-}
-
-/** GET /groups/:id/invite: what an invited person sees before joining. */
-export async function readInvite(request: Request, env: Env, groupId: string): Promise<Response> {
-  const { title, entry } = await invited(request, env, groupId);
-  const found = await rows(
-    env.DB.prepare(
-      `SELECT name, emoji, user IS NULL AS free FROM members WHERE group_id = ?1 AND active = 1
-        ORDER BY joined_at, id`,
-    ).bind(groupId),
-  );
-  const invite: InviteView = {
-    title,
-    open: entry,
-    names: found.map((row) => ({
-      name: text(row, 'name'),
-      free: int(row, 'free') === 1,
-      ...(row.emoji !== null && { emoji: text(row, 'emoji') }),
-    })),
-  };
-  return json(invite);
-}
-
-/** POST /groups/:id/invite: a new link; the old one opens nothing any more. */
-export async function rotateInvite(request: Request, env: Env, groupId: string): Promise<Response> {
-  const who = await writer(request, env, groupId, 'invite.rotate');
-  const { invite, hash } = await newInvite(env);
-  await change(env, who, { log: ['invite.rotate'] }, [
-    env.DB.prepare('UPDATE groups SET invite_hash = ?1 WHERE id = ?2').bind(hash, groupId),
-  ]);
-  return json({ invite });
-}
 
 const named = (env: Env, groupId: string, name: string) =>
   first(
@@ -168,7 +118,7 @@ async function target(env: Env, who: Who, memberId: string) {
     : undefined;
   if (!row) throw refuse('not-found');
   const member = { id: memberId, role: known(row, 'role', ROLES), user: maybe(row, 'user', text) };
-  // Nobody changes the owner; the group is handed over instead.
+  // Nobody changes the owner.
   if (member.role === 'owner') throw refuse('owner-stays');
   return member;
 }

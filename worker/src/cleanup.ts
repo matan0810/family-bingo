@@ -1,15 +1,31 @@
 import { ERROR_KEEP_DAYS } from '../../shared/errorReport';
 import { USE_KEEP_DAYS, dayOfUse } from '../../shared/usage';
 import { LIMITS } from '../../shared/limits';
+import { isAdmin } from './admins';
 import { SIGN_IN_MS } from './auth';
+import type { Env } from './env';
 import { forgetMembers, forgetUsers } from './me';
 import { CODE_MS } from './session';
-import type { Sql } from './sql';
+import { rows, text } from './sql';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** An account nobody used for this long is deleted, with all it holds. */
-export const IDLE_ACCOUNT_MS = 730 * DAY_MS;
+/** An account nobody used for this long is deleted, with all it holds. Leap years are not cut short. */
+export const IDLE_ACCOUNT_MS = LIMITS.idleYears * 365.25 * DAY_MS;
+/** So many at a time; the rest wait for the next round. */
+const IDLE_AT_ONCE = 20;
+
+/** One by one, so that a group passed on in this round may pass on again. Never an admin's. */
+async function forgetIdle(env: Env, now: number): Promise<void> {
+  const idle = await rows(
+    env.DB.prepare('SELECT id FROM users WHERE last_seen_at < ?1 ORDER BY last_seen_at').bind(
+      now - IDLE_ACCOUNT_MS,
+    ),
+  );
+  const theirs = idle.map((row) => text(row, 'id')).filter((id) => !isAdmin(env, id));
+  for (const id of theirs.slice(0, IDLE_AT_ONCE))
+    await env.DB.batch(forgetUsers(env.DB, 'id = ?1', id));
+}
 
 /**
  * Deletes everything whose time is up, on the Worker's schedule (`wrangler.jsonc`, every ten
@@ -18,7 +34,8 @@ export const IDLE_ACCOUNT_MS = 730 * DAY_MS;
  * expired sessions, unfinished sign-ins, unused sign-in codes, old entries of the groups' logs,
  * idle accounts, and people put aside in a group a year ago.
  */
-export async function cleanUp(sql: Sql, now: number = Date.now()): Promise<void> {
+export async function cleanUp(env: Env, now: number = Date.now()): Promise<void> {
+  const sql = env.DB;
   await sql.batch([
     sql.prepare('DELETE FROM errors WHERE first_at < ?1').bind(now - ERROR_KEEP_DAYS * DAY_MS),
     sql.prepare('DELETE FROM uses WHERE day < ?1').bind(dayOfUse(now - USE_KEEP_DAYS * DAY_MS)),
@@ -27,11 +44,11 @@ export async function cleanUp(sql: Sql, now: number = Date.now()): Promise<void>
     sql.prepare('DELETE FROM sign_ins WHERE created_at < ?1').bind(now - SIGN_IN_MS),
     sql.prepare('DELETE FROM sign_in_codes WHERE created_at < ?1').bind(now - CODE_MS),
     sql.prepare('DELETE FROM audit WHERE at < ?1').bind(now - LIMITS.auditDays * DAY_MS),
-    ...forgetUsers(sql, 'last_seen_at < ?1', now - IDLE_ACCOUNT_MS),
     ...forgetMembers(sql, 'active = 0 AND removed_at < ?1', now - LIMITS.removedDays * DAY_MS),
     // Whoever was put aside before the time was kept has their whole year from now.
     sql
       .prepare('UPDATE members SET removed_at = ?1 WHERE active = 0 AND removed_at IS NULL')
       .bind(now),
   ]);
+  await forgetIdle(env, now);
 }

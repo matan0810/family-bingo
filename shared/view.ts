@@ -14,8 +14,6 @@ export interface GroupView {
   version: number;
   me: string;
   members: MemberView[];
-  /** The member the owner offered the group to: told to the two of them. */
-  offeredTo?: string;
   status: Status;
   size?: number;
   win: Win;

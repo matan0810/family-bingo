@@ -10,28 +10,17 @@ import { deletePerson, findPeople } from './people';
 import { health } from './health';
 import { mark, movePhase, giveNewCard, setCeremony, wipeHistory, wipeTrip } from './game';
 import {
-  acceptGroup,
   createGroup,
   deleteGroup,
-  offerGroup,
   readAudit,
   readGroup,
   readGroups,
   setTitle,
   setSymbols,
 } from './groups';
+import { keepLink, readInvite, readLink, rotateInvite } from './invites';
 import { connectLive, openLive } from './live';
-import {
-  addName,
-  join,
-  leave,
-  readInvite,
-  releaseName,
-  removeMember,
-  rotateInvite,
-  setEmoji,
-  setRole,
-} from './members';
+import { addName, join, leave, releaseName, removeMember, setEmoji, setRole } from './members';
 import {
   acceptSuggestion,
   addPrediction,
@@ -69,14 +58,14 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['DELETE', '/groups/:id', deleteGroup],
   ['POST', '/groups/:id/title', setTitle],
   ['POST', '/groups/:id/symbols', setSymbols],
-  ['POST', '/groups/:id/offer', offerGroup],
-  ['POST', '/groups/:id/owner', acceptGroup],
   ['GET', '/groups/:id/audit', readAudit],
   ['POST', '/groups/:id/live', openLive],
   ['GET', '/groups/:id/live', connectLive],
 
   ['GET', '/groups/:id/invite', readInvite],
   ['POST', '/groups/:id/invite', rotateInvite],
+  ['GET', '/groups/:id/link', readLink],
+  ['POST', '/groups/:id/link', keepLink],
   ['POST', '/groups/:id/members', join],
   ['DELETE', '/groups/:id/members/me', leave],
   ['POST', '/groups/:id/names', addName],

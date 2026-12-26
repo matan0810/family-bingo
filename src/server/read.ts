@@ -140,7 +140,7 @@ const group = shape<GroupView>(
     predictions: list(prediction),
     history: list(past),
   },
-  { offeredTo: id, size: count, startedAt: time, rating, play, reveal },
+  { size: count, startedAt: time, rating, play, reveal },
   OPEN,
 );
 const summary = shape<GroupSummary>(

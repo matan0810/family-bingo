@@ -1,7 +1,7 @@
 import type { MemberView } from '../../shared/view';
 import { Avatar } from '../components/Avatar';
 import { useI18n } from '../i18n/context';
-import { freeName, offer, removeMember, setAdmin } from './manage';
+import { freeName, removeMember, setAdmin } from './manage';
 
 interface Props {
   member: MemberView;
@@ -41,24 +41,14 @@ export function MemberRow({ member: m, manages, writing, frees }: Props) {
         </summary>
         <div className="row">
           {manage && !m.waiting && (
-            <>
-              <button
-                type="button"
-                className="ghost small"
-                data-do="role"
-                onClick={() => void setAdmin(m, m.role !== 'admin')}
-              >
-                {m.role === 'admin' ? t.group.notAdmin : t.group.makeAdmin}
-              </button>
-              <button
-                type="button"
-                className="ghost small"
-                data-do="offer"
-                onClick={() => void offer(m)}
-              >
-                {t.group.offer}
-              </button>
-            </>
+            <button
+              type="button"
+              className="ghost small"
+              data-do="role"
+              onClick={() => void setAdmin(m, m.role !== 'admin')}
+            >
+              {m.role === 'admin' ? t.group.notAdmin : t.group.makeAdmin}
+            </button>
           )}
           {frees && (
             <button

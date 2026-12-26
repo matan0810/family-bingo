@@ -16,11 +16,13 @@ export const CAPABILITIES = {
   'game.run': 'admin',
   'member.release': 'admin',
   'audit.read': 'admin',
-  // The title, who plays, a new card in the middle of a game, and the wipes.
+  'invite.read': 'admin',
+  // And its symbols, which are kept with it.
+  'group.title': 'admin',
+  // Who plays, a new card in the middle of a game, and the wipes.
   'settings.write': 'owner',
   'admin.manage': 'owner',
   'invite.rotate': 'owner',
-  'group.handover': 'owner',
   'group.delete': 'owner',
 } as const satisfies Record<string, Role>;
 export type Action = keyof typeof CAPABILITIES;

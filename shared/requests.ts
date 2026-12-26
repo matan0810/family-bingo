@@ -66,10 +66,6 @@ export const readRole = shape<{ role: 'admin' | 'member' }>(
   { role: oneOf(['admin', 'member']) },
   {},
 );
-export const readOffer = shape<{ to: string | null }>(
-  { to: (value, path) => (value === null ? null : readId(value, path)) },
-  {},
-);
 /** The group's title, typed again: a deletion is never one tap. */
 export const readConfirm = shape<{ confirm: string }>({ confirm: title }, {});
 export const readEmoji = shape<{ emoji: string }>({ emoji: oneOf([...COLORS.keys()]) }, {});

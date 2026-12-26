@@ -12,12 +12,13 @@ import { as, family, refusal } from './family';
 const NEEDS: Record<string, Action> = {
   'GET /groups/:id': 'group.read',
   'DELETE /groups/:id': 'group.delete',
-  'POST /groups/:id/title': 'settings.write',
-  'POST /groups/:id/symbols': 'settings.write',
-  'POST /groups/:id/offer': 'group.handover',
+  'POST /groups/:id/title': 'group.title',
+  'POST /groups/:id/symbols': 'group.title',
   'GET /groups/:id/audit': 'audit.read',
   'POST /groups/:id/live': 'group.read',
   'POST /groups/:id/invite': 'invite.rotate',
+  'GET /groups/:id/link': 'invite.read',
+  'POST /groups/:id/link': 'invite.read',
   'DELETE /groups/:id/members/me': 'group.read',
   'POST /groups/:id/names': 'settings.write',
   'DELETE /groups/:id/members/:id': 'settings.write',
@@ -38,13 +39,12 @@ const NEEDS: Record<string, Action> = {
   'DELETE /groups/:id/suggestions/:id': 'prediction.write',
   'DELETE /groups/:id/history': 'settings.write',
 };
-/** Opened by something else than a role: an invite, an offer or a ticket. Tested apart. */
+/** Opened by something else than a role: an invite or a ticket. Tested apart. */
 const OTHERWISE = [
   'GET /groups',
   'POST /groups',
   'GET /groups/:id/invite',
   'POST /groups/:id/members',
-  'POST /groups/:id/owner',
   'GET /groups/:id/live',
 ];
 
@@ -80,11 +80,12 @@ describe('the capability table', () => {
       admin: f.admin,
       owner: f.owner,
     };
-    // An empty body: whoever may is told so by any answer but "forbidden".
+    // An empty body and no invite: whoever may is told so by any answer but "forbidden".
     for (const role of ROLES) {
       const answer = await as(people[role], method, path, method === 'GET' ? undefined : {});
-      if (can(role, action)) expect(answer.status, role).not.toBe(403);
-      else expect(await refusal(answer), role).toEqual([403, 'forbidden']);
+      const refused = answer.status === 403 ? (await refusal(answer.clone()))[1] : undefined;
+      if (can(role, action)) expect(refused, role).not.toBe('forbidden');
+      else expect(refused, role).toBe('forbidden');
       if (answer.status < 300 && method === 'DELETE') break;
     }
   });

@@ -11,8 +11,8 @@ export const AUDIT = [
   'member.release',
   'role.admin',
   'role.member',
-  'group.offer',
-  'group.handover',
+  // By nobody: the owner's account was unused, and the group passed on.
+  'owner.change',
   'phase.entry',
   'phase.rate',
   'phase.play',
@@ -20,8 +20,10 @@ export const AUDIT = [
   'card.new',
   'trip.wipe',
   'history.wipe',
-  // No longer written; older logs have it.
+  // No longer written; older logs have them.
   'group.export',
+  'group.offer',
+  'group.handover',
 ] as const;
 export type AuditAction = (typeof AUDIT)[number];
 export const isAudit = (value: unknown): value is AuditAction =>

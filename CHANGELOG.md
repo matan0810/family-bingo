@@ -8,10 +8,24 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Added
+
+- Every admin of a game has its invite link, at any time and on any device. A link from
+  before this shows once the phone that made it opens the players' page, and works all along.
+- Every admin can change the game's name and symbols.
+
 ### Changed
 
+- What a player is called in a game is a nickname, not a name.
+- An account is deleted after eight years without use, not two, and the account's window says so. A
+  game it opened passes to an admin, or with none to another player at random, and the log says so.
 - The stamps in the passport look like a passport's: round, in one ink, a little worn and tilted, with
   the day the trip ended. The last four show, and a button opens the rest.
+
+### Removed
+
+- Handing a game over to someone else. Whoever opened a game others are in deletes it before deleting
+  their account.
 
 ## [0.9.0] - 2026-12-26
 

@@ -10,7 +10,7 @@ import { toast } from '../ui/toast';
 import { call, type Answer } from './api';
 import { getView, goHome, leaveGroup, openGroup, refusalText } from './group';
 import { saveFirstLook, takeFirstLook } from './firstLook';
-import { forgetInvites, keepInvite, parseInvite, saveJoining, type Invite } from './invites';
+import { forgetInvites, parseInvite, saveJoining, type Invite } from './invites';
 import { readGroups, readInviteView } from './read';
 import { saveAccount } from './session';
 
@@ -43,7 +43,6 @@ export async function createGroup(
   const { group, invite } = isRecord(answer.body) ? answer.body : {};
   const made = parseInvite({ id: isRecord(group) ? group.id : undefined, secret: invite });
   if (!made) return false;
-  keepInvite(made);
   openGroup(made.id, group);
   takeFirstLook();
   return true;

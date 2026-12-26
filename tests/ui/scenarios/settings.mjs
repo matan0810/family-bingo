@@ -65,8 +65,8 @@ await scenario(async () => {
       true,
     ],
     [ROLE.owner, 'ended', ['people', 'name', 'reveal', 'log', 'download', 'danger'], false],
-    [ROLE.admin, 'play', ['people', 'reveal', 'log', 'download', 'danger'], true],
-    [ROLE.admin, 'ended', ['people', 'reveal', 'log', 'download'], false],
+    [ROLE.admin, 'play', ['people', 'name', 'reveal', 'log', 'download', 'danger'], true],
+    [ROLE.admin, 'ended', ['people', 'name', 'reveal', 'log', 'download'], false],
     [ROLE.player, 'play', ['people', 'download'], false],
   ]) {
     const p = await open(status, { me: who, admin: true });
