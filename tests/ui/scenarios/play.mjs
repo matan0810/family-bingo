@@ -216,7 +216,7 @@ await scenario(async () => {
     hist,
   );
   // Taking it home: from the results, as either file.
-  await p.click('[data-act="download"]');
+  await sheet(p, 'download');
   const take = async (name) => {
     const [file] = await Promise.all([p.waitForEvent('download'), p.click(`[data-set="${name}"]`)]);
     return { name: file.suggestedFilename(), bytes: readFileSync(await file.path()) };

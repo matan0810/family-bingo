@@ -22,9 +22,9 @@ export type Path =
   | 'game'
   | 'how'
   | 'me'
-  | 'me/how'
   | 'settings'
   | `settings/${Page}`
+  | 'settings/how'
   | 'new'
   | 'account'
   | 'account/how'

@@ -8,6 +8,12 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Changed
+
+- The results have one button, sharing. Watching the uncovering again and downloading the data are in the
+  game's settings.
+- How to play is in the game's settings, no longer behind the emoji.
+
 ## [0.8.0] - 2026-12-26
 
 ### Added

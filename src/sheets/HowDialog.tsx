@@ -6,7 +6,7 @@ export function HowDialog({ open }: { open: boolean }) {
   const { t } = useI18n();
   const [screen, over] = useRoute().parts;
   const shut = () => {
-    if (over !== undefined && (screen === 'account' || screen === 'me')) back(screen);
+    if (over !== undefined && (screen === 'account' || screen === 'settings')) back(screen);
     else close();
   };
   return (

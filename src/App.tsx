@@ -28,7 +28,8 @@ export function App() {
   const { t } = useI18n();
   const { parts } = useRoute();
   const [screen] = parts;
-  const how = screen === 'how' || ((screen === 'account' || screen === 'me') && parts[1] === 'how');
+  const how =
+    screen === 'how' || ((screen === 'account' || screen === 'settings') && parts[1] === 'how');
   const before = entryStage(s, parts);
   const stage = before ?? s.game.status;
 
@@ -63,8 +64,8 @@ export function App() {
           <BoardDialog />
           <WriteDialog />
           <WordingDialog />
-          <SettingsSheet open={screen === 'settings'} />
-          {s.me !== null && <MeDialog me={s.me} open={screen === 'me' && !how} />}
+          <SettingsSheet open={screen === 'settings' && !how} />
+          {s.me !== null && <MeDialog me={s.me} open={screen === 'me'} />}
         </>
       )}
       <HowDialog open={how} />

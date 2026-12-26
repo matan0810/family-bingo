@@ -137,7 +137,7 @@ export const he = {
     left: (n: number) => (n === 1 ? 'נשאר כרטיס אחד' : `${n} כרטיסים לגלות`),
     turn: (p: string) => `לגלות את הכרטיס של ${p}`,
     skip: 'ישר לתוצאות',
-    again: '🔁 לגלות שוב',
+    replay: 'צפייה חוזרת בגילוי התוצאות',
   },
   placeOf: (place: number, p: string) => `מקום ${place}: ${p}`,
   shareResults: 'שיתוף התוצאות 📤',
@@ -247,7 +247,6 @@ export const he = {
   } satisfies Record<Page, string>,
 
   // Taking the game home: one shape, as a spreadsheet or as JSON
-  downloadData: '📥 הורדת נתונים',
   downloadNote: 'יורד כל מה שפתוח בפניך עכשיו. הכרטיסים והניחושים של כולם נפתחים בסוף המשחק.',
   downloadAll: 'התוצאות, הניחושים, הכרטיסים והמשחקים הקודמים, בקובץ אחד.',
   excel: 'קובץ Excel',
@@ -489,7 +488,7 @@ export const he = {
     deleted: '🗑️ המשחק נמחק',
     wrongTitle: 'השם לא תואם. לא נמחק כלום.',
 
-    quit: '👋 יציאה מהמשחק',
+    quit: 'יציאה מהמשחק',
     quitAsk: (title: string) => `לצאת מ"${title}"?\nכדי לחזור צריך קישור הזמנה.`,
     outOf: 'המשחק כבר לא פתוח בפניך',
     signOutAsk: 'להתנתק?\nהכול נשמר, וחוזרים עם אותו חשבון Google.',

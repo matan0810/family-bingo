@@ -1,6 +1,6 @@
 import { Dialog } from '../components/Dialog';
 import { EmojiForm } from '../components/EmojiForm';
-import { ActLine, GoLine } from '../components/Line';
+import { ActLine } from '../components/Line';
 import { useI18n } from '../i18n/context';
 import { close } from '../router/route';
 import { quitGroup } from '../server/account';
@@ -20,10 +20,9 @@ export function MeDialog({ me, open }: { me: string; open: boolean }) {
         taken={taken}
         onSave={(emoji) => emoji !== null && setLook(emoji)}
       />
-      <div className="lines">
-        <GoLine to="me/how" icon="❓" color="#ffb703" label={t.howPlain} />
-        {/* The owner hands the game over first, or deletes it. */}
-        {!isOwner(s, me) && (
+      {/* The owner hands the game over first, or deletes it. */}
+      {!isOwner(s, me) && (
+        <div className="lines">
           <ActLine
             name="quit"
             icon="👋"
@@ -31,8 +30,8 @@ export function MeDialog({ me, open }: { me: string; open: boolean }) {
             label={t.group.quit}
             run={() => void quitGroup()}
           />
-        )}
-      </div>
+        </div>
+      )}
     </Dialog>
   );
 }

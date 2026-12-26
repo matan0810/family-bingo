@@ -1,6 +1,16 @@
 // UI checks: how the results are uncovered at the end
 import { PLAYERS as P, ROLE } from '../../fixtures.mjs';
-import { check, choice, done, pagesOf, scenario, settled, sheet } from '../harness.mjs';
+import {
+  check,
+  choice,
+  closeSheet,
+  done,
+  isOpen,
+  pagesOf,
+  scenario,
+  settled,
+  sheet,
+} from '../harness.mjs';
 import { cardOf, open, row } from '../server.mjs';
 
 const count = (g, name) => cardOf(g, name).filter((c) => c.at !== null).length;
@@ -34,8 +44,14 @@ await scenario(async () => {
   await p.reload();
   await results(p);
   check('it is uncovered once', true);
-  await p.click('[data-act="again"]');
-  check('…or again, when asked', await secret(p));
+  check('the results have one button: sharing', (await p.locator('.podium button').count()) === 1);
+  await sheet(p);
+  await p.click('[data-set="replay"]');
+  await settled(p);
+  check('…or again, from the settings', (await secret(p)) && !(await isOpen(p, 'setDlg')));
+  await sheet(p);
+  check('…which do not offer it meanwhile', !(await p.locator('[data-set="replay"]').count()));
+  await closeSheet(p);
   await p.click('[data-act="skip"]');
   await results(p);
   await p.click('#everyone button >> nth=0');

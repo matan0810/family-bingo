@@ -65,6 +65,8 @@ export interface State {
 
   // The screen
   dialog: OpenDialog | null;
+  /** The results, uncovered before, are being uncovered again. */
+  replaying: boolean;
   /** "Also on your card", the first one on screen. */
   nudges: Nudge[];
   /** The admin's choices before the cards are made; null until chosen. */
@@ -92,6 +94,7 @@ export const START: State = {
   suggestionsOut: [],
   hidden: null,
   dialog: null,
+  replaying: false,
   nudges: [],
   pick: { size: null, win: null, tune: { shared: 1, stars: 1, mix: 1 } },
 };

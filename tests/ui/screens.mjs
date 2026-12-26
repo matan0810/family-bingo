@@ -64,7 +64,7 @@ const GAME = [
   ['wording', 'entry', {}, (p) => p.click('[data-edit] >> nth=0')],
   ['me', 'entry', { path: 'me' }],
   ['me-player', 'play', { me: player, path: 'me' }],
-  ['me-how', 'play', { path: 'me/how' }],
+  ['settings-how', 'play', { path: 'settings/how' }],
   ...[
     ['ask', '[data-act="end"]'],
     ['ask-word', '[data-act="reset"]', 'danger'],

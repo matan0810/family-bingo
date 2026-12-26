@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { winnersOf } from '../../shared/game/logic';
 import { Winner } from '../components/Winner';
 import { useI18n } from '../i18n/context';
-import { open } from '../router/route';
 import { getView } from '../server/group';
 import { throwConfetti } from '../store/announce';
 import { resultsOf } from '../store/select';
-import { useGame } from '../store/store';
+import { update, useGame } from '../store/store';
 import { isUncovered, saveUncovered } from '../store/uncovered';
 import { Card } from './Card';
 import { Ceremony } from './ceremony/Ceremony';
@@ -26,18 +25,23 @@ export function Ended() {
   const { t } = useI18n();
   const results = resultsOf(s);
   const winners = winnersOf(results);
-  const [covered, setCovered] = useState(() => !seenHere());
+  const [waiting, setWaiting] = useState(() => !seenHere());
+  const covered = waiting || s.replaying;
   const title = useRef<HTMLHeadingElement>(null);
   /** Uncovered just now: the reader's place moves to the winner. */
   const [fresh, setFresh] = useState(false);
   useEffect(() => {
-    if (fresh) title.current?.focus();
-  }, [fresh]);
+    if (fresh && !covered) title.current?.focus();
+  }, [fresh, covered]);
+
+  // Leaving in the middle of a repeat ends it.
+  useEffect(() => () => update({ replaying: false }), []);
 
   const uncover = () => {
     const view = getView();
     if (view?.startedAt !== undefined) saveUncovered(view.id, view.startedAt);
-    setCovered(false);
+    setWaiting(false);
+    update({ replaying: false });
     setFresh(true);
     window.scrollTo(0, 0);
     throwConfetti(200);
@@ -56,32 +60,7 @@ export function Ended() {
         <h2 className="wtitle" id="winner" ref={title} tabIndex={-1}>
           {headline}
         </h2>
-        {winners.length > 0 && (
-          <>
-            <ShareResults results={results} headline={headline} />
-            <p className="more">
-              <button
-                type="button"
-                className="ghost"
-                data-act="download"
-                onClick={() => open('settings/download')}
-              >
-                {t.downloadData}
-              </button>
-              <button
-                type="button"
-                className="ghost"
-                data-act="again"
-                onClick={() => {
-                  setCovered(true);
-                  setFresh(false);
-                }}
-              >
-                {t.ceremony.again}
-              </button>
-            </p>
-          </>
-        )}
+        {winners.length > 0 && <ShareResults results={results} headline={headline} />}
       </div>
       <div>
         <Everyone

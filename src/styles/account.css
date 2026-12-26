@@ -122,6 +122,10 @@
   cursor: pointer;
   list-style: none;
 }
+/* the longest menu, on a phone, without scrolling */
+#menu .ln {
+  min-height: 50px;
+}
 .ln::-webkit-details-marker {
   display: none;
 }

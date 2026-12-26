@@ -35,13 +35,7 @@ await scenario(async () => {
   const { emoji } = row('SELECT emoji FROM members WHERE id = ?', p.game.who[ME].id);
   check('the emoji is kept', emoji === free, emoji);
   check('…and shows at once', (await p.textContent('.myface')) === free);
-  await p.click('[data-go="me/how"]');
-  check(
-    'how to play opens from there, with its steps',
-    (await isOpen(p, 'howDlg')) && (await p.locator('#steps li').count()) > 0,
-  );
-  await p.click('#howDlg .dlg-head .x');
-  await settled(p);
+  check('my own screen has nothing of the game’s', !(await p.locator('#meDlg [data-go]').count()));
   await p.click('#meDlg .dlg-head .x');
   await settled(p);
   await p.click('#home');
@@ -77,7 +71,9 @@ await scenario(async () => {
   ]) {
     const p = await open(status, { me: who, admin: true });
     const got = await pagesOf(p);
-    check(`${who}, ${status}: the lines of the menu`, same(got, pages), got);
+    const last = pages.at(-1) === 'danger' ? ['how', 'danger'] : ['how'];
+    const lines = [...pages.filter((page) => page !== 'danger'), ...last];
+    check(`${who}, ${status}: the lines of the menu`, same(got, lines), got);
     const steps = await p.locator('.next button').count();
     check(`${who}, ${status}: ${runs ? 'one next step' : 'no next step'}`, steps === Number(runs));
     const [scrolls, room] = await p
@@ -86,6 +82,16 @@ await scenario(async () => {
     check(`${who}, ${status}: the menu fits without scrolling`, scrolls <= room, [scrolls, room]);
     await done(p);
   }
+});
+await scenario(async () => {
+  const p = await open('play', { me: ROLE.player });
+  await sheet(p);
+  await p.click('[data-go="settings/how"]');
+  check(
+    'how to play opens from the menu, with its steps',
+    (await isOpen(p, 'howDlg')) && (await p.locator('#steps li').count()) > 0,
+  );
+  await done(p);
 });
 await scenario(async () => {
   const p = await open('play', { me: ROLE.player, path: 'settings/danger' });

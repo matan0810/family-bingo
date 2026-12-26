@@ -126,7 +126,7 @@ export const en: Strings = {
     left: (n) => (n === 1 ? 'One card left' : `${n} cards to uncover`),
     turn: (p) => `Uncover ${p}'s card`,
     skip: 'Straight to the results',
-    again: '🔁 Uncover again',
+    replay: 'Watch the uncovering again',
   },
   placeOf: (place, p) => `Place ${place}: ${p}`,
   shareResults: 'Share the results 📤',
@@ -231,7 +231,6 @@ export const en: Strings = {
     download: 'Download the data',
     danger: 'Dangerous actions',
   },
-  downloadData: '📥 Download the data',
   downloadNote:
     "Everything open to you now is downloaded. Everyone's cards and predictions open when the game ends.",
   downloadAll: 'The results, predictions, cards and past games, in one file.',
@@ -469,7 +468,7 @@ export const en: Strings = {
     deleted: '🗑️ The game was deleted',
     wrongTitle: 'The name does not match. Nothing was deleted.',
 
-    quit: '👋 Leave the game',
+    quit: 'Leave the game',
     quitAsk: (title) => `Leave "${title}"?\nComing back takes an invite link.`,
     outOf: 'This game is no longer open to you',
     signOutAsk: 'Sign out?\nEverything is kept, and the same Google account brings you back.',
