@@ -246,7 +246,9 @@ export const he = {
     wins: 'ניצחונות',
     stamps: 'החותמות שלי',
     place: (n: number) => `מקום ${n}`,
+    won: 'ניצחון!',
     covered: 'הסתיים',
+    all: (n: number) => `כל ${n} החותמות`,
     none: 'החותמת הראשונה מגיעה בסוף הטיול 🏁',
   },
 

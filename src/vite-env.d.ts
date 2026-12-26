@@ -29,5 +29,7 @@ declare module 'react' {
     /** How many cells a side of a small card has. */
     '--n'?: number;
     '--d'?: number;
+    /** How far from straight a stamp is. */
+    '--tilt'?: string;
   }
 }

@@ -33,68 +33,72 @@
 .passport dt {
   font-size: 14px;
 }
-/* a trip that ended: its stamp, and beside it the words. Many scroll sideways, the last one first */
+/* the page with a stamp for each trip that ended; sizes inside a stamp are parts of its own */
+.paper {
+  margin: 14px -16px -14px;
+  padding: 20px 8px;
+  border-radius: 0 0 22px 22px;
+  background: #fdf6e6 url('./paper.svg?no-inline') center top;
+  text-align: center;
+}
 .stamps {
   display: flex;
-  gap: 10px;
-  margin: 14px -16px -14px;
-  padding: 0 16px 14px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 8px;
+  margin: 0;
+  padding: 0;
 }
 .stamps li {
-  flex: 1 0 min(250px, 86%);
+  position: relative;
+  container-type: inline-size;
   display: flex;
+  flex-direction: column;
+  place-content: center;
   align-items: center;
-  gap: 14px;
+  gap: 1cqi;
+  width: min(152px, 48%);
+  aspect-ratio: 1;
   margin: 0;
-  padding: 10px 14px;
+  padding: 0;
   border: 0;
-  border-radius: 16px;
-  background: rgb(255 255 255 / 42%);
+  background: none;
   box-shadow: none;
-  color: inherit;
-  font-size: 15px;
+  color: var(--c);
+  filter: url('#worn');
+  rotate: var(--tilt);
   animation: none;
 }
-.stamps i {
-  position: relative;
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  place-content: center;
-  width: 76px;
-  height: 76px;
-  border: 3px dashed #7a3b1d;
-  border-radius: 50%;
-  font-size: 23px;
-  font-style: normal;
-  line-height: 1.15;
-  rotate: -7deg;
+.stamps li:only-child {
+  width: 196px;
 }
-.stamps [data-n='0'],
-.stamps [data-n='1'] {
-  font-size: 38px;
-}
-.stamps .won i {
-  border: 5px double #7a4a00;
-  background: #ffe9a8;
-}
-.stamps em {
+.stamps svg {
   position: absolute;
-  bottom: -9px;
-  inset-inline-end: -14px;
-  font-size: 27px;
-  font-style: normal;
-  line-height: 1;
+  inset: 0;
 }
-.stamps li > span {
-  min-width: 0;
+.stamps li > :not(svg) {
+  max-width: 60cqi;
+  text-align: center;
+}
+.stamps i {
+  font-style: normal;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 .stamps b {
-  display: block;
-  font: 400 19px/1.25 var(--display);
+  font: 400 1em/1.1 var(--display);
   overflow-wrap: anywhere;
+}
+.stamps li > span {
+  font-size: 7.8cqi;
+  font-weight: 700;
+}
+.paper button {
+  margin-top: 12px;
+  background: none;
+  box-shadow: none;
+  color: #1c1836;
+  text-decoration: underline;
 }
 .lines {
   margin-bottom: 14px;

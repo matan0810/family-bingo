@@ -1,6 +1,6 @@
 // Every screen: phone and desktop, both languages, both themes: accessible, and never wider than the screen.
 // With SHOTS=<folder> it also saves a picture of each.
-import { ROLE, SIZE, nudgeFor } from '../fixtures.mjs';
+import { LONG_HISTORY, ROLE, SIZE, nudgeFor } from '../fixtures.mjs';
 import { GROUP_SCREENS } from './groupScreens.mjs';
 import { axe, check, noOverflow, scenario, settled, sheet } from './harness.mjs';
 import { as, open } from './server.mjs';
@@ -38,6 +38,12 @@ const GAME = [
   ]),
   ['ended-card', 'ended', {}, (p) => p.click('#everyone button >> nth=0')],
   ['account-stamps', 'ended', { path: 'account', past: true }],
+  [
+    'account-many',
+    'ended',
+    { path: 'account', past: LONG_HISTORY },
+    (p) => p.click('[data-set="all-stamps"]'),
+  ],
   ['home-one', 'ended', { path: '' }],
   ['how', 'entry', { path: 'how' }],
   ['cell', 'play', {}, (p) => p.click('.cell >> nth=0')],

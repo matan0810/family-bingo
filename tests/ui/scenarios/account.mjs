@@ -1,5 +1,5 @@
 // UI checks: the account: my passport, the default emoji, how to play
-import { HISTORY, PLAYERS as P, ROLE, SIZE, marksFor } from '../../fixtures.mjs';
+import { HISTORY, LONG_HISTORY, PLAYERS as P, ROLE, SIZE, marksFor } from '../../fixtures.mjs';
 import { EMOJIS } from '../../source.mjs';
 import { ME, check, closeSheet, done, isOpen, scenario, settled, sheet } from '../harness.mjs';
 import { as, checkStage, game, group, inviteTo, open, person, row, visit } from '../server.mjs';
@@ -28,6 +28,9 @@ await scenario(async () => {
   const symbols = async () =>
     (await p.locator('.stamps li:first-child i > span').allTextContents()).join(' ');
   check('…and the symbols of the trip', (await symbols()) === HISTORY[0].symbols, await symbols());
+  const year = String(new Date(HISTORY[0].at * 1000).getFullYear());
+  const ring = await p.locator('.stamps li:first-child text').allTextContents();
+  check('…and its day round it', ring.join('').includes(year), ring.join(''));
   await p.click('[data-go="account/how"]');
   check('how to play opens from here', await isOpen(p, 'howDlg'));
   await p.click('#howDlg .dlg-head .x');
@@ -51,6 +54,44 @@ await scenario(async () => {
   await p.click('#account');
   check('…and once uncovered it does', (await stamp()) === '1', await stamp());
   check('a win has a stamp of its own', (await p.locator('.stamps .won').count()) === 1);
+  await done(p);
+});
+await scenario(async () => {
+  const p = await open('ended', { path: 'account', past: LONG_HISTORY });
+  const stamps = p.locator('.stamps li');
+  const inks = () => stamps.evaluateAll((all) => all.map((li) => getComputedStyle(li).color));
+  const first = await inks();
+  check('of many trips, the last ones show', first.length < LONG_HISTORY.length, first.length);
+  await p.click('[data-set="all-stamps"]');
+  const all = await inks();
+  check('…and a button opens them all', all.length === LONG_HISTORY.length, all.length);
+  check('…each in the ink it had', first.join() === all.slice(0, first.length).join());
+  // The inner ring is 65 of the stamp's 100, and the next one 89; measured with no tilt.
+  const out = await stamps.evaluateAll((list) =>
+    list.flatMap((li) => {
+      li.style.rotate = 'none';
+      const box = li.getBoundingClientRect();
+      const half = box.width / 2;
+      return [...li.querySelectorAll('b, i, :scope > span')].flatMap((x) => {
+        const range = document.createRange();
+        range.selectNodeContents(x);
+        const far = [...range.getClientRects()].flatMap((r) =>
+          [r.left, r.right].flatMap((left) =>
+            [r.top, r.bottom].map((top) =>
+              Math.hypot(left - box.left - half, top - box.top - half),
+            ),
+          ),
+        );
+        const share = Math.max(...far) / half;
+        return share > 0.68 ? [`${x.textContent} ${share.toFixed(2)}`] : [];
+      });
+    }),
+  );
+  check('…and what is written stays inside the ring', !out.length, out);
+  const small = await stamps
+    .locator('b, li > span')
+    .evaluateAll((list) => Math.min(...list.map((x) => parseFloat(getComputedStyle(x).fontSize))));
+  check('…and is large enough to read', small >= 10.5, small);
   await done(p);
 });
 await scenario(async () => {

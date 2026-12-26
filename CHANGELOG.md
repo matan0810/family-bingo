@@ -8,6 +8,11 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Changed
+
+- The stamps in the passport look like a passport's: round, in one ink, a little worn and tilted, with
+  the day the trip ended. The last four show, and a button opens the rest.
+
 ## [0.9.0] - 2026-12-26
 
 ### Added

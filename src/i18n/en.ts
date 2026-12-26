@@ -232,7 +232,9 @@ export const en: Strings = {
     wins: 'Wins',
     stamps: 'My stamps',
     place: (n) => `Place ${n}`,
+    won: 'Winner!',
     covered: 'Ended',
+    all: (n) => `All ${n} stamps`,
     none: 'The first stamp comes when a trip ends 🏁',
   },
 

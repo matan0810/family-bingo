@@ -185,7 +185,7 @@ let games = 0;
 /**
  * The game of tests/fixtures.mjs, in any phase, written straight to the database. `who` finds a
  * person by name, `key` a prediction's id here by its id there. `waiting` is a name whose person
- * has yet to join; `suggested` adds the suggestion, `past` the history.
+ * has yet to join; `suggested` adds the suggestion, `past` the history (true, or a list like it).
  */
 export async function game({
   status = 'entry',
@@ -233,10 +233,10 @@ export async function game({
         );
   }
   if (more.past)
-    for (const past of HISTORY)
+    for (const [k, past] of (more.past === true ? HISTORY : more.past).entries())
       run(
         'INSERT INTO past_games VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        ...[key('h'), g.id, past.at * 1000, past.title, past.size],
+        ...[key(`h${k}`), g.id, past.at * 1000, past.title, past.size],
         ...[past.results, past.prophets].map((all) =>
           JSON.stringify(all.map((r) => ({ ...r, p: who[r.p].id }))),
         ),

@@ -24,6 +24,7 @@ it('has a stamp for each finished game, the last first, and the sums', () => {
   ];
   const { stamps, ...sums } = passportOf(groups, () => false);
   expect(stamps.map((s) => s.at)).toEqual([3, 2, 1]);
+  expect(stamps.map((s) => s.nth)).toEqual([2, 1, 0]);
   // First with nothing marked is no win.
   expect(sums).toEqual({ trips: 3, marks: 8, wins: 1 });
 });

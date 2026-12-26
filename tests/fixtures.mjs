@@ -99,3 +99,13 @@ export const HISTORY = [
     prophets: PLAYERS.map((p, k) => ({ p, n: k % 3 })),
   },
 ];
+/** Many trips, the last first: none, one and three symbols, and titles from short to the longest. */
+export const LONG_HISTORY = ['', '🐠', '🏔️ 🏰 ✈️', '🏖️ 🇬🇷', '🚂', '🍕 🎡'].map((symbols, k) => ({
+  ...HISTORY[0],
+  at: PLAY_AT - 86400 * 40 * (k + 1),
+  title: 'הדרך הארוכה מאוד לסבא וסבתא דרך כל הארץ '
+    .repeat(2)
+    .slice(0, [40, 26, 14, 34, 8, 20][k])
+    .trim(),
+  symbols,
+}));
