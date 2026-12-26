@@ -211,7 +211,9 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 
 The shared privacy policy (`matan0810.github.io/privacy.html`, covering all Mey Apps except Pastpaper and OnAir) already covers:
 
-- General server data: keyed Google ID hash, hashed session token, created/last-used timestamps, normal user-created app/game content, 1-day keyed-hash IP, 7-day IP-free request logs, 24-month inactive deletion, 30-day Cloudflare backups.
+- General server data: keyed Google ID hash, hashed session token, created/last-used timestamps, normal user-created app/game content, 1-day keyed-hash IP, 7-day IP-free request logs, deletion of unused accounts, 30-day Cloudflare backups.
+- Unused accounts: the standard is 8 years (the template's `SERVER.md`, "Sign-in"; the owner, 2026-12-26). The page's general part says 24 months, and changes only when Douze, Family bingo and Pantheon all keep 8.
+- The page's text comes from the owner and goes in word for word. A sentence that does not match the code is reported with the code's facts, not rewritten.
 - Local device storage: UI preferences (language, theme, mute), sign-in state, local drafts/stats, offline cache.
 - Non-signed-in apps: live game state in server memory only while active.
 
