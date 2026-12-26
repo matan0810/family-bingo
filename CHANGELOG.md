@@ -8,6 +8,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-26
+
 ### Added
 
 - Downloading the game's data, as a spreadsheet (Excel) or as JSON, for everyone and in every phase: what
