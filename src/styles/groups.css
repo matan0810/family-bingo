@@ -352,6 +352,9 @@ header + main .welcome {
   margin: 0;
   padding-bottom: 12px;
 }
+#found {
+  margin-top: 20px;
+}
 .log li {
   flex-wrap: wrap;
   justify-content: space-between;

@@ -47,7 +47,7 @@ The admin can move backwards with a confirmation each time: rate → entry, entr
 ## 4. Addresses
 
 `#/` is the home screen: my games, or a welcome when there are none. Over it open `#/new` (a new
-game), `#/account` (my passport, the look, the language, installing, the account; over it `#/account/how`) and `#/game`, the game last
+game), `#/account` (my passport, the look, the language, installing, the account; over it `#/account/how`, `#/account/emoji` and `#/account/admin`) and `#/game`, the game last
 entered. Over the game open `#/how` (how to play), `#/me` (my emoji and leaving) and `#/settings`, with a page for each thing under it (`PAGES`,
 `router/route.ts`) and `#/settings/how`. The
 phone's back button goes one step up; ✕ closes the whole window. A cell, an emoji or a wording is
@@ -119,10 +119,22 @@ changed; each then reads the group again as its person may see it. A rater's sta
 when all are given: a reading costs the database about ten rows a prediction.
 
 **Leaving.** One who leaves or is removed in `entry` is out of the game, and their predictions, with
-those about them, are put aside and come back with them; one who leaves later leaves a name that
-waits. Deleting an account deletes its name, what it wrote and what was written about it; past games
+those about them, are put aside and come back with them within a year (`LIMITS.removedDays`); then
+the clean-up deletes them for good. One who leaves later leaves a name that waits, in sight, for as
+long as the group does. Deleting an account deletes its name, what it wrote and what was written about it; past games
 keep its places, with no name. In the middle of a game, a cell whose prediction went is free. An
 owner of a group others are in hands it over or deletes it first. An account unused for two years is
 deleted the same, and a group it owned passes to whoever has been in it longest, an admin first.
+
+**The site's admin** (`ADMIN_USERS`; the owner, 2026-12-26) deletes one person for good at once, for a
+request that came by email: `#/account/admin`, a line of the account that only the admin sees. Both the
+game's name and the person's are typed in full; the answer is when each such game was opened and how
+many play it, never a list of games, nor what anyone wrote. Anyone but the owner of the game can be
+deleted, in any phase: playing, waiting, or put aside. To anybody else the page gives their account's
+code, which is what `ADMIN_USERS` takes.
+
+**What is left of someone deleted for good,** in each of these ways: their place in past games and
+their lines in the group's log (until the log's own time is up), both without the name. Their name
+inside a prediction somebody else typed is that prediction's words, and stays.
 
 The numbers are in `shared/limits.ts`.

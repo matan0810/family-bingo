@@ -149,7 +149,7 @@ export async function addName(request: Request, env: Env, groupId: string): Prom
   const id = held ? text(held, 'id') : newId();
   await change(env, who, { during: ['entry'], log: ['member.add', id] }, [
     held
-      ? env.DB.prepare('UPDATE members SET active = 1 WHERE id = ?1').bind(id)
+      ? env.DB.prepare('UPDATE members SET active = 1, removed_at = NULL WHERE id = ?1').bind(id)
       : env.DB.prepare(
           `INSERT INTO members (id, group_id, name, role, joined_at)
              VALUES (?1, ?2, ?3, 'member', ?4)`,
@@ -174,14 +174,21 @@ async function target(env: Env, who: Who, memberId: string) {
 }
 
 /** The name parts from its account, and from a role it had: claiming it brings neither back. */
-const freed = (env: Env, memberId: string, more = ''): Statement[] => [
-  env.DB.prepare(`UPDATE members SET user = NULL, role = 'member'${more} WHERE id = ?1`).bind(
-    memberId,
-  ),
+const freed = (env: Env, memberId: string, aside = false): Statement[] => [
+  env.DB.prepare("UPDATE members SET user = NULL, role = 'member' WHERE id = ?1").bind(memberId),
+  // From now they can be brought back, until the clean-up deletes them (cleanup.ts).
+  ...(aside
+    ? [
+        env.DB.prepare('UPDATE members SET active = 0, removed_at = ?2 WHERE id = ?1').bind(
+          memberId,
+          Date.now(),
+        ),
+      ]
+    : []),
   env.DB.prepare('UPDATE groups SET offered_to = NULL WHERE offered_to = ?1').bind(memberId),
 ];
 
-/** DELETE /groups/:id/members/:id: out of the game. What they wrote is put aside, not deleted. */
+/** DELETE /groups/:id/members/:id: out of the game. What they wrote is put aside, for a year. */
 export async function removeMember(
   request: Request,
   env: Env,
@@ -194,7 +201,7 @@ export async function removeMember(
     env,
     who,
     { during: ['entry'], log: ['member.remove', id], drop: id },
-    freed(env, id, ', active = 0'),
+    freed(env, id, true),
   );
   return answer(env, who);
 }
@@ -207,7 +214,7 @@ export async function leave(request: Request, env: Env, groupId: string): Promis
     env,
     who,
     { log: ['member.leave', who.id], drop: who.id },
-    freed(env, who.id, who.group.status === 'entry' ? ', active = 0' : ''),
+    freed(env, who.id, who.group.status === 'entry'),
   );
   return done();
 }

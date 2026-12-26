@@ -29,6 +29,7 @@ export type Path =
   | 'account'
   | 'account/how'
   | 'account/emoji'
+  | 'account/admin'
   | 'join';
 const addressOf = (path: Path) => `#/${path}`;
 /** What the address on screen was opened over, the last one last; kept with the history's entry. */

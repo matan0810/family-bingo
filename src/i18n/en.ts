@@ -45,6 +45,22 @@ export const en: Strings = {
   remove: 'Delete',
   removeAsk: 'Delete this prediction?',
 
+  admin: {
+    title: 'Delete a person on request',
+    note: 'Type the name of the game and the name in it exactly as the request gives them.',
+    name: 'The name in the game',
+    find: 'Search',
+    none: 'No game and person of these names. Check how they are written.',
+    game: (day, players) => `Opened ${day} · ${players}`,
+    owner: '👑 The owner: not deleted here',
+    delete: 'Delete',
+    ask: (p) =>
+      `Delete ${p} for good?\nThe name, predictions by ${p} and predictions about ${p} are deleted at once, and cannot be restored.\nIn the results of past games the place stays, without the name.`,
+    deleted: '🗑️ Deleted for good',
+    notYou: 'This page is for whoever runs the site.',
+    code: 'Your account’s code:',
+  },
+
   rateTitle: '⭐ Rate the predictions',
   rateNote:
     'How much fun would it be on a card? Drag right for stars, further for more, or left if it is dull. Predictions about you or by you are not here.',
@@ -421,7 +437,7 @@ export const en: Strings = {
     freed: (p) => `🔓 The name ${p} is free`,
     notAdmin: 'No longer an admin',
     removeAsk: (p) =>
-      `Take ${p} out of the game?\nPredictions by ${p} and about ${p} leave the game, but are kept: ${p} can be brought back.`,
+      `Take ${p} out of the game?\nPredictions by ${p} and about ${p} leave the game and are kept for a year: until then ${p} can be brought back, and after it they are deleted.`,
     offer: '👑 Hand the game over',
     offerAsk: (p) => `Offer the game to ${p}?\nIt passes only once accepted.`,
     offeredTo: (p) => `👑 The game was offered to ${p}, who has yet to accept.`,

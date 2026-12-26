@@ -8,11 +8,18 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Added
+
+- The site's admin can delete one person of any game for good, for a request that came by email: found
+  by the game's name and theirs, both in full.
+
 ### Changed
 
 - The results have one button, sharing. Watching the uncovering again and downloading the data are in the
   game's settings.
 - How to play is in the game's settings, no longer behind the emoji.
+- Someone removed from a game, or who left while predictions were written, can be brought back for a
+  year. Then their name, what they wrote and what was written of them are deleted for good.
 
 ## [0.8.0] - 2026-12-26
 

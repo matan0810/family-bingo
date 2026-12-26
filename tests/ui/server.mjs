@@ -106,6 +106,10 @@ export async function person(name, of = '') {
   ).run(await hmac(env.ACCOUNT_PEPPER, token), user, now, now + 3_600_000);
   return { name, token };
 }
+/** Makes this account the site's one admin, as the deploy does from ADMIN_USERS. */
+export async function makeAdmin(who) {
+  env.ADMIN_USERS = (await as(who, 'GET', '/me')).code;
+}
 /** A request as someone's phone would send it. */
 export async function as({ token }, method, path, body, headers = {}) {
   const answer = await handle(

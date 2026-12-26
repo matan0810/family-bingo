@@ -29,6 +29,24 @@ export async function deleteAccount(request: Request, env: Env): Promise<Respons
 }
 
 /**
+ * The statements that delete for good the members a condition on `members` picks, with every
+ * prediction by them or about them. Their places in past games stay, and their lines in the
+ * group's log: both hold ids alone, which no longer lead to a name.
+ */
+export const forgetMembers = (sql: Sql, where: string, ...values: Value[]): Statement[] => {
+  const picked = `SELECT id FROM members WHERE ${where}`;
+  return [
+    sql
+      .prepare(
+        `DELETE FROM predictions WHERE author IN (${picked})
+            OR id IN (SELECT prediction FROM about WHERE member IN (${picked}))`,
+      )
+      .bind(...values),
+    sql.prepare(`DELETE FROM members WHERE ${where}`).bind(...values),
+  ];
+};
+
+/**
  * The statements that delete the users a condition on `users` picks, and all they own. A new
  * table with something of a person's gets a line here, before the users themselves; a test
  * fails for a table that refers to `users` and is not here.
@@ -39,7 +57,6 @@ export async function deleteAccount(request: Request, env: Env): Promise<Respons
  */
 export function forgetUsers(sql: Sql, where: string, ...values: Value[]): Statement[] {
   const picked = `SELECT id FROM users WHERE ${where}`;
-  const theirs = `SELECT id FROM members WHERE user IN (${picked})`;
   const ofGroups = (query: string) => sql.prepare(query).bind(...values);
   return [
     ofGroups(
@@ -56,11 +73,7 @@ export function forgetUsers(sql: Sql, where: string, ...values: Value[]): Statem
            FROM groups g WHERE g.id IN (SELECT group_id FROM members WHERE user IN (${picked}))
             AND NOT EXISTS (SELECT 1 FROM members o WHERE o.group_id = g.id AND o.role = 'owner'))`,
     ),
-    ofGroups(
-      `DELETE FROM predictions WHERE author IN (${theirs})
-          OR id IN (SELECT prediction FROM about WHERE member IN (${theirs}))`,
-    ),
-    ofGroups(`DELETE FROM members WHERE user IN (${picked})`),
+    ...forgetMembers(sql, `user IN (${picked})`, ...values),
     sql.prepare(`DELETE FROM sign_in_codes WHERE user IN (${picked})`).bind(...values),
     sql.prepare(`DELETE FROM sessions WHERE user IN (${picked})`).bind(...values),
     sql.prepare(`DELETE FROM users WHERE ${where}`).bind(...values),

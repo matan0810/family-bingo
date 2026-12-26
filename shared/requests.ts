@@ -60,6 +60,8 @@ export const readTitle = shape<{ title: string }>({ title }, {});
 /** `claim`: the name is in the group already, held by nobody, and the joiner says it is theirs. */
 export const readJoin = shape<{ name: string; claim: boolean }>({ name, claim: bool }, {});
 export const readName = shape<{ name: string }>({ name }, {});
+/** Whom the admin looks for: the game's name and theirs, both in full. */
+export const readFind = shape<{ title: string; name: string }>({ title, name }, {});
 export const readRole = shape<{ role: 'admin' | 'member' }>(
   { role: oneOf(['admin', 'member']) },
   {},

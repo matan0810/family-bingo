@@ -38,19 +38,21 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
   for the hour or the day of the limit that counts it.
 - **Of a group:** the keyed hash of its invite, its game, its past games, and a log of who did what
   (never a prediction's words), for a year.
+- **Of someone put aside in a group:** the same as before, and when it was, for a year (`DESIGN.md`, section 6).
 - **Deleted on time** every ten minutes (`worker/src/cleanup.ts`); with an account, `DESIGN.md`,
   section 6. The key of the hashes, `ACCOUNT_PEPPER`, is made by the deploy and lives in Cloudflare.
 
-| Threat                                       | Answer                                                                                                    | Checked by                                        |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Someone reading guesses about themselves     | One place decides what each answer holds; what is hidden is not sent                                      | `game.test.ts`: every person, every phase         |
-| Doing what one's role may not                | One table, read before every action; a group one is not in is a 404                                       | `capabilities.test.ts`: every address, every role |
-| Taking another's name, or guessing an invite | A held name cannot be claimed; 256 random bits, compared as a hash; wrong tries are counted               | `groups.test.ts`                                  |
-| Two writes at once, or a late one            | One transaction, which checks the phase itself                                                            | `game.test.ts`, `tests/worker/run.mjs`            |
-| Listening to a group's live line             | A signed ticket, for one member, one group and a minute; the site's origin only; the line carries no data | `live.test.ts`, `tests/worker/run.mjs`            |
-| Stolen or forged sign-in                     | The code flow with PKCE, a one-time code tied to the browser that began                                   | `accounts.test.ts`                                |
-| An invite leaking from the address           | It leaves the address and the history at once, and is never part of the way to Google                     | browser test (`sign-in`)                          |
-| Flooding                                     | Limits on every write, by account or by address                                                           | `groups.test.ts`, `accounts.test.ts`              |
+| Threat                                       | Answer                                                                                                     | Checked by                                                   |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Someone reading guesses about themselves     | One place decides what each answer holds; what is hidden is not sent                                       | `game.test.ts`: every person, every phase                    |
+| Doing what one's role may not                | One table, read before every action; a group one is not in is a 404                                        | `capabilities.test.ts`: every address, every role            |
+| Taking another's name, or guessing an invite | A held name cannot be claimed; 256 random bits, compared as a hash; wrong tries are counted                | `groups.test.ts`                                             |
+| Two writes at once, or a late one            | One transaction, which checks the phase itself                                                             | `game.test.ts`, `tests/worker/run.mjs`                       |
+| Listening to a group's live line             | A signed ticket, for one member, one group and a minute; the site's origin only; the line carries no data  | `live.test.ts`, `tests/worker/run.mjs`                       |
+| Stolen or forged sign-in                     | The code flow with PKCE, a one-time code tied to the browser that began                                    | `accounts.test.ts`                                           |
+| An invite leaking from the address           | It leaves the address and the history at once, and is never part of the way to Google                      | browser test (`sign-in`)                                     |
+| The admin's deletion misused                 | Checked first on every request; both names in full, no list and no words of anyone's; the name typed again | `people.test.ts`, `app.test.ts`, browser test (`site-admin`) |
+| Flooding                                     | Limits on every write, by account or by address                                                            | `groups.test.ts`, `accounts.test.ts`                         |
 
 Accepted: a live ticket works more than once within its minute, and tells only that something changed.
 
@@ -83,7 +85,8 @@ Everything read from the server, the address or the device is parsed and checked
 
 Set by the owner on GitHub: Pages from GitHub Actions; Dependabot alerts and security updates;
 secret scanning with push protection; CodeQL default setup; a ruleset that blocks deleting and
-force-pushing `master` and `dev`; read-only workflow permissions.
+force-pushing `master` and `dev`; read-only workflow permissions. The Actions variable `ADMIN_USERS`:
+the account codes of the site's admins (`.github/workflows/deploy-worker.yml`).
 
 ## Reporting
 

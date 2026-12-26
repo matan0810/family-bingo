@@ -1,7 +1,7 @@
 // The screens around the game: signing in, joining, the groups and the group's tab, for screens.mjs
 // to look at. Nothing here changes a group, so all of them share these.
 import { PLAYERS, TITLE2 } from '../fixtures.mjs';
-import { as, group, inviteTo, move, person, predict, visit } from './server.mjs';
+import { as, group, inviteTo, makeAdmin, move, person, predict, visit } from './server.mjs';
 
 const FAMILY = PLAYERS.slice(0, 4);
 const writing = await group(FAMILY);
@@ -20,6 +20,8 @@ await move(playing, 'rate', 'play');
 const { owner } = writing;
 const [, , player] = writing.people;
 const stranger = await person('stranger');
+const siteAdmin = await person('site-admin');
+await makeAdmin(siteAdmin);
 
 const at = (options, then) => async (ctx) => {
   const p = await visit({ ...options, ctx });
@@ -31,6 +33,12 @@ const owning = {
   group: writing,
   path: 'settings/people',
   saved: { 'family-bingo:invites': JSON.stringify({ [writing.id]: writing.invite }) },
+};
+const search = async (p, name) => {
+  await p.fill('#adminTitle', writing.title);
+  await p.fill('#adminName', name);
+  await p.click('#accountDlg [type="submit"]');
+  await p.waitForSelector('#found li');
 };
 export const GROUP_SCREENS = [
   ['signin', at({})],
@@ -46,6 +54,10 @@ export const GROUP_SCREENS = [
   ['home', at({ who: owner })],
   ['account', at({ who: owner, path: 'account' })],
   ['account-emoji', at({ who: owner, path: 'account/emoji' })],
+  ['account-admin-line', at({ who: siteAdmin, path: 'account' })],
+  ['admin-code', at({ who: stranger, path: 'account/admin' })],
+  ['admin-find', at({ who: siteAdmin, path: 'account/admin' }, (p) => search(p, player.name))],
+  ['admin-owner', at({ who: siteAdmin, path: 'account/admin' }, (p) => search(p, owner.name))],
   ['home-none', at({ who: stranger })],
   ['home-new', at({ who: stranger, path: 'new' })],
   ['home-symbols', at({ who: stranger, path: 'new' }, (p) => p.click('#symbols summary'))],

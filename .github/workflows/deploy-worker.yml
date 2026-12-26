@@ -12,7 +12,7 @@
 # unavailable and the rest works. A third Worker secret, ACCOUNT_PEPPER, is made by the deploy
 # itself the first time and lives only in Cloudflare. The admin's page needs one Actions
 # variable (Settings → Secrets and variables → Actions → Variables), not a secret:
-#   ADMIN_USERS            the owner's account code, from the site's settings
+#   ADMIN_USERS            the owner's account code, from the site's address #/account/admin
 name: Deploy Worker
 
 on:

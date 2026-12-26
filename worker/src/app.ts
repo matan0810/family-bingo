@@ -6,6 +6,7 @@ import { finishSignIn, startSignIn } from './auth';
 import { signOut, startSession } from './session';
 import { deleteAccount, readMe } from './me';
 import { readAdmin } from './admin';
+import { deletePerson, findPeople } from './people';
 import { health } from './health';
 import { mark, movePhase, giveNewCard, setCeremony, wipeHistory, wipeTrip } from './game';
 import {
@@ -59,6 +60,8 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['DELETE', '/me', deleteAccount],
   ['GET', '/admin', readAdmin],
   ['DELETE', '/admin/errors/:id', deleteError],
+  ['POST', '/admin/people', findPeople],
+  ['DELETE', '/admin/people/:id', deletePerson],
 
   ['GET', '/groups', readGroups],
   ['POST', '/groups', createGroup],

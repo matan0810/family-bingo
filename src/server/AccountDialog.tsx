@@ -8,10 +8,12 @@ import { back, close, useRoute } from '../router/route';
 import { useTheme } from '../theme/theme';
 import { install, useCanInstall } from '../ui/install';
 import { deleteAccount, signOut } from './account';
+import { AdminPage } from './AdminPage';
 import { saveFirstLook, useFirstLook } from './firstLook';
 import { Passport } from './Passport';
 import { PrivacyLink } from './PrivacyLink';
 import { useAccount } from './session';
+import { useMe } from './siteAdmin';
 
 /** What is mine in every game: my trips, the look, the language, the app, and the account. */
 export function AccountDialog({
@@ -26,8 +28,22 @@ export function AccountDialog({
   const account = useAccount();
   const canInstall = useCanInstall();
   const emoji = useFirstLook();
-  const page = useRoute().parts[1] === 'emoji';
-  if (page)
+  const page = useRoute().parts[1];
+  const me = useMe(open);
+  if (page === 'admin')
+    return (
+      <Dialog
+        id="accountDlg"
+        className="sheet"
+        open={open}
+        onClose={close}
+        onBack={() => back('account')}
+        title={t.admin.title}
+      >
+        <AdminPage me={me} />
+      </Dialog>
+    );
+  if (page === 'emoji')
     return (
       <Dialog
         id="accountDlg"
@@ -101,6 +117,7 @@ export function AccountDialog({
             run={() => void install()}
           />
         )}
+        {me?.admin && <GoLine to="account/admin" icon="🛡️" color="#94a3b8" label={t.admin.title} />}
         <ActLine
           name="logout"
           icon="🚪"

@@ -1,3 +1,5 @@
+import { ACCOUNT_CODE } from '../../shared/account';
+import { readFoundPeople } from '../../shared/admin';
 /** The server's answers, checked field by field like anything else from outside. */
 import { isAudit, type AuditEntry } from '../../shared/audit';
 import { ROLES } from '../../shared/capabilities';
@@ -181,6 +183,14 @@ const logged = shape<{ at: number; actor: string | null; action: string; subject
   OPEN,
 );
 
+/** What the server says of the account signed in. */
+export interface Me {
+  /** Names the account to the site's owner, and opens nothing by itself. */
+  code: string;
+  admin: boolean;
+}
+const me = shape<Me>({ code: str({ pattern: ACCOUNT_CODE }), admin: bool }, {}, OPEN);
+
 /** What `read` makes of a value, or undefined when it is not that. */
 const safely =
   <T>(read: Read<T>) =>
@@ -195,6 +205,8 @@ const safely =
 export const readGroup = safely(group);
 export const readGroups = safely(list(summary));
 export const readInviteView = safely(invite);
+export const readMe = safely(me);
+export const readPeople = safely(readFoundPeople);
 /** Without what this version of the site has no words for. */
 export const readLog = (value: unknown): AuditEntry[] | undefined =>
   safely(list(logged))(value)?.flatMap(({ action, ...entry }) =>

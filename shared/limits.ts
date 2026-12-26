@@ -25,4 +25,6 @@ export const LIMITS = {
   liveConnectionsPerGroup: 50,
   auditEntries: 1000,
   auditDays: 365,
+  /** How long someone put aside can be brought back; then they are deleted for good. */
+  removedDays: 365,
 } as const;
