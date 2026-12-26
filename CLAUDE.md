@@ -190,6 +190,16 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   code home (never a token in an address), every hash keyed by the Worker's pepper, no name or
   email kept, deletion on time and on request, a privacy page. A site with no accounts has no
   sign-in; none invents another.
+- **What is hidden has an end** (the owner, 2026-12-26). A record that is hidden and not deleted (a soft
+  delete, such as someone removed from a group) keeps the time it was hidden (`removed_at`) in its own
+  row, and the periodic clean-up (`cleanup.ts`) deletes it for good once its time is up: never hidden
+  for ever, never a sweep of all of them with no time to regret. How long is each project's own, by
+  what the product needs. Deleting for good breaks no past game or archive: a place stays in the
+  results, without the name, as when an account is deleted. A project that hides records, or keeps
+  anything of people who have not signed in, lets its admin delete one person or record for good at
+  once, for a request that comes by email (answered within 30 days). The interface says "remove" for
+  hiding, and "delete" only for what is gone. The privacy page speaks of the automatic deletion only
+  once it is live, and only in words the owner approved after seeing the facts.
 - Supply chain: `ignore-scripts=true` in `.npmrc`, `npm ci` from the lockfile, `npm audit`
   blocks high advisories in runtime dependencies.
 - CI: read-only permissions by default, more only for the job that needs it; checkouts do
