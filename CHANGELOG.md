@@ -12,6 +12,10 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 - The site admin's page has a log of what was done there and when, never of whom.
 
+### Changed
+
+- Deleting an account says that a game with nobody else who has an account is deleted whole.
+
 ## [0.10.0] - 2026-12-27
 
 ### Added

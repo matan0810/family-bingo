@@ -520,7 +520,7 @@ export const en: Strings = {
     signOutAsk: 'Sign out?\nEverything is kept, and the same Google account brings you back.',
     deleteAccount: 'Delete my account',
     deleteAccountAsk:
-      'Delete your account?\nYour nickname leaves every game, and predictions by you and about you are deleted.\nIn the results of past games your place stays, without the nickname.\nThis cannot be undone.',
+      'Delete your account?\nYour nickname leaves every game, and predictions by you and about you are deleted.\nA game with nobody else who has an account is deleted whole.\nIn the results of past games your place stays, without the nickname.\nThis cannot be undone.',
     deleteAccountOwner: 'You own a game with others in it. Delete it first.',
     idleNote: (years) => `An account not used for ${years} years is deleted.`,
     accountDeleted: '🗑️ The account was deleted',
