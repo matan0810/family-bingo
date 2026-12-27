@@ -1,4 +1,5 @@
 import { LIMITS } from '../../shared/limits';
+import { lazy, Suspense } from 'react';
 import type { GroupSummary } from '../../shared/view';
 import { Dialog } from '../components/Dialog';
 import { EmojiForm } from '../components/EmojiForm';
@@ -9,12 +10,14 @@ import { back, close, useRoute } from '../router/route';
 import { useTheme } from '../theme/theme';
 import { install, useCanInstall } from '../ui/install';
 import { deleteAccount, signOut } from './account';
-import { AdminPage } from './AdminPage';
 import { saveFirstLook, useFirstLook } from './firstLook';
 import { Passport } from './Passport';
 import { PrivacyLink } from './PrivacyLink';
 import { useAccount } from './session';
 import { useMe } from './siteAdmin';
+
+/** Of the site's admin alone, so nobody else downloads it. */
+const AdminPage = lazy(async () => ({ default: (await import('./admin/AdminPage')).AdminPage }));
 
 /** What is mine in every game: my trips, the look, the language, the app, and the account. */
 export function AccountDialog({
@@ -41,7 +44,9 @@ export function AccountDialog({
         onBack={() => back('account')}
         title={t.admin.title}
       >
-        <AdminPage me={me} />
+        <Suspense fallback={<p className="muted">{t.loading}</p>}>
+          <AdminPage me={me} />
+        </Suspense>
       </Dialog>
     );
   if (page === 'emoji')

@@ -1,0 +1,57 @@
+/* the site's admin page; loaded with it alone */
+.site section {
+  margin-bottom: 26px;
+}
+.site h3 {
+  margin: 0 0 8px;
+  font: 400 21px var(--display);
+}
+.site section > .row,
+.site form > .row {
+  margin-top: 16px;
+}
+.site :is(.inv, .log li) {
+  overflow-wrap: anywhere;
+}
+.site .inv :is(b, span) {
+  display: block;
+}
+.totals {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.totals > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--sky) 14%, var(--card));
+  text-align: center;
+}
+.totals dd {
+  margin: 0;
+  font: 400 28px/1.1 var(--display);
+}
+.totals dt {
+  font-size: 14px;
+}
+.facts {
+  margin: 0 0 10px;
+}
+.facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+}

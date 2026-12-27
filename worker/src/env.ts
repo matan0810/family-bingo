@@ -25,4 +25,7 @@ export interface Env {
    * Actions variable of that name, handed over by the deploy. No admin without it.
    */
   ADMIN_USERS?: string;
+  /** What was deployed and when (in milliseconds), told by the deploy to the admin's page. */
+  VERSION?: string;
+  DEPLOYED_AT?: string;
 }

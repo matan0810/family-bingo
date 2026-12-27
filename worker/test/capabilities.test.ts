@@ -18,7 +18,6 @@ const NEEDS: Record<string, Action> = {
   'POST /groups/:id/live': 'group.read',
   'POST /groups/:id/invite': 'invite.rotate',
   'GET /groups/:id/link': 'invite.read',
-  'POST /groups/:id/link': 'invite.read',
   'DELETE /groups/:id/members/me': 'group.read',
   'POST /groups/:id/names': 'settings.write',
   'DELETE /groups/:id/members/:id': 'settings.write',

@@ -22,7 +22,6 @@ Signing out removes these:
 | `family-bingo:groups`    | My games as the home screen showed them last, for no reception          |
 | `family-bingo:uncovered` | Of each group, when the game whose results were uncovered here began    |
 | `family-bingo:emoji`     | The default emoji, once chosen                                          |
-| `family-bingo:invites`   | Invites made here before the server kept them, until it does            |
 | `family-bingo:joining`   | An invite opened here and not answered yet (stays until it is answered) |
 
 What versions before the server left, the copy of the first game among it, is deleted
@@ -39,6 +38,9 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
 - **Of a group:** its invite, as a keyed hash and sealed, its game, its past games, and a log of who did what
   (never a prediction's words), for a year.
 - **Of someone put aside in a group:** the same as before, and when it was, for a year (`DESIGN.md`, section 6).
+- **Of the site:** the admin's message to everyone, until its time is over; and the server's own failures: the
+  address's shape, the kind of error and how often, never who met it, for 90 days. The admin's sums are counted
+  from the tables when asked for.
 - **Deleted on time** every ten minutes (`worker/src/cleanup.ts`); with an account, `DESIGN.md`,
   section 6. The key of the hashes, `ACCOUNT_PEPPER`, is made by the deploy and lives in Cloudflare.
 
@@ -53,6 +55,7 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
 | An invite read out of the database           | Sealed with AES-GCM under a key made of `ACCOUNT_PEPPER` and the group; told to the group's admins only    | `groups.test.ts`                                             |
 | An invite leaking from the address           | It leaves the address and the history at once, and is never part of the way to Google                      | browser test (`sign-in`)                                     |
 | The admin's deletion misused                 | Checked first on every request; both names in full, no list and no words of anyone's; the name typed again | `people.test.ts`, `app.test.ts`, browser test (`site-admin`) |
+| The admin's page telling who plays           | Sums alone; the server answers its address to the accounts of `ADMIN_USERS` only                           | `admin.test.ts`, `app.test.ts`                               |
 | Flooding                                     | Limits on every write, by account or by address                                                            | `groups.test.ts`, `accounts.test.ts`                         |
 
 Accepted: a live ticket works more than once within its minute, and tells only that something changed.

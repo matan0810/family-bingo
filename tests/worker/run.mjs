@@ -12,7 +12,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { PLAYERS, TITLE } from '../fixtures.mjs';
+import { NEWS, PLAYERS, TITLE } from '../fixtures.mjs';
 
 const CONFIG = 'worker/wrangler.jsonc';
 const PEPPER = 'local-pepper-0123456789abcdef0123456789';
@@ -199,6 +199,17 @@ async function game() {
   for (const name of FAMILY) lines[name].socket.close();
 }
 
+/** What only D1 can tell the site's admin: the database's size. */
+async function site() {
+  const [admin, other] = FAMILY;
+  const { message, health } = await ask(admin, 'POST', '/admin/message', { he: NEWS.he, days: 1 });
+  check('the admin tells everyone', message.he === NEWS.he, message);
+  check('…who read it', (await ask(other, 'GET', '/site')).message.he === NEWS.he);
+  check('…and reads the size of the database', health.bytes > 0, health.bytes);
+  check('…and that nothing failed', health.failures.length === 0, JSON.stringify(health.failures));
+  check('nobody else is the admin', (await call(other, 'GET', '/admin')).status === 403);
+}
+
 let server;
 let failed = false;
 let said = () => '';
@@ -207,7 +218,9 @@ try {
   await seed();
   const port = await freePort();
   base = `http://127.0.0.1:${port}`;
-  server = wrangler('dev', '--local', '--port', `${port}`, '--var', `ACCOUNT_PEPPER:${PEPPER}`);
+  const code = keyed(`google:${FAMILY[0]}`).slice(0, 12).match(/.{4}/g).join('-');
+  const vars = ['--var', `ACCOUNT_PEPPER:${PEPPER}`, '--var', `ADMIN_USERS:${code}`];
+  server = wrangler('dev', '--local', '--port', `${port}`, ...vars);
   said = output(server);
   const end = Date.now() + 60_000;
   while (
@@ -219,6 +232,7 @@ try {
     await sleep(200);
   }
   await game();
+  await site();
   console.log(`${passed} passed`);
 } catch (error) {
   failed = true;

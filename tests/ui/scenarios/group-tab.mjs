@@ -1,7 +1,7 @@
 // The game's settings: what each role sees and may do, on the real Worker.
 import { NEW_PLAYER, PLAYERS, TITLE, TITLE2 } from '../../fixtures.mjs';
 import { check, done, pagesOf, scenario, settled, sheet } from '../harness.mjs';
-import { checkStage, db, group, inviteTo, run, SITE, viewOf, visit } from '../server.mjs';
+import { checkStage, db, group, inviteTo, SITE, viewOf, visit } from '../server.mjs';
 
 const FAMILY = PLAYERS.slice(0, 4);
 
@@ -117,31 +117,6 @@ await scenario(async () => {
   await checkStage('…for whoever was in it', a, 'home');
   check('and nothing of it stays', db.prepare('SELECT 1 FROM members').get() === undefined);
   for (const page of [p, q, a, old]) await done(page);
-});
-await scenario(async () => {
-  // A link from before the server kept it, on the phone that made it.
-  const g = await group(FAMILY.slice(0, 2), TITLE);
-  const forget = () => run('UPDATE groups SET invite_sealed = NULL WHERE id = ?', g.id);
-  forget();
-  const a = await visit({ who: g.admin, group: g, path: 'settings/people' });
-  await a.waitForFunction(() => /הבעלים/.test(document.querySelector('.inv')?.textContent ?? ''));
-  check('a link nobody knows any more says who can make another', true);
-  const p = await visit({
-    who: g.owner,
-    group: g,
-    path: 'settings/people',
-    saved: { 'family-bingo:invites': JSON.stringify({ [g.id]: g.invite }) },
-  });
-  await p.waitForSelector('[data-link]');
-  const shown = await p.getAttribute('[data-link]', 'data-link');
-  check('an old link is handed over, and is the same', shown.endsWith(inviteTo(g)), shown);
-  const kept = () => p.evaluate(() => localStorage.getItem('family-bingo:invites'));
-  check('…and leaves the device', !(await kept())?.includes(g.id), await kept());
-  await a.reload();
-  await a.waitForSelector('[data-link]');
-  check('…for the other admins too', true);
-  await done(a);
-  await done(p);
 });
 await scenario(async () => {
   const g = await group(FAMILY.slice(0, 2), TITLE);

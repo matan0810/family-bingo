@@ -10,7 +10,7 @@ import { toast } from '../ui/toast';
 import { call, type Answer } from './api';
 import { getView, goHome, leaveGroup, openGroup, refusalText } from './group';
 import { saveFirstLook, takeFirstLook } from './firstLook';
-import { forgetInvites, parseInvite, saveJoining, type Invite } from './invites';
+import { parseInvite, saveJoining, type Invite } from './invites';
 import { readGroups, readInviteView } from './read';
 import { saveAccount } from './session';
 
@@ -135,5 +135,4 @@ export function forgetAccount() {
   writeSaved(SAVED.groups, null);
   writeSaved(SAVED.uncovered, null);
   saveFirstLook(null);
-  forgetInvites();
 }

@@ -5,7 +5,9 @@ import { countUses } from './uses';
 import { finishSignIn, startSignIn } from './auth';
 import { signOut, startSession } from './session';
 import { deleteAccount, readMe } from './me';
-import { readAdmin } from './admin';
+import { clearMessage, readAdmin, setMessage } from './admin';
+import { recordFailure } from './failures';
+import { readSite } from './message';
 import { deletePerson, findPeople } from './people';
 import { health } from './health';
 import { mark, movePhase, giveNewCard, setCeremony, wipeHistory, wipeTrip } from './game';
@@ -18,7 +20,7 @@ import {
   setTitle,
   setSymbols,
 } from './groups';
-import { keepLink, readInvite, readLink, rotateInvite } from './invites';
+import { readInvite, readLink, rotateInvite } from './invites';
 import { connectLive, openLive } from './live';
 import { addName, join, leave, releaseName, removeMember, setEmoji, setRole } from './members';
 import {
@@ -41,6 +43,7 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/health', health],
   ['POST', '/errors', createError],
   ['POST', '/uses', countUses],
+  ['GET', '/site', readSite],
   ['GET', '/auth/google', startSignIn],
   ['GET', '/auth/google/callback', finishSignIn],
   ['POST', '/auth/session', startSession],
@@ -48,6 +51,8 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/me', readMe],
   ['DELETE', '/me', deleteAccount],
   ['GET', '/admin', readAdmin],
+  ['POST', '/admin/message', setMessage],
+  ['DELETE', '/admin/message', clearMessage],
   ['DELETE', '/admin/errors/:id', deleteError],
   ['POST', '/admin/people', findPeople],
   ['DELETE', '/admin/people/:id', deletePerson],
@@ -65,7 +70,6 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/groups/:id/invite', readInvite],
   ['POST', '/groups/:id/invite', rotateInvite],
   ['GET', '/groups/:id/link', readLink],
-  ['POST', '/groups/:id/link', keepLink],
   ['POST', '/groups/:id/members', join],
   ['DELETE', '/groups/:id/members/me', leave],
   ['POST', '/groups/:id/names', addName],
@@ -119,14 +123,17 @@ async function route(request: Request, env: Env, pathname: string): Promise<Resp
 export async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
   const cors = corsHeaders(request, env);
+  const known = ROUTES.find(([, path]) => match(pathname, path))?.[1] ?? '(other)';
   const answer =
     request.method === 'OPTIONS'
       ? new Response(null, { status: 204, headers: cors })
-      : await guard(() => route(request, env, pathname));
+      : await guard(
+          () => route(request, env, pathname),
+          (kind) => recordFailure(env.DB, `${request.method} ${known}`, kind),
+        );
   // An open socket's answer is the platform's own, and CORS says nothing of sockets.
   if (answer.status !== 101)
     for (const [name, value] of Object.entries(cors)) answer.headers.set(name, value);
-  const known = ROUTES.find(([, path]) => match(pathname, path))?.[1];
-  console.log(request.method, known ?? '(other)', answer.status);
+  console.log(request.method, known, answer.status);
   return answer;
 }

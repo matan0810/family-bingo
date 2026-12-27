@@ -24,8 +24,6 @@ export const SAVED = {
   uncovered: saved('uncovered'),
   /** The emoji to start a game with, once chosen. */
   emoji: saved('emoji'),
-  /** Invites made here before the server kept them, until it does (server/inviteLink.ts). */
-  invites: saved('invites'),
   /** An invite that was opened here and not answered yet. */
   joining: saved('joining'),
 };
@@ -38,6 +36,7 @@ export const OLD_NAMES = [
   saved('me'),
   saved('welcomed'),
   saved('tab'),
+  saved('invites'),
 ];
 export const OLD_DATABASE = 'firestore/[DEFAULT]/family-bingo-4c8e7/main';
 

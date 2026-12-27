@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AuditEntry } from '../../shared/audit';
-import { newSecret } from '../../shared/ids';
+import { newSecret, SECRET } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
 import { EMOJIS } from '../../shared/game/config';
 import type { GroupSummary } from '../../shared/view';
@@ -127,12 +127,6 @@ describe('the invite', () => {
 describe('the link', () => {
   const link = async (f: Family, who: Person) =>
     (await read<{ invite: string | null }>(await as(who, 'GET', `/groups/${f.id}/link`))).invite;
-  const keep = (f: Family, who: Person, secret: string) =>
-    as(who, 'POST', `/groups/${f.id}/link`, {}, { 'X-Invite': secret });
-  /** As a link from before the server kept it. */
-  const unseal = (f: Family) =>
-    env.DB.raw.prepare('UPDATE groups SET invite_sealed = NULL WHERE id = ?').run(f.id);
-
   it('is there for every admin at any time, the new one once renewed, and never for a player', async () => {
     const f = await family(3);
     expect(await link(f, f.owner)).toBe(f.invite);
@@ -145,31 +139,23 @@ describe('the link', () => {
     expect(await link(f, f.admin)).toBe(invite);
   });
 
-  it('from before it was kept is handed over by the device that made it, and goes on working', async () => {
-    const f = await family(2);
-    unseal(f);
-    expect(await link(f, f.owner)).toBeNull();
-    expect(await refusal(await keep(f, f.owner, newSecret()))).toEqual([403, 'invite-wrong']);
-    await read(await keep(f, f.owner, f.invite));
-    expect(await link(f, f.admin)).toBe(f.invite);
-    expect((await invited(f, f.invite)).status).toBe(200);
-  });
-
-  it('is sealed for its own group: another’s does not open, nor one that was changed', async () => {
+  it('is made anew, once, for a group that has none or whose own does not open', async () => {
     const f = await family(2);
     const g = await family(2);
-    env.DB.raw
-      .prepare(
-        'UPDATE groups SET invite_sealed = (SELECT invite_sealed FROM groups WHERE id = ?) WHERE id = ?',
-      )
-      .run(g.id, f.id);
-    expect(await link(f, f.owner)).toBeNull();
-    const twice = env.DB.raw.prepare('SELECT invite_sealed AS s FROM groups WHERE id = ?');
-    const before = twice.get(g.id)?.s;
-    await read(await keep(g, g.owner, g.invite));
-    // The same text never looks the same twice.
-    expect(twice.get(g.id)?.s).not.toBe(before);
-    expect(await link(g, g.owner)).toBe(g.invite);
+    const spoil = [
+      'UPDATE groups SET invite_sealed = NULL WHERE id = ?1',
+      // Another group's: sealed for that group alone.
+      'UPDATE groups SET invite_sealed = (SELECT invite_sealed FROM groups WHERE id <> ?1) WHERE id = ?1',
+    ];
+    for (const sql of spoil) {
+      env.DB.raw.prepare(sql).run(f.id);
+      const [one, two] = await Promise.all([link(f, f.owner), link(f, f.admin)]);
+      expect(one).toMatch(SECRET);
+      expect(two).toBe(one);
+      expect([f.invite, g.invite]).not.toContain(one);
+      expect((await invited(f, one ?? '')).status).toBe(200);
+      expect((await invited(f, f.invite)).status).toBe(403);
+    }
   });
 });
 

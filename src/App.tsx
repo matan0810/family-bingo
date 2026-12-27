@@ -3,6 +3,7 @@ import { AskDialog } from './components/AskDialog';
 import { Confetti } from './components/Confetti';
 import { Header } from './components/Header';
 import { NudgeBar } from './components/NudgeBar';
+import { SiteMessage } from './components/SiteMessage';
 import { Toast } from './components/Toast';
 import { useI18n } from './i18n/context';
 import { useRoute } from './router/route';
@@ -51,6 +52,7 @@ export function App() {
 
   return (
     <>
+      <SiteMessage />
       {!bare && <Header home={stage === 'home'} making={stage === 'home' && screen === 'new'} />}
       <main id="app" data-stage={stage}>
         {before && <EntryScreen stage={before} />}

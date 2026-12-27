@@ -12,6 +12,8 @@ export const LIMITS = {
   name: MAX_LENGTH.name,
   title: MAX_LENGTH.title,
   text: MAX_LENGTH.text,
+  /** The site's message to everyone: read at a glance, on a phone. */
+  message: 120,
   /** Keeps dealing the cards within a request's 10 ms of the free plan. */
   predictionsPerMember: 50,
   groupsPerAccount: 10,

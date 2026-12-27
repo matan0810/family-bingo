@@ -12,6 +12,7 @@ import {
 import { MAX_SYMBOLS, SYMBOLS } from './game/symbols.ts';
 import { ID } from './ids.ts';
 import { LIMITS } from './limits.ts';
+import { MESSAGE_DAYS } from './site.ts';
 
 /** What the site sends the Worker, one reader a request: an unknown field or value is refused. */
 
@@ -62,6 +63,13 @@ export const readJoin = shape<{ name: string; claim: boolean }>({ name, claim: b
 export const readName = shape<{ name: string }>({ name }, {});
 /** Whom the admin looks for: the game's name and theirs, both in full. */
 export const readFind = shape<{ title: string; name: string }>({ title, name }, {});
+const line = typed(LIMITS.message);
+/** The site's message to everyone, and for how many days. */
+export const readNewMessage = shape<{
+  he: string;
+  en?: string;
+  days: (typeof MESSAGE_DAYS)[number];
+}>({ he: line, days: oneOf(MESSAGE_DAYS) }, { en: line });
 export const readRole = shape<{ role: 'admin' | 'member' }>(
   { role: oneOf(['admin', 'member']) },
   {},

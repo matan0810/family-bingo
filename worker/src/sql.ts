@@ -11,8 +11,8 @@ export interface Statement {
   bind(...values: Value[]): Statement;
   first(): Promise<unknown>;
   run(): Promise<unknown>;
-  /** Every row: D1 hands them in `results`. */
-  all(): Promise<{ results: unknown[] }>;
+  /** Every row: D1 hands them in `results`, and in `meta` what it cost and the size. */
+  all(): Promise<{ results: unknown[]; meta?: unknown }>;
 }
 
 export interface Sql {

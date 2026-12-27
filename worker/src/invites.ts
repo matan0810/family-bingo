@@ -37,7 +37,7 @@ export async function invited(request: Request, env: Env, groupId: string) {
         hash,
       ),
     );
-    if (row) return { title: text(row, 'name'), entry: row.status === 'entry', secret, hash };
+    if (row) return { title: text(row, 'name'), entry: row.status === 'entry', hash };
   }
   await hit(env, 'invite', address(request), LIMITS.wrongInvitesPerHour, HOUR);
   throw refuse('invite-wrong');
@@ -64,28 +64,30 @@ export async function readInvite(request: Request, env: Env, groupId: string): P
   return json(invite);
 }
 
-/** GET /groups/:id/link: the secret of the link in use, or null for one from before it was kept. */
+/**
+ * GET /groups/:id/link: the secret of the link in use. A group from before links were kept, or one
+ * whose link does not open, gets a new one here: there is always a link to send.
+ */
 export async function readLink(request: Request, env: Env, groupId: string): Promise<Response> {
   await reader(request, env, groupId, 'invite.read');
-  const row = await first(
-    env.DB.prepare('SELECT invite_sealed FROM groups WHERE id = ?1').bind(groupId),
-  );
-  const sealed = row ? maybe(row, 'invite_sealed', text) : null;
-  return json({ invite: (sealed && (await unseal(env, purpose(groupId), sealed))) || null });
-}
-
-/**
- * POST /groups/:id/link, with the secret in `X-Invite`: a device hands over the link it made
- * before the server kept it, so the link that was already sent goes on working.
- */
-export async function keepLink(request: Request, env: Env, groupId: string): Promise<Response> {
-  await writer(request, env, groupId, 'invite.read');
-  const { secret, hash } = await invited(request, env, groupId);
-  // By its hash: a link renewed meanwhile is not replaced by the old one.
-  await env.DB.prepare('UPDATE groups SET invite_sealed = ?1 WHERE id = ?2 AND invite_hash = ?3')
-    .bind(await seal(env, purpose(groupId), secret), groupId, hash)
+  const kept = async () => {
+    const row = await first(
+      env.DB.prepare('SELECT invite_sealed FROM groups WHERE id = ?1').bind(groupId),
+    );
+    const sealed = row ? maybe(row, 'invite_sealed', text) : null;
+    return { sealed, invite: sealed && (await unseal(env, purpose(groupId), sealed)) };
+  };
+  const now = await kept();
+  if (now.invite) return json({ invite: now.invite });
+  const made = await newInvite(env, groupId);
+  // Of two admins asking at once, the first one's stays, and both are told it.
+  await env.DB.prepare(
+    `UPDATE groups SET invite_hash = ?1, invite_sealed = ?2
+      WHERE id = ?3 AND invite_sealed IS ?4`,
+  )
+    .bind(made.hash, made.sealed, groupId, now.sealed)
     .run();
-  return json({ invite: secret });
+  return json({ invite: (await kept()).invite });
 }
 
 /** POST /groups/:id/invite: a new link; the old one opens nothing any more. */

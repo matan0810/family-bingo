@@ -1,12 +1,15 @@
-// UI checks: the site's admin: finding one person by name, and deleting them for good
-import { ITEMS, PLAYERS as P, ROLE } from '../../fixtures.mjs';
+// UI checks: the site's admin: finding one person by name and deleting them for good, the site in
+// numbers, a message to everyone, and the server's health
+import { ITEMS, NEWS, PLAYERS as P, ROLE } from '../../fixtures.mjs';
 import { check, done, scenario, settled } from '../harness.mjs';
 import { game, makeAdmin, person, row, visit } from '../server.mjs';
 
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const find = async (p, title, name) => {
+  if (!(await p.isVisible('#adminTitle'))) await p.click('#findPerson summary');
   await p.fill('#adminTitle', title);
   await p.fill('#adminName', name);
-  await p.click('#accountDlg [type="submit"]');
+  await p.click('#findPerson [type="submit"]');
   await settled(p);
 };
 const found = (p) => p.locator('#found li').count();
@@ -70,4 +73,63 @@ await scenario(async () => {
       !(await mine.textContent('#app')).includes(whom),
   );
   await done(mine);
+});
+
+await scenario(async () => {
+  const admin = await person('site-admin');
+  await makeAdmin(admin);
+  await game({ status: 'play' });
+  const p = await visit({ who: admin, path: 'account/admin' });
+  await p.waitForSelector('[data-total]');
+  const shown = Object.fromEntries(
+    await p
+      .locator('[data-total]')
+      .evaluateAll((all) => all.map((d) => [d.dataset.total, Number(d.lastChild.textContent)])),
+  );
+  const sum = (sql) => row(`SELECT COUNT(*) AS n FROM ${sql}`).n;
+  const real = {
+    games: sum('groups'),
+    playing: sum("groups WHERE status = 'play'"),
+    finished: sum('past_games'),
+    accounts: sum('users'),
+    active: sum('users'),
+  };
+  check('the site in numbers', same(shown, real), [shown, real]);
+  const page = await p.textContent('#accountDlg');
+  check(
+    '…with nobody’s name',
+    P.every((name) => !page.includes(name)),
+  );
+  check('no failures says so', (await p.locator('#failures').count()) === 0 && page.includes('✅'));
+
+  await p.fill('#messageHe', NEWS.he);
+  await p.fill('#messageEn', NEWS.en);
+  await p.click('[data-choice="days:1"]');
+  await p.click('#putUp');
+  await p.waitForSelector('#messageNow');
+  const someone = await person('someone');
+  const other = await visit({ who: someone });
+  await other.waitForSelector('#news');
+  check('a message shows to whoever is signed in', (await other.innerText('#news')) === NEWS.he);
+  check('…in sight, at the top', await other.evaluate(() => window.scrollY === 0));
+  await other.click('#account');
+  await other.click('[data-set="logout"]');
+  await other.waitForSelector('#news', { state: 'detached' });
+  check('…and to nobody signed out', true);
+  await done(other);
+  const english = await visit({
+    who: await person('reader'),
+    saved: { 'family-bingo:language': JSON.stringify('en') },
+  });
+  await english.waitForSelector('#news');
+  check('…in English to who reads English', (await english.innerText('#news')) === NEWS.en);
+  await done(english);
+  await p.click('#takeDown');
+  await p.waitForSelector('#messageHe');
+  check('…and is taken down', (await p.locator('#news').count()) === 0);
+  const later = await visit({ who: await person('later') });
+  await settled(later);
+  check('…for everyone', (await later.locator('#news').count()) === 0);
+  await done(later);
+  await done(p);
 });

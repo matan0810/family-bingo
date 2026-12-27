@@ -1,3 +1,4 @@
+import { FAILURE_KEEP_DAYS } from '../../shared/admin';
 import { ERROR_KEEP_DAYS } from '../../shared/errorReport';
 import { USE_KEEP_DAYS, dayOfUse } from '../../shared/usage';
 import { LIMITS } from '../../shared/limits';
@@ -29,7 +30,8 @@ async function forgetIdle(env: Env, now: number): Promise<void> {
 
 /**
  * Deletes everything whose time is up, on the Worker's schedule (`wrangler.jsonc`, every ten
- * minutes), so nothing waits on a request to go and nobody has to remember it: errors, a
+ * minutes), so nothing waits on a request to go and nobody has to remember it: errors, the
+ * server's failures, the message to everyone once its time is over, a
  * day's use, rate-limit counters (the keyed hash of an address) once their window ends,
  * expired sessions, unfinished sign-ins, unused sign-in codes, old entries of the groups' logs,
  * idle accounts, and people put aside in a group a year ago.
@@ -38,6 +40,8 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
   const sql = env.DB;
   await sql.batch([
     sql.prepare('DELETE FROM errors WHERE first_at < ?1').bind(now - ERROR_KEEP_DAYS * DAY_MS),
+    sql.prepare('DELETE FROM failures WHERE last_at < ?1').bind(now - FAILURE_KEEP_DAYS * DAY_MS),
+    sql.prepare('DELETE FROM site_message WHERE until < ?1').bind(now),
     sql.prepare('DELETE FROM uses WHERE day < ?1').bind(dayOfUse(now - USE_KEEP_DAYS * DAY_MS)),
     sql.prepare('DELETE FROM counters WHERE until < ?1').bind(now),
     sql.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(now),

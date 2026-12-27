@@ -1,6 +1,6 @@
 // The screens around the game: signing in, joining, the groups and the group's tab, for screens.mjs
 // to look at. Nothing here changes a group, so all of them share these.
-import { PLAYERS, TITLE2 } from '../fixtures.mjs';
+import { NEWS, PLAYERS, TITLE2 } from '../fixtures.mjs';
 import { as, group, inviteTo, makeAdmin, move, person, predict, visit } from './server.mjs';
 
 const FAMILY = PLAYERS.slice(0, 4);
@@ -28,15 +28,40 @@ const at = (options, then) => async (ctx) => {
   await then?.(p);
   return p;
 };
+/** With a message to everyone, and failures for the admin: told to this page alone. */
+const told = (options, then) => async (ctx) => {
+  const message = { ...NEWS, until: Date.now() + 86_400_000 };
+  const failures = [
+    { where: 'POST /groups/:id/predictions/:id/suggestion', kind: 'TypeError', times: 1 },
+    { where: 'GET /groups/:id', kind: 'Error', times: 12 },
+  ].map((f) => ({ ...f, lastAt: Date.now() }));
+  const p = await at(options)(ctx);
+  const add = (path, more) =>
+    p.route(path, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: more(await response.json()) });
+    });
+  await add(/:\d+\/site$/, () => ({ message }));
+  await add(/:\d+\/admin$/, (site) => ({
+    ...site,
+    message,
+    health: { version: '1.2.3', deployedAt: Date.now(), bytes: 1_234_567, failures },
+  }));
+  await p.reload();
+  await p.waitForSelector('#news', { state: 'attached' });
+  await then?.(p);
+  return p;
+};
 const owning = {
   who: owner,
   group: writing,
   path: 'settings/people',
 };
 const search = async (p, name) => {
+  await p.click('#findPerson summary');
   await p.fill('#adminTitle', writing.title);
   await p.fill('#adminName', name);
-  await p.click('#accountDlg [type="submit"]');
+  await p.click('#findPerson [type="submit"]');
   await p.waitForSelector('#found li');
 };
 export const GROUP_SCREENS = [
@@ -55,6 +80,19 @@ export const GROUP_SCREENS = [
   ['account-emoji', at({ who: owner, path: 'account/emoji' })],
   ['account-admin-line', at({ who: siteAdmin, path: 'account' })],
   ['admin-code', at({ who: stranger, path: 'account/admin' })],
+  [
+    'admin-site',
+    at({ who: siteAdmin, path: 'account/admin' }, async (p) => {
+      await p.waitForSelector('[data-total]');
+    }),
+  ],
+  [
+    'admin-news',
+    told({ who: siteAdmin, path: 'account/admin' }, (p) => p.waitForSelector('#failures')),
+  ],
+  ['news-none', told({ who: stranger })],
+  ['news-home', told({ who: owner })],
+  ['news-play', told({ who: owner, group: playing })],
   ['admin-find', at({ who: siteAdmin, path: 'account/admin' }, (p) => search(p, player.name))],
   ['admin-owner', at({ who: siteAdmin, path: 'account/admin' }, (p) => search(p, owner.name))],
   ['home-none', at({ who: stranger })],

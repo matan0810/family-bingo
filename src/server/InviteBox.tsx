@@ -7,37 +7,22 @@ import { copyLink, fetchLink, newLink, shareLink } from './inviteLink';
 export function InviteBox({ view, renews }: { view: GroupView; renews: boolean }) {
   const { t } = useI18n();
   const { id, version, title } = view;
-  const [link, setLink] = useState<string | null | 'failed' | undefined>();
+  const [link, setLink] = useState<string | 'failed' | undefined>();
   useEffect(() => {
     let here = true;
     void fetchLink(id).then((next) => {
-      if (here) setLink(next === undefined ? 'failed' : next);
+      if (here) setLink(next ?? 'failed');
     });
     return () => {
       here = false;
     };
   }, [id, version]);
   const known = link !== 'failed' && link;
-  const renew = renews && (
-    <button
-      type="button"
-      className={known ? 'ghost' : 'wide'}
-      data-grp="new-link"
-      onClick={() => void newLink(id).then((next) => next && setLink(next))}
-    >
-      {known ? t.group.newLink : t.group.makeLink}
-    </button>
-  );
-  const note = {
-    failed: t.group.refused.failed,
-    none: renews ? t.group.inviteLost : t.group.inviteLostAdmin,
-    loading: t.loading,
-  }[link === 'failed' ? 'failed' : link === null ? 'none' : 'loading'];
+  const note = link === 'failed' ? t.group.refused.failed : t.loading;
   return (
     <div className="inv">
       <b>{t.group.invite}</b>
       <p className="muted">{known ? t.group.inviteNote : note}</p>
-      {link === null && renew}
       {known && (
         <>
           <button
@@ -58,7 +43,16 @@ export function InviteBox({ view, renews }: { view: GroupView; renews: boolean }
             >
               {t.group.copy}
             </button>
-            {renew}
+            {renews && (
+              <button
+                type="button"
+                className="ghost"
+                data-grp="new-link"
+                onClick={() => void newLink(id).then((next) => next && setLink(next))}
+              >
+                {t.group.newLink}
+              </button>
+            )}
           </div>
         </>
       )}

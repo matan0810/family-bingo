@@ -1,13 +1,92 @@
-import type { AdminOverview } from '../../shared/admin';
+import type { AdminOverview, Totals } from '../../shared/admin';
+import { isRecord } from '../../shared/check';
+import { readNewMessage } from '../../shared/requests';
+import { MONTH_DAYS } from '../../shared/usage';
 import { adminOf } from './admins';
 import type { Env } from './env';
 import { listErrors } from './errors';
-import { json } from './http';
+import { listFailures } from './failures';
+import { json, readBody } from './http';
+import { messageNow } from './message';
+import { int, first, type Sql } from './sql';
 import { listUses } from './uses';
+
+// The site as a whole, for its admin: sums with no names, a line to everyone, and how the server
+// is. Every handler asks who is calling before anything else.
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+async function totalsOf(sql: Sql): Promise<Totals> {
+  const row = await first(
+    sql
+      .prepare(
+        `SELECT (SELECT COUNT(*) FROM groups) AS games,
+                (SELECT COUNT(*) FROM groups WHERE status = 'play') AS playing,
+                (SELECT COUNT(*) FROM past_games) AS finished,
+                (SELECT COUNT(*) FROM users) AS accounts,
+                (SELECT COUNT(*) FROM users WHERE last_seen_at >= ?1) AS active`,
+      )
+      .bind(Date.now() - MONTH_DAYS * DAY_MS),
+  );
+  const n = (key: keyof Totals) => (row ? int(row, key) : 0);
+  return {
+    games: n('games'),
+    playing: n('playing'),
+    finished: n('finished'),
+    accounts: n('accounts'),
+    active: n('active'),
+  };
+}
+
+/** D1 tells the database's size with every answer; Node's SQLite, in the tests, does not. */
+async function sizeOf(sql: Sql): Promise<number | null> {
+  const { meta } = await sql.prepare('SELECT 1').all();
+  const size = isRecord(meta) ? meta.size_after : undefined;
+  return typeof size === 'number' ? size : null;
+}
+
+/** All of the page, which each change answers with too. */
+async function overview(env: Env): Promise<Response> {
+  const sql = env.DB;
+  const [totals, message, bytes, failures, errors, uses] = await Promise.all([
+    totalsOf(sql),
+    messageNow(sql),
+    sizeOf(sql),
+    listFailures(sql),
+    listErrors(env),
+    listUses(env),
+  ]);
+  const health = {
+    version: env.VERSION ?? null,
+    deployedAt: Number(env.DEPLOYED_AT) || null,
+    bytes,
+    failures,
+  };
+  return json({ totals, message, health, errors, uses } satisfies AdminOverview);
+}
 
 /** GET /admin: what the admin's page shows. */
 export async function readAdmin(request: Request, env: Env): Promise<Response> {
   await adminOf(request, env);
-  const [errors, uses] = await Promise.all([listErrors(env), listUses(env)]);
-  return json({ errors, uses } satisfies AdminOverview);
+  return overview(env);
+}
+
+/** POST /admin/message: a line to everyone, in place of the last one; it goes by itself. */
+export async function setMessage(request: Request, env: Env): Promise<Response> {
+  await adminOf(request, env);
+  const { he, en, days } = await readBody(request, readNewMessage);
+  await env.DB.prepare(
+    `INSERT INTO site_message (id, he, en, until) VALUES (1, ?1, ?2, ?3)
+       ON CONFLICT (id) DO UPDATE SET he = ?1, en = ?2, until = ?3`,
+  )
+    .bind(he, en ?? null, Date.now() + days * DAY_MS)
+    .run();
+  return overview(env);
+}
+
+/** DELETE /admin/message */
+export async function clearMessage(request: Request, env: Env): Promise<Response> {
+  await adminOf(request, env);
+  await env.DB.prepare('DELETE FROM site_message').run();
+  return overview(env);
 }

@@ -10,9 +10,10 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ### Added
 
-- Every admin of a game has its invite link, at any time and on any device. A link from
-  before this shows once the phone that made it opens the players' page, and works all along.
+- Every admin of a game has its invite link, at any time and on any device.
 - Every admin can change the game's name and symbols.
+- The site's admin has a page: the site in numbers, a message to everyone at the top of the site for as
+  long as is chosen, and how the server is. Deleting one person moved into it.
 
 ### Changed
 

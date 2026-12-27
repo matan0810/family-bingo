@@ -1,35 +1,11 @@
 import { useState } from 'react';
-import type { FoundPerson } from '../../shared/admin';
-import { MAX_LENGTH } from '../../shared/game/config';
-import { useI18n } from '../i18n/context';
-import type { Me } from './read';
-import { deletePerson, findPeople } from './siteAdmin';
+import type { FoundPerson } from '../../../shared/admin';
+import { MAX_LENGTH } from '../../../shared/game/config';
+import { useI18n } from '../../i18n/context';
+import { deletePerson, findPeople } from './actions';
 
-/** For the site's admin: finding one person by the two names, and deleting them for good. */
-export function AdminPage({ me }: { me: Me | null }) {
-  const { t } = useI18n();
-  if (!me) return <p className="muted">{t.loading}</p>;
-  if (!me.admin)
-    return (
-      <>
-        <p className="muted">{t.admin.notYou}</p>
-        <label className="label" htmlFor="accountCode">
-          {t.admin.code}
-        </label>
-        <input
-          className="field"
-          id="accountCode"
-          readOnly
-          dir="ltr"
-          value={me.code}
-          onFocus={(e) => e.target.select()}
-        />
-      </>
-    );
-  return <FindPerson />;
-}
-
-function FindPerson() {
+/** Finding one person by the two names, and deleting them for good, for a request that came by email. */
+export function FindPerson() {
   const { t } = useI18n();
   const [title, setTitle] = useState('');
   const [name, setName] = useState('');

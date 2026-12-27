@@ -1,4 +1,4 @@
-/** Invites on this device: the one that was opened here, and links the server does not have yet. */
+/** The invite that was opened on this device, until it is answered. */
 import { isRecord } from '../../shared/check';
 import { ID, SECRET } from '../../shared/ids';
 import { readSaved, readStored, writeStored } from '../hooks/storage';
@@ -24,27 +24,4 @@ export const useJoining = joining.useValue;
 export function saveJoining(invite: Invite | null) {
   joining.set(invite);
   writeStored(SAVED.joining, invite ?? undefined);
-}
-
-const parseLinks = (value: unknown): Record<string, string> | undefined =>
-  isRecord(value)
-    ? Object.fromEntries(
-        Object.entries(value).flatMap(([id, secret]) => {
-          const invite = parseInvite({ id, secret });
-          return invite ? [[invite.id, invite.secret]] : [];
-        }),
-      )
-    : undefined;
-const links = createValue(readStored(readSaved(SAVED.invites), {}, parseLinks));
-
-/** The links this device made before the server kept them, until they are handed over. */
-export const keptInvite = (id: string): string | undefined => links.get()[id];
-export function dropInvite(id: string) {
-  if (keptInvite(id) === undefined) return;
-  links.set(Object.fromEntries(Object.entries(links.get()).filter(([kept]) => kept !== id)));
-  writeStored(SAVED.invites, links.get());
-}
-export function forgetInvites() {
-  links.set({});
-  writeStored(SAVED.invites, undefined);
 }

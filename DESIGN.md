@@ -113,9 +113,8 @@ last seen on the device, and the header says there is no reception.
 
 **The players' page** is for everyone, and shows each only what their role may do: who is in it, and for
 the admins the invite, and for the owner the members. The server keeps the invite's secret sealed, so any
-admin can send the link at any time, from any device. A link from before 0.10.0 is known only on the
-device that made it, which hands it over the next time that page opens there; until then, or with
-that device gone, the owner makes a new one, which ends the last.
+admin can send the link at any time, from any device. A game with no link kept gets a new one when an admin
+first opens that page. Only the owner makes a new one, which ends the last.
 
 **Live.** A group's devices hold an open connection to its room, which only says that something
 changed; each then reads the group again as its person may see it. A rater's stars are told once,
@@ -131,12 +130,24 @@ owner of a group others are in deletes it first. An account unused for eight yea
 group it owned passes to the admin who has been in it longest, or with none to another with an account,
 at random; the log says so. With nobody else who has an account, it is deleted.
 
-**The site's admin** (`ADMIN_USERS`; the owner, 2026-12-26) deletes one person for good at once, for a
-request that came by email: `#/account/admin`, a line of the account that only the admin sees. Both the
-game's name and the person's are typed in full; the answer is when each such game was opened and how
-many play it, never a list of games, nor what anyone wrote. Anyone but the owner of the game can be
-deleted, in any phase: playing, waiting, or put aside. To anybody else the page gives their account's
-code, which is what `ADMIN_USERS` takes.
+**The site's admin** (`ADMIN_USERS`; the owner, 2026-12-26 and 27) has a page, `#/account/admin`, behind a
+line of the account that only the admin sees. To anybody else it gives their account's code, which is what
+`ADMIN_USERS` takes. On it, in this order:
+
+- **The site in numbers:** games, those on the road now, trips that ended, accounts, and those used in the
+  last 30 days. Sums alone: no game's or player's name, and nothing anyone wrote.
+- **A message to everyone:** one line at the top of every screen, for whoever is signed in, in Hebrew and if wanted
+  in English, for 1, 3, 7 or 30 days. It goes by itself, or is taken down sooner. The site asks for it when
+  it opens, and on coming back to it after five minutes.
+- **The server:** the versions of the site and of the server, when the server was deployed, how much of the
+  free database is used, and its own failures of the last 90 days: which address, what kind and how often,
+  never who met them.
+- **Deleting one person** for good at once, for a request that came by email, folded away. Both the game's
+  name and the person's are typed in full; the answer is when each such game was opened and how many play
+  it, never a list of games, nor what anyone wrote. Anyone but the owner of the game can be deleted, in any
+  phase: playing, waiting, or put aside.
+
+It has no way to stop new games or signing in (`CLAUDE.md`, section 13, "Exceptions").
 
 **What is left of someone deleted for good,** in each of these ways: their place in past games and
 their lines in the group's log (until the log's own time is up), both without the name. Their name

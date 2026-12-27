@@ -5,7 +5,7 @@ import { ask } from '../ui/ask';
 import { toast } from '../ui/toast';
 import { call, type Answer } from './api';
 import { refusalText } from './group';
-import { dropInvite, keptInvite, parseInvite } from './invites';
+import { parseInvite } from './invites';
 
 const linkTo = (id: string, secret: string) =>
   `${window.location.origin}${import.meta.env.BASE_URL}#/join/${id}/${secret}`;
@@ -13,26 +13,11 @@ const linkTo = (id: string, secret: string) =>
 const linkIn = (id: string, answer: Answer) => {
   const secret = answer.ok && isRecord(answer.body) ? answer.body.invite : undefined;
   const invite = parseInvite({ id, secret });
-  return invite ? linkTo(id, invite.secret) : null;
+  return invite && linkTo(id, invite.secret);
 };
 
-/** The link in use; null when nobody knows it any more; undefined when there was no answer. */
-export async function fetchLink(id: string): Promise<string | null | undefined> {
-  const path = `/groups/${id}/link`;
-  const answer = await call('GET', path);
-  if (!answer.ok) return undefined;
-  const link = linkIn(id, answer);
-  const mine = keptInvite(id);
-  if (link || mine === undefined) {
-    dropInvite(id);
-    return link;
-  }
-  // Made here before the server kept links: handed over, so that the one sent goes on working.
-  const kept = await call('POST', path, { body: {}, headers: { 'X-Invite': mine } });
-  if (!kept.ok && kept.why !== 'invite-wrong') return undefined;
-  dropInvite(id);
-  return linkIn(id, kept);
-}
+/** The link in use; undefined when there was no answer. */
+export const fetchLink = async (id: string) => linkIn(id, await call('GET', `/groups/${id}/link`));
 
 /** A new link in place of the last, once asked; undefined when none was made. */
 export async function newLink(id: string): Promise<string | undefined> {
@@ -41,7 +26,7 @@ export async function newLink(id: string): Promise<string | undefined> {
   const answer = await call('POST', `/groups/${id}/invite`, { body: {} });
   const link = linkIn(id, answer);
   toast(link ? group.newLinkMade : refusalText(answer.ok ? 'failed' : answer.why));
-  return link ?? undefined;
+  return link;
 }
 
 export async function copyLink(link: string) {

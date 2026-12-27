@@ -109,3 +109,9 @@ export const LONG_HISTORY = ['', '🐠', '🏔️ 🏰 ✈️', '🏖️ 🇬�
     .trim(),
   symbols,
 }));
+
+/** What the site's admin tells everyone. */
+export const NEWS = {
+  he: 'מחר בערב האתר לא יעבוד במשך שעה, ואחר כך הכול חוזר כרגיל',
+  en: 'Tomorrow evening the site will be down for an hour',
+};

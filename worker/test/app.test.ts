@@ -37,13 +37,20 @@ describe('the server', () => {
 describe('the admin addresses', () => {
   it.each([
     ['GET', '/admin'],
+    ['POST', '/admin/message', { he: 'x', days: 1 }],
+    ['DELETE', '/admin/message'],
     ['DELETE', '/admin/errors/1'],
-  ])('%s %s refuses a guest and an account that is not an admin', async (method, path) => {
-    expect((await call(method, path)).status).toBe(401);
-    const { token } = await account();
-    expect((await call(method, path, { token })).status).toBe(403);
-    expect([200, 204]).toContain((await call(method, path, { token: await admin() })).status);
-  });
+  ])(
+    '%s %s refuses a guest and an account that is not an admin',
+    async (method, path, body?: object) => {
+      expect((await call(method, path, { body })).status).toBe(401);
+      const { token } = await account();
+      expect((await call(method, path, { token, body })).status).toBe(403);
+      expect([200, 204]).toContain(
+        (await call(method, path, { token: await admin(), body })).status,
+      );
+    },
+  );
 
   it('tells an account its code, and whether it is an admin', async () => {
     const { token } = await account();
