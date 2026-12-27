@@ -8,6 +8,7 @@ import { done, json, readBody, refuse } from './http';
 import { notify } from './live';
 import { forgetMembers } from './me';
 import { hit } from './rate';
+import { siteLog } from './siteLog';
 import { first, int, rows, text } from './sql';
 
 // Deleting one person for good, for a request that came by email. The admin has to know the
@@ -63,6 +64,7 @@ export async function deletePerson(request: Request, env: Env, id: string): Prom
   if (!int(person, 'same')) throw refuse('confirm-wrong');
   const groupId = text(person, 'group_id');
   await env.DB.batch([
+    siteLog(env.DB, 'person.delete', "SELECT 1 FROM members WHERE id = ?3 AND role <> 'owner'", id),
     env.DB.prepare('UPDATE groups SET version = version + 1 WHERE id = ?1').bind(groupId),
     ...forgetMembers(env.DB, "id = ?1 AND role <> 'owner'", id),
   ]);

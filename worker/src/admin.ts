@@ -8,6 +8,7 @@ import { listErrors } from './errors';
 import { listFailures } from './failures';
 import { json, readBody } from './http';
 import { messageNow } from './message';
+import { listSiteLog, siteLog } from './siteLog';
 import { int, first, type Sql } from './sql';
 import { listUses } from './uses';
 
@@ -48,11 +49,12 @@ async function sizeOf(sql: Sql): Promise<number | null> {
 /** All of the page, which each change answers with too. */
 async function overview(env: Env): Promise<Response> {
   const sql = env.DB;
-  const [totals, message, bytes, failures, errors, uses] = await Promise.all([
+  const [totals, message, bytes, failures, log, errors, uses] = await Promise.all([
     totalsOf(sql),
     messageNow(sql),
     sizeOf(sql),
     listFailures(sql),
+    listSiteLog(sql),
     listErrors(env),
     listUses(env),
   ]);
@@ -62,7 +64,7 @@ async function overview(env: Env): Promise<Response> {
     bytes,
     failures,
   };
-  return json({ totals, message, health, errors, uses } satisfies AdminOverview);
+  return json({ totals, message, health, log, errors, uses } satisfies AdminOverview);
 }
 
 /** GET /admin: what the admin's page shows. */
@@ -75,18 +77,22 @@ export async function readAdmin(request: Request, env: Env): Promise<Response> {
 export async function setMessage(request: Request, env: Env): Promise<Response> {
   await adminOf(request, env);
   const { he, en, days } = await readBody(request, readNewMessage);
-  await env.DB.prepare(
-    `INSERT INTO site_message (id, he, en, until) VALUES (1, ?1, ?2, ?3)
-       ON CONFLICT (id) DO UPDATE SET he = ?1, en = ?2, until = ?3`,
-  )
-    .bind(he, en ?? null, Date.now() + days * DAY_MS)
-    .run();
+  await env.DB.batch([
+    siteLog(env.DB, 'message.set'),
+    env.DB.prepare(
+      `INSERT INTO site_message (id, he, en, until) VALUES (1, ?1, ?2, ?3)
+         ON CONFLICT (id) DO UPDATE SET he = ?1, en = ?2, until = ?3`,
+    ).bind(he, en ?? null, Date.now() + days * DAY_MS),
+  ]);
   return overview(env);
 }
 
 /** DELETE /admin/message */
 export async function clearMessage(request: Request, env: Env): Promise<Response> {
   await adminOf(request, env);
-  await env.DB.prepare('DELETE FROM site_message').run();
+  await env.DB.batch([
+    siteLog(env.DB, 'message.clear', 'SELECT 1 FROM site_message'),
+    env.DB.prepare('DELETE FROM site_message'),
+  ]);
   return overview(env);
 }

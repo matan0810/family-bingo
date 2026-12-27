@@ -33,7 +33,7 @@ async function forgetIdle(env: Env, now: number): Promise<void> {
  * minutes), so nothing waits on a request to go and nobody has to remember it: errors, the
  * server's failures, the message to everyone once its time is over, a
  * day's use, rate-limit counters (the keyed hash of an address) once their window ends,
- * expired sessions, unfinished sign-ins, unused sign-in codes, old entries of the groups' logs,
+ * expired sessions, unfinished sign-ins, unused sign-in codes, old entries of the logs,
  * idle accounts, and people put aside in a group a year ago.
  */
 export async function cleanUp(env: Env, now: number = Date.now()): Promise<void> {
@@ -47,6 +47,7 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
     sql.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(now),
     sql.prepare('DELETE FROM sign_ins WHERE created_at < ?1').bind(now - SIGN_IN_MS),
     sql.prepare('DELETE FROM sign_in_codes WHERE created_at < ?1').bind(now - CODE_MS),
+    sql.prepare('DELETE FROM site_log WHERE at < ?1').bind(now - LIMITS.auditDays * DAY_MS),
     sql.prepare('DELETE FROM audit WHERE at < ?1').bind(now - LIMITS.auditDays * DAY_MS),
     ...forgetMembers(sql, 'active = 0 AND removed_at < ?1', now - LIMITS.removedDays * DAY_MS),
     // Whoever was put aside before the time was kept has their whole year from now.

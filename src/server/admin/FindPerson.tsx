@@ -5,7 +5,7 @@ import { useI18n } from '../../i18n/context';
 import { deletePerson, findPeople } from './actions';
 
 /** Finding one person by the two names, and deleting them for good, for a request that came by email. */
-export function FindPerson() {
+export function FindPerson({ onDeleted }: { onDeleted: () => void }) {
   const { t } = useI18n();
   const [title, setTitle] = useState('');
   const [name, setName] = useState('');
@@ -22,6 +22,7 @@ export function FindPerson() {
   };
   const remove = async (id: string, whom: string) => {
     if (!(await deletePerson(id, whom))) return;
+    onDeleted();
     setFound((now) => now && { ...now, people: now.people.filter((p) => p.id !== id) });
   };
   return (

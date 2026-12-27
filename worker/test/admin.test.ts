@@ -100,6 +100,42 @@ describe('a message to everyone', () => {
   });
 });
 
+describe('the log of the admin', () => {
+  const logged = async (token: string) => (await siteAs(token)).log.map(({ action }) => action);
+
+  it('has each act and its time, newest first, and nothing that did not happen', async () => {
+    const token = await admin();
+    await call('DELETE', '/admin/message', { token });
+    await put(token, { he: '', days: 1 });
+    expect(await logged(token)).toEqual([]);
+    const before = Date.now();
+    await put(token, { he: 'א', days: 1 });
+    await call('DELETE', '/admin/message', { token });
+    expect(await logged(token)).toEqual(['message.clear', 'message.set']);
+    expect((await siteAs(token)).log[0]?.at).toBeGreaterThanOrEqual(before);
+    await cleanUp(env, before + (LIMITS.auditDays + 1) * DAY);
+    expect(env.DB.raw.prepare('SELECT * FROM site_log').all()).toEqual([]);
+  });
+
+  it('says that someone was deleted, and never whom or from where', async () => {
+    const token = await admin();
+    const f = await family(3);
+    const [player] = f.players;
+    if (!player) throw new Error('no player');
+    const drop = (who: { id: string; name: string }, name = who.name) =>
+      call('DELETE', `/admin/people/${who.id}`, { token, body: { name } });
+    await drop(player, f.admin.name);
+    await drop(f.owner);
+    expect(await logged(token)).toEqual([]);
+    expect((await drop(player)).status).toBe(204);
+    expect(await logged(token)).toEqual(['person.delete']);
+    const kept = env.DB.raw.prepare('SELECT * FROM site_log').all();
+    expect(kept.map((row) => Object.keys(row))).toEqual([['id', 'at', 'action']]);
+    for (const secret of [player.id, player.name, f.id])
+      expect(JSON.stringify(kept)).not.toContain(secret);
+  });
+});
+
 describe('the server’s health', () => {
   it('says what was deployed and when', async () => {
     const token = await admin();

@@ -1,4 +1,4 @@
-import { bool, list, num, shape, str } from './check.ts';
+import { bool, list, num, shape, str, type Read } from './check.ts';
 import { ADMIN_ERRORS_MAX, readAdminError, type AdminError } from './errorReport.ts';
 import { ID } from './ids.ts';
 import { orNull, readMessage, type SiteMessage } from './site.ts';
@@ -38,11 +38,24 @@ export interface Health {
 /** The size of a database on Cloudflare's free plan (developers.cloudflare.com, D1 limits). */
 export const FREE_DATABASE_BYTES = 500_000_000;
 
+/** What the admin does, as the log keeps it: the act and its time, never of whom. */
+export const SITE_ACTIONS = ['message.set', 'message.clear', 'person.delete'] as const;
+export type SiteAction = (typeof SITE_ACTIONS)[number];
+export const isSiteAction = (value: unknown): value is SiteAction =>
+  SITE_ACTIONS.some((action) => action === value);
+export interface SiteLogEntry {
+  at: number;
+  action: SiteAction;
+}
+export const SITE_LOG_SHOWN = 100;
+
 /** What the admin's page shows (`GET /admin`). */
 export interface AdminOverview {
   totals: Totals;
   message: SiteMessage | null;
   health: Health;
+  /** Newest first. */
+  log: SiteLogEntry[];
   errors: AdminError[];
   uses: AdminUse[];
 }
@@ -72,6 +85,16 @@ export const readFoundPeople = list(
 );
 
 const count = num({ min: 0, max: Number.MAX_SAFE_INTEGER, int: true });
+const readEntry = shape<{ at: number; action: string }>(
+  { at: count, action: str({ max: 40 }) },
+  {},
+  { open: true },
+);
+/** A later server may know acts that this version has no words for: they are left out. */
+const readLog: Read<SiteLogEntry[]> = (value, path) =>
+  list(readEntry, { max: SITE_LOG_SHOWN })(value, path).flatMap(({ at, action }) =>
+    isSiteAction(action) ? [{ at, action }] : [],
+  );
 const read = shape<AdminOverview>(
   {
     totals: shape<Totals>(
@@ -96,6 +119,7 @@ const read = shape<AdminOverview>(
       {},
       { open: true },
     ),
+    log: readLog,
     errors: list(readAdminError, { max: ADMIN_ERRORS_MAX }),
     uses: list(readAdminUse, { max: USES.length }),
   },

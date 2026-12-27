@@ -75,6 +75,13 @@ export const en: Strings = {
     failures: 'Server errors',
     noFailures: (days) => `No server errors in the last ${days} days.`,
     times: (n, when) => `${n === 1 ? 'Once' : `${n} times`} · ${when}`,
+    log: '📜 Log',
+    logNone: 'Nothing yet.',
+    logged: {
+      'message.set': 'A message to everyone was put up',
+      'message.clear': 'The message was taken down',
+      'person.delete': 'A person was deleted on request',
+    },
     findTitle: '🗑️ Delete a person on request',
     note: 'Type the name of the game and the nickname in it exactly as the request gives them.',
     name: 'The nickname in the game',

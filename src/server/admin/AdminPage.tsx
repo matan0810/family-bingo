@@ -8,6 +8,7 @@ import { fetchSite } from './actions';
 import { FindPerson } from './FindPerson';
 import { MessageForm } from './MessageForm';
 import { SiteHealth } from './SiteHealth';
+import { SiteLog } from './SiteLog';
 import { SiteNumbers } from './SiteNumbers';
 
 /** The site as a whole, for its admin; to anybody else, the code that `ADMIN_USERS` takes. */
@@ -59,10 +60,11 @@ function Site() {
           <SiteNumbers totals={site.totals} />
           <MessageForm now={site.message} onChange={setSite} />
           <SiteHealth health={site.health} />
+          <SiteLog log={site.log} />
         </>
       )}
       <Fold id="findPerson" title={t.admin.findTitle}>
-        <FindPerson />
+        <FindPerson onDeleted={() => setTries((n) => n + 1)} />
       </Fold>
     </div>
   );

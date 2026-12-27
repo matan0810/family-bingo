@@ -1,5 +1,6 @@
 // The screens around the game: signing in, joining, the groups and the group's tab, for screens.mjs
 // to look at. Nothing here changes a group, so all of them share these.
+import { SITE_ACTIONS } from '../../shared/admin.ts';
 import { NEWS, PLAYERS, TITLE2 } from '../fixtures.mjs';
 import { as, group, inviteTo, makeAdmin, move, person, predict, visit } from './server.mjs';
 
@@ -45,6 +46,7 @@ const told = (options, then) => async (ctx) => {
   await add(/:\d+\/admin$/, (site) => ({
     ...site,
     message,
+    log: SITE_ACTIONS.map((action) => ({ at: Date.now(), action })),
     health: { version: '1.2.3', deployedAt: Date.now(), bytes: 1_234_567, failures },
   }));
   await p.reload();
@@ -88,7 +90,11 @@ export const GROUP_SCREENS = [
   ],
   [
     'admin-news',
-    told({ who: siteAdmin, path: 'account/admin' }, (p) => p.waitForSelector('#failures')),
+    told({ who: siteAdmin, path: 'account/admin' }, async (p) => {
+      await p.waitForSelector('#failures');
+      await p.click('#siteLog summary');
+      await p.locator('#siteLog').scrollIntoViewIfNeeded();
+    }),
   ],
   ['news-none', told({ who: stranger })],
   ['news-home', told({ who: owner })],

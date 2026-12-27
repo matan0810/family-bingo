@@ -1,3 +1,4 @@
+import type { SiteAction } from '../../shared/admin';
 import type { AuditAction } from '../../shared/audit';
 import type { Refusal } from '../../shared/refusals';
 import type { Page } from '../router/route';
@@ -83,6 +84,13 @@ export const he = {
     failures: 'תקלות בשרת',
     noFailures: (days: number) => `לא היו תקלות בשרת ב־${days} הימים האחרונים.`,
     times: (n: number, when: string) => `${n === 1 ? 'פעם אחת' : `${n} פעמים`} · ${when}`,
+    log: '📜 יומן פעולות',
+    logNone: 'עוד אין פעולות.',
+    logged: {
+      'message.set': 'פורסמה הודעה לכולם',
+      'message.clear': 'ההודעה הורדה',
+      'person.delete': 'נמחק אדם לפי בקשה',
+    } satisfies Record<SiteAction, string>,
     findTitle: '🗑️ מחיקת אדם לפי בקשה',
     note: 'כותבים את שם המשחק ואת הכינוי במשחק בדיוק כפי שנמסרו בבקשה.',
     name: 'הכינוי במשחק',

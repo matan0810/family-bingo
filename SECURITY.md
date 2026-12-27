@@ -39,7 +39,8 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
   (never a prediction's words), for a year.
 - **Of someone put aside in a group:** the same as before, and when it was, for a year (`DESIGN.md`, section 6).
 - **Of the site:** the admin's message to everyone, until its time is over; and the server's own failures: the
-  address's shape, the kind of error and how often, never who met it, for 90 days. The admin's sums are counted
+  address's shape, the kind of error and how often, never who met it, for 90 days; and a log of the
+  admin's acts, each with its time and nothing of whom, for a year. The admin's sums are counted
   from the tables when asked for.
 - **Deleted on time** every ten minutes (`worker/src/cleanup.ts`); with an account, `DESIGN.md`,
   section 6. The key of the hashes, `ACCOUNT_PEPPER`, is made by the deploy and lives in Cloudflare.

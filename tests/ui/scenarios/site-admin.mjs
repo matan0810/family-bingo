@@ -63,6 +63,13 @@ await scenario(async () => {
   const { n } = row('SELECT COUNT(*) AS n FROM predictions WHERE group_id = ?', g.id);
   check('…with what was written by them and about them', n === left, [n, left]);
   check('…and they are off the page', (await found(p)) === 0);
+  await p.click('#siteLog summary');
+  const log = await p.innerText('#siteLog');
+  check(
+    'the log says that someone was deleted, and not whom',
+    (await p.locator('#siteLog li').count()) > 0 && !log.includes(whom) && !log.includes(g.title),
+    log,
+  );
   await done(p);
 
   const mine = await visit({ who: g.owner, group: g });

@@ -142,6 +142,8 @@ line of the account that only the admin sees. To anybody else it gives their acc
 - **The server:** the versions of the site and of the server, when the server was deployed, how much of the
   free database is used, and its own failures of the last 90 days: which address, what kind and how often,
   never who met them.
+- **The log:** what the admin did here and when, newest first, for a year, folded: a message put up or taken
+  down, a person deleted. Never whom, nor which game: whoever asked to be deleted is not kept in it either.
 - **Deleting one person** for good at once, for a request that came by email, folded away. Both the game's
   name and the person's are typed in full; the answer is when each such game was opened and how many play
   it, never a list of games, nor what anyone wrote. Anyone but the owner of the game can be deleted, in any
