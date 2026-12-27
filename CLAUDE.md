@@ -344,6 +344,15 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 - **The home page** of the owner's sites (`matan0810.github.io`) shows `icons/icon-192.png` from
   this site: the file keeps its address.
 
+### Exceptions
+
+What the template asks for and this project leaves out, approved by the owner. Not to be raised again,
+nor built, unless the owner asks:
+
+- **No switches that stop new groups or sign-in** on the admin's page (`SERVER.md`, "The admin's page", 6;
+  the owner, 2026-12-27). It is a family's site, and opening games and joining are limited already
+  (`shared/limits.ts`).
+
 ### The app's code (`src/`)
 
 - **State** is one immutable object in `store/store.ts`, read with `useGame()` and changed with
