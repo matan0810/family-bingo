@@ -8,6 +8,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-27
+
 ### Added
 
 - Every admin of a game has its invite link, at any time and on any device.
