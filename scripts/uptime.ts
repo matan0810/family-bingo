@@ -20,8 +20,8 @@ export const pageCheck: Check = (status, body) =>
       ? undefined
       : 'answered with another page';
 
-/** The server's `/health` (worker/src/health.ts). */
-export const serverCheck: Check = (status, body) =>
+/** The server is up only when its database is too (worker/src/health.ts). */
+export const healthCheck: Check = (status, body) =>
   status === 200 && body.includes('"ok":true') ? undefined : `answered ${status}`;
 
 /** What to do with the outage's issue: open one, close the open one, or nothing. */
@@ -29,7 +29,7 @@ export const nextStep = (down: boolean, open: boolean): 'open' | 'close' | 'none
   down === open ? 'none' : down ? 'open' : 'close';
 
 export interface Target {
-  name: string;
+  name: 'The site' | 'The server';
   url: string;
   check: Check;
 }
@@ -39,15 +39,31 @@ export function targets(pkg: { version: string; homepage: string; api: string })
   if (pkg.version === '0.0.0') return [];
   return [
     { name: 'The site', url: `${pkg.homepage.replace(/\/$/, '')}/`, check: pageCheck },
-    { name: 'The server', url: `${pkg.api}/health`, check: serverCheck },
+    { name: 'The server', url: `${pkg.api}/health`, check: healthCheck },
   ];
 }
 
-async function problemOf({ name, url, check }: Target): Promise<string[]> {
-  const problem = await fetch(url, { signal: AbortSignal.timeout(15_000), cache: 'no-store' })
-    .then(async (answer) => check(answer.status, await answer.text()))
-    .catch(() => 'did not answer');
-  return problem ? [`${name} (${url}) ${problem}.`] : [];
+/** What did not answer as it should, and with what status: 0 for no answer at all. */
+interface Problem {
+  name: Target['name'];
+  status: number;
+}
+
+/** The issue is public: which of the two, and numbers. No address, and no words of an answer. */
+export const issueBody = (problems: Problem[]): string =>
+  `${problems.map(({ name, status }) => `- ${name}: ${status}`).join('\n')}
+
+0 is no answer, and 200 an answer that is not the right one. Checked ${TRIES} times over a few
+minutes. What to do: \`CLAUDE.md\`, section 10. This issue closes itself once everything answers again.`;
+
+async function problemOf({ name, url, check }: Target): Promise<Problem[]> {
+  try {
+    const answer = await fetch(url, { signal: AbortSignal.timeout(15_000), cache: 'no-store' });
+    const wrong = check(answer.status, await answer.text());
+    return wrong ? [{ name, status: answer.status }] : [];
+  } catch {
+    return [{ name, status: 0 }];
+  }
 }
 
 async function main() {
@@ -55,12 +71,12 @@ async function main() {
     JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')),
   );
   if (!all.length) return console.log('Not released yet: nothing to check.');
-  let problems: string[] = [];
+  let problems: Problem[] = [];
   for (let i = 0; i < TRIES; i++) {
     if (i) await new Promise((done) => setTimeout(done, BETWEEN_MS));
     problems = (await Promise.all(all.map(problemOf))).flat();
     if (!problems.length) break;
-    console.log(`try ${i + 1}: ${problems.join(' ')}`);
+    console.log(`try ${i + 1}`, JSON.stringify(problems));
   }
   console.log(problems.length ? 'Down.' : 'Up.');
   if (!process.env.GH_TOKEN) return;
@@ -73,11 +89,16 @@ async function main() {
   const step = nextStep(problems.length > 0, number !== '');
   if (step === 'open') {
     gh('label', 'create', LABEL, '--force', '--color', 'B60205', '--description', 'Not answering');
-    const body = `${problems.map((p) => `- ${p}`).join('\n')}
-
-Checked ${TRIES} times over a few minutes. What to do: \`CLAUDE.md\`, section 10. This issue
-closes itself once everything answers again.`;
-    gh('issue', 'create', '--title', 'The site is down', '--label', LABEL, '--body', body);
+    gh(
+      'issue',
+      'create',
+      '--title',
+      'The site is down',
+      '--label',
+      LABEL,
+      '--body',
+      issueBody(problems),
+    );
   } else if (step === 'close') {
     gh('issue', 'close', number, '--comment', 'Everything answers again.');
   }
