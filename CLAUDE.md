@@ -300,6 +300,7 @@ CHANGELOG alone always tells what is live.
 - _How it is found:_ `.github/workflows/uptime.yml` checks the site and the server once a week, or when run by
   hand from the Actions tab, and opens an issue labelled `site-down`; the next check that finds
   all well closes it.
+  With a server, `daily.yml` opens one labelled `failures` or `usage`; what failed is on the admin's page.
 - _Rollback first:_ the owner re-runs the deploy of the previous release from the Actions
   tab (or the host's rollback), from a phone.
 - _Hotfix:_ fix on `dev` with a test that reproduces the bug, a `Fixed` line in the

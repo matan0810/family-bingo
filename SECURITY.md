@@ -24,6 +24,9 @@ Signing out removes these:
 | `family-bingo:emoji`     | The default emoji, once chosen                                          |
 | `family-bingo:joining`   | An invite opened here and not answered yet (stays until it is answered) |
 
+A prediction typed and not saved yet is kept in that tab alone (`sessionStorage`, `family-bingo:draft:<member>`),
+and goes once saved, on signing out, or with the tab.
+
 What versions before the server left, the copy of the first game among it, is deleted
 (`src/saved.ts`).
 
@@ -33,8 +36,8 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
 
 - **Of a person:** a keyed hash of Google's id, and when they were last here. No email, no Google name.
   In a group: the name they typed, their emoji, their role, and what they wrote, rated and marked.
-- **Of a session:** the keyed hash of its token, for a year. An address is kept only as a keyed hash,
-  for the hour or the day of the limit that counts it.
+- **Of a session:** the keyed hash of its token, for a year. An internet address is not kept at all:
+  Cloudflare's rate limiters are handed its keyed hash, and count it in memory for a minute.
 - **Of a group:** its invite, as a keyed hash and sealed, its game, its past games, and a log of who did what
   (never a prediction's words), for a year.
 - **Of someone put aside in a group:** the same as before, and when it was, for a year (`DESIGN.md`, section 6).
@@ -42,22 +45,26 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
   address's shape, the kind of error and how often, never who met it, for 90 days; and a log of the
   admin's acts, each with its time and nothing of whom, for a year. The admin's sums are counted
   from the tables when asked for.
+  How many errors, uses and new games came from everyone together is counted until the day ends, and how many
+  requests passed a limit on each day, for 30 days.
 - **Deleted on time** every ten minutes (`worker/src/cleanup.ts`); with an account, `DESIGN.md`,
   section 6. The key of the hashes, `ACCOUNT_PEPPER`, is made by the deploy and lives in Cloudflare.
 
-| Threat                                       | Answer                                                                                                     | Checked by                                                   |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Someone reading guesses about themselves     | One place decides what each answer holds; what is hidden is not sent                                       | `game.test.ts`: every person, every phase                    |
-| Doing what one's role may not                | One table, read before every action; a group one is not in is a 404                                        | `capabilities.test.ts`: every address, every role            |
-| Taking another's name, or guessing an invite | A held name cannot be claimed; 256 random bits, compared as a hash; wrong tries are counted                | `groups.test.ts`                                             |
-| Two writes at once, or a late one            | One transaction, which checks the phase itself                                                             | `game.test.ts`, `tests/worker/run.mjs`                       |
-| Listening to a group's live line             | A signed ticket, for one member, one group and a minute; the site's origin only; the line carries no data  | `live.test.ts`, `tests/worker/run.mjs`                       |
-| Stolen or forged sign-in                     | The code flow with PKCE, a one-time code tied to the browser that began                                    | `accounts.test.ts`                                           |
-| An invite read out of the database           | Sealed with AES-GCM under a key made of `ACCOUNT_PEPPER` and the group; told to the group's admins only    | `groups.test.ts`                                             |
-| An invite leaking from the address           | It leaves the address and the history at once, and is never part of the way to Google                      | browser test (`sign-in`)                                     |
-| The admin's deletion misused                 | Checked first on every request; both names in full, no list and no words of anyone's; the name typed again | `people.test.ts`, `app.test.ts`, browser test (`site-admin`) |
-| The admin's page telling who plays           | Sums alone; the server answers its address to the accounts of `ADMIN_USERS` only                           | `admin.test.ts`, `app.test.ts`                               |
-| Flooding                                     | Limits on every write, by account or by address                                                            | `groups.test.ts`, `accounts.test.ts`                         |
+| Threat                                       | Answer                                                                                                                                                                                                                | Checked by                                                                |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Someone reading guesses about themselves     | One place decides what each answer holds; what is hidden is not sent                                                                                                                                                  | `game.test.ts`: every person, every phase                                 |
+| Doing what one's role may not                | One table, read before every action; a group one is not in is a 404                                                                                                                                                   | `capabilities.test.ts`: every address, every role                         |
+| Taking another's name, or guessing an invite | A held name cannot be claimed; 256 random bits, compared as a hash; wrong tries are counted                                                                                                                           | `groups.test.ts`                                                          |
+| Two writes at once, or a late one            | One transaction, which checks the phase itself                                                                                                                                                                        | `game.test.ts`, `tests/worker/run.mjs`                                    |
+| Listening to a group's live line             | A signed ticket, for one member, one group and a minute; the site's origin only; the line carries no data                                                                                                             | `live.test.ts`, `tests/worker/run.mjs`                                    |
+| Stolen or forged sign-in                     | The code flow with PKCE, a one-time code tied to the browser that began                                                                                                                                               | `accounts.test.ts`                                                        |
+| An invite read out of the database           | Sealed with AES-GCM under a key made of `ACCOUNT_PEPPER` and the group; told to the group's admins only                                                                                                               | `groups.test.ts`                                                          |
+| An invite leaking from the address           | It leaves the address and the history at once, and is never part of the way to Google                                                                                                                                 | browser test (`sign-in`)                                                  |
+| The admin's deletion misused                 | Checked first on every request; both names in full, no list and no words of anyone's; the name typed again                                                                                                            | `people.test.ts`, `app.test.ts`, browser test (`site-admin`)              |
+| The admin's page telling who plays           | Sums alone; the server answers its address to the accounts of `ADMIN_USERS` only                                                                                                                                      | `admin.test.ts`, `app.test.ts`                                            |
+| Flooding                                     | Cloudflare's rate limiters on every write, by account or by address; what anyone can send, and new games, have a daily cap for everyone together. A limiter that fails lets requests through, and the caps still hold | `rate.test.ts`, `groups.test.ts`, `limits.test.ts`, `npm run worker:test` |
+| Addresses gathered by the limits             | The database holds none, in no form                                                                                                                                                                                   | `rate.test.ts`                                                            |
+| Details in a public issue or log             | An alert is made of fixed words and numbers alone: no address, no id, no text of an error                                                                                                                             | `daily.test.ts`, `uptime.test.ts`                                         |
 
 Accepted: a live ticket works more than once within its minute, and tells only that something changed.
 

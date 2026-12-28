@@ -108,6 +108,9 @@ server's: nobody can claim one.
 **Moving on.** Each write is for a phase, and is refused whole if the game has left it, even in the
 middle of the request. Moving names the phase the person saw, so two admins cannot undo each other.
 
+**Writing.** What is typed and not saved waits in the tab, for each person it may be about: through closing the
+window, a refresh, or a session that ended.
+
 **Without reception** nothing can be marked (the owner, 2026-11-27). The game still opens as it was
 last seen on the device, and the header says there is no reception.
 
@@ -141,7 +144,7 @@ line of the account that only the admin sees. To anybody else it gives their acc
   it opens, and on coming back to it after five minutes.
 - **The server:** the versions of the site and of the server, when the server was deployed, how much of the
   free database is used, and its own failures of the last 90 days: which address, what kind and how often,
-  never who met them.
+  never who met them. New ones are also told once a day in a GitHub issue, by how many alone.
 - **The log:** what the admin did here and when, newest first, for a year, folded: a message put up or taken
   down, a person deleted. Never whom, nor which game: whoever asked to be deleted is not kept in it either.
 - **Deleting one person** for good at once, for a request that came by email, folded away. Both the game's

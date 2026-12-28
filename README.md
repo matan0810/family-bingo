@@ -35,7 +35,8 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
    `Mey Apps`: Create client → Web application, named `family-bingo`, with the redirect address
    `https://family-bingo-api.mey-apps.workers.dev/auth/google/callback`.
 2. [Cloudflare](https://dash.cloudflare.com/) → Manage account → Account API tokens → Create token:
-   "Edit Cloudflare Workers", with D1 → Edit added, named `family-bingo`.
+   "Edit Cloudflare Workers", with D1 → Edit and Account Analytics → Read added, named `family-bingo`. (The last is
+   for the daily check alone; without it the check skips the day's requests, reads and writes.)
 3. [The repository's Actions secrets](https://github.com/matan0810/family-bingo/settings/secrets/actions):
    `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
 4. The release that carries the server deploys it. If the secrets came later: Actions → Deploy
@@ -43,20 +44,20 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 
 ## Layout
 
-| Path                                                    | What                                                                   |
-| ------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `src/screens/`, `src/sheets/`                           | The phases' screens; the settings, the other dialogs                   |
-| `src/components/`, `src/ui/`                            | Pieces they share; toast, confetti, install, questions                 |
-| `shared/`                                               | What the site and the server both use: the game's rules, limits, roles |
-| `worker/`                                               | The server (`DESIGN.md`, section 6), its database and its tests        |
-| `src/game/`                                             | How times and places are written                                       |
-| `src/store/`                                            | The state, its selectors, what the players do                          |
-| `src/server/`                                           | What keeps the game: the account, the groups, the talk with the server |
-| `src/i18n/`, `src/styles/`, `src/theme/`, `src/router/` | Texts, styles, light and dark, addresses                               |
-| `public/`                                               | The service worker, the icons, the link card, the manifest             |
-| `scripts/`                                              | Version bump, CHANGELOG, releases, uptime, size, brand                 |
-| `tests/`                                                | The browser test, and the invented data all tests share                |
-| `.github/`                                              | Checks, deploy and releases, weekly uptime check, Dependabot           |
+| Path                                                    | What                                                                                    |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `src/screens/`, `src/sheets/`                           | The phases' screens; the settings, the other dialogs                                    |
+| `src/components/`, `src/ui/`                            | Pieces they share; toast, confetti, install, questions                                  |
+| `shared/`                                               | What the site and the server both use: the game's rules, limits, roles                  |
+| `worker/`                                               | The server (`DESIGN.md`, section 6), its database and its tests                         |
+| `src/game/`                                             | How times and places are written                                                        |
+| `src/store/`                                            | The state, its selectors, what the players do                                           |
+| `src/server/`                                           | What keeps the game: the account, the groups, the talk with the server                  |
+| `src/i18n/`, `src/styles/`, `src/theme/`, `src/router/` | Texts, styles, light and dark, addresses                                                |
+| `public/`                                               | The service worker, the icons, the link card, the manifest                              |
+| `scripts/`                                              | Version bump, CHANGELOG, releases, uptime, the daily check, size, brand                 |
+| `tests/`                                                | The browser test, and the invented data all tests share                                 |
+| `.github/`                                              | Checks, deploy and releases, weekly uptime check, daily check of the server, Dependabot |
 
 Flags on Windows are drawn by the font of [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill)
 (MIT), whose pictures are [Twemoji](https://github.com/twitter/twemoji)'s, CC BY 4.0.

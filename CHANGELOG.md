@@ -10,11 +10,25 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ### Added
 
+- A daily check of the server: new failures, and coming close to what is free, told in a GitHub issue
+  by numbers alone.
 - The site admin's page has a log of what was done there and when, never of whom.
 
 ### Changed
 
 - Deleting an account says that a game with nobody else who has an account is deleted whole.
+- Limits on requests are Cloudflare's own rate limiters: they count in memory for a minute, and the
+  database no longer keeps a hash of any address. New games are limited for everyone together, not by address.
+
+### Fixed
+
+- A prediction typed and not saved yet survives a refresh, not only closing the window.
+- The admin's page, the results' picture and the downloads open on the next try when the network dropped
+  on the way, with no refresh.
+
+### Security
+
+- The alert that the site is down says which part and a number, with no address.
 
 ## [0.10.0] - 2026-12-27
 
