@@ -26,6 +26,8 @@ export interface Failure {
 export const FAILURES_SHOWN = 20;
 /** One that has not come back for this long is deleted. */
 export const FAILURE_KEEP_DAYS = 90;
+/** A day's count of refusals is kept this long; the daily check reads yesterday's. */
+export const REFUSAL_KEEP_DAYS = 30;
 
 export interface Health {
   /** What the server runs and since when; null for one that was not deployed. */
@@ -35,8 +37,6 @@ export interface Health {
   bytes: number | null;
   failures: Failure[];
 }
-/** The size of a database on Cloudflare's free plan (developers.cloudflare.com, D1 limits). */
-export const FREE_DATABASE_BYTES = 500_000_000;
 
 /** What the admin does, as the log keeps it: the act and its time, never of whom. */
 export const SITE_ACTIONS = ['message.set', 'message.clear', 'person.delete'] as const;

@@ -7,13 +7,10 @@ import type { Env } from './env';
 import { done, readBody, refuse } from './http';
 import { invited } from './invites';
 import { notify } from './live';
-import { address, hit } from './rate';
 import { userOf } from './session';
 import { first, int, known, maybe, text, type Statement } from './sql';
 
 // The people of a group: joining, the names, the roles.
-
-const HOUR = 60 * 60;
 
 const named = (env: Env, groupId: string, name: string) =>
   first(
@@ -41,7 +38,6 @@ async function roomFor(env: Env, groupId: string) {
 export async function join(request: Request, env: Env, groupId: string): Promise<Response> {
   const user = await userOf(request, env);
   const { entry } = await invited(request, env, groupId);
-  await hit(env, 'join', address(request), LIMITS.joinsPerHour, HOUR);
   const { name, claim } = await readBody(request, readJoin);
   const mine = await first(
     env.DB.prepare('SELECT id FROM members WHERE group_id = ?1 AND user = ?2').bind(groupId, user),

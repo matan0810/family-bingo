@@ -1,0 +1,45 @@
+# Looks once a day for new failures of the server (scripts/failures.ts) and for how close the site
+# is to what Cloudflare gives for free (scripts/usage.ts), and opens an issue for what was not told
+# before, so the owner hears of it on the phone. The repository is public: an issue and this run's
+# log hold numbers only (scripts/watch.ts). Until the Cloudflare secrets are set it does nothing.
+# The day's numbers need "Account Analytics: Read" on the API token; without it the run warns, and
+# checks the rest. GitHub runs a schedule from the default branch only, and stops it after 60 days
+# with no commit.
+name: Daily
+
+on:
+  schedule:
+    - cron: '12 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: New failures of the server
+        run: node scripts/failures.ts "$(node -p 'require("./package.json").name')"
+      - name: How close to the free plan's limits
+        if: ${{ !cancelled() }}
+        run: node scripts/usage.ts "$(node -p 'require("./package.json").name')"

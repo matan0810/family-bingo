@@ -9,7 +9,7 @@ export async function recordFailure(sql: Sql, place: string, kind: string): Prom
   try {
     await sql
       .prepare(
-        `INSERT INTO failures (place, kind, times, last_at) VALUES (?1, ?2, 1, ?3)
+        `INSERT INTO failures (place, kind, times, first_at, last_at) VALUES (?1, ?2, 1, ?3, ?3)
            ON CONFLICT (place, kind) DO UPDATE SET times = failures.times + 1, last_at = ?3`,
       )
       .bind(place.slice(0, 100), kind.slice(0, 60), Date.now())

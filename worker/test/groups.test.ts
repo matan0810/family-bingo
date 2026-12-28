@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AuditEntry } from '../../shared/audit';
 import { newSecret, SECRET } from '../../shared/ids';
-import { LIMITS } from '../../shared/limits';
+import { LIMITS, PER_MINUTE } from '../../shared/limits';
 import { EMOJIS } from '../../shared/game/config';
 import type { GroupSummary } from '../../shared/view';
 import { EXTRA_PLAYER, NEW_PLAYER, TITLE, TITLE2 } from '../../tests/fixtures.mjs';
@@ -56,11 +56,15 @@ describe('opening a group', () => {
       expect(await refusal(await as(who, 'POST', '/groups', body))).toEqual([400, 'bad-request']);
   });
 
-  it('stops at so many a day from one address', async () => {
-    const who = await account();
-    const open = () => as(who, 'POST', '/groups', { title: TITLE, name: 'x' });
-    for (let k = 0; k < LIMITS.groupsPerAddressPerDay; k++) await read(await open(), 201);
-    const answer = await open();
+  it(`stops at ${LIMITS.groupsPerDay} a day by everyone together`, async () => {
+    const open = async (sub: string) =>
+      as(await account(sub), 'POST', '/groups', { title: TITLE, name: 'x' });
+    await read(await open('first'), 201);
+    env.DB.raw
+      .prepare("UPDATE counters SET count = ? WHERE key = 'groups'")
+      .run(LIMITS.groupsPerDay - 1);
+    await read(await open('last'), 201);
+    const answer = await open('late');
     expect(answer.status).toBe(429);
     expect(Number(answer.headers.get('Retry-After'))).toBeGreaterThan(0);
   });
@@ -107,7 +111,8 @@ describe('the invite', () => {
 
   it('opens nothing when wrong, and only so many tries are answered', async () => {
     const f = await family(2);
-    for (let k = 0; k < LIMITS.wrongInvitesPerHour; k++)
+    // One was the admin joining.
+    for (let k = 1; k < PER_MINUTE.INVITE_LIMITER; k++)
       expect(await refusal(await invited(f, newSecret()))).toEqual([403, 'invite-wrong']);
     expect((await invited(f, newSecret())).status).toBe(429);
     const stranger = await account('stranger');

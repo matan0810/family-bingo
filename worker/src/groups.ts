@@ -11,19 +11,17 @@ import type { Env } from './env';
 import { done, json, readBody, refuse } from './http';
 import { newInvite } from './invites';
 import { notify } from './live';
-import { address, hit } from './rate';
+import { capped, limited } from './rate';
 import { userOf } from './session';
 import { first, int, known, maybe, rows, text, type Row, symbolsIn } from './sql';
 import { cardsOf, pastGame, viewOf } from './view';
 
 // A group as a whole: opening it, its title, its log, its export, its end.
 
-const DAY = 24 * 60 * 60;
-
 /** POST /groups {title, name}: whoever opens a group owns it. */
 export async function createGroup(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
-  await hit(env, 'create', address(request), LIMITS.groupsPerAddressPerDay, DAY);
+  await limited(env, 'WRITE_LIMITER', user);
   const { title, name, symbols = [] } = await readBody(request, readCreateGroup);
   const counts = await first(
     env.DB.prepare(
@@ -34,6 +32,7 @@ export async function createGroup(request: Request, env: Env): Promise<Response>
   if (counts && int(counts, 'total') >= LIMITS.groupsTotal) throw refuse('service-full');
   if (counts && int(counts, 'mine') >= LIMITS.groupsPerAccount) throw refuse('too-many');
   const [groupId, memberId, now] = [newId(), newId(), Date.now()];
+  await capped(env, 'groups', LIMITS.groupsPerDay, now);
   const { invite, hash, sealed } = await newInvite(env, groupId);
   await env.DB.batch([
     env.DB.prepare(

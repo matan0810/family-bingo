@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseAdminOverview } from '../../shared/admin';
-import { ERROR_BROWSERS_MAX, ERRORS_PER_DAY, ERRORS_PER_HOUR } from '../../shared/errorReport';
+import { ERROR_BROWSERS_MAX, ERRORS_PER_DAY } from '../../shared/errorReport';
+import { PER_MINUTE } from '../../shared/limits';
 import { admin, call, env } from './client';
 
 const error = {
@@ -67,12 +68,10 @@ describe('errors from devices', () => {
     expect((await overview()).errors).toEqual([]);
   });
 
-  it(`takes ${ERRORS_PER_HOUR} an hour from an address, ${ERRORS_PER_DAY} a day from all`, async () => {
-    for (let i = 0; i < ERRORS_PER_HOUR; i++) expect((await send()).status).toBe(201);
+  it(`takes ${PER_MINUTE.ERROR_LIMITER} a minute from an address, ${ERRORS_PER_DAY} a day from all`, async () => {
+    for (let i = 0; i < PER_MINUTE.ERROR_LIMITER; i++) expect((await send()).status).toBe(201);
     expect((await send()).status).toBe(429);
-    env.DB.raw
-      .prepare("UPDATE counters SET count = ? WHERE key LIKE 'errors:%'")
-      .run(ERRORS_PER_DAY);
+    env.DB.raw.prepare("UPDATE counters SET count = ? WHERE key = 'errors'").run(ERRORS_PER_DAY);
     expect((await send({}, '10.0.0.9')).status).toBe(429);
   });
 

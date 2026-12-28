@@ -2,7 +2,6 @@ import {
   MONTH_DAYS,
   USE_BODY_MAX,
   USES_PER_DAY,
-  USES_PER_HOUR,
   WEEK_DAYS,
   parseUses,
   dayOfUse,
@@ -11,7 +10,7 @@ import {
 } from '../../shared/usage';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
-import { address, hit } from './rate';
+import { address, capped, limited } from './rate';
 import { int, rows } from './sql';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -22,8 +21,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  */
 export async function countUses(request: Request, env: Env): Promise<Response> {
   const now = Date.now();
-  await hit(env, 'use', address(request), USES_PER_HOUR, 60 * 60, now);
-  await hit(env, 'uses', 'everyone', USES_PER_DAY, 24 * 60 * 60, now);
+  await limited(env, 'USE_LIMITER', address(request));
+  await capped(env, 'uses', USES_PER_DAY, now);
   const uses = parseUses(await readJson(request, USE_BODY_MAX));
   if (!uses) throw new HttpError(400, 'Not a use');
   await env.DB.batch(

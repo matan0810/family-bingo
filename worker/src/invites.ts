@@ -1,18 +1,16 @@
 import { ID, newSecret, SECRET } from '../../shared/ids';
-import { LIMITS } from '../../shared/limits';
 import type { InviteView } from '../../shared/view';
 import { change, reader, writer } from './change';
 import type { Env } from './env';
 import { json, refuse } from './http';
 import { keyed } from './pepper';
-import { address, hit } from './rate';
+import { address, limited } from './rate';
 import { seal, unseal } from './seal';
 import { first, int, maybe, rows, text } from './sql';
 
 // A group's invite: a secret in a link. Kept as a hash, to check one presented, and sealed, to
 // show it to the group's admins again.
 
-const HOUR = 60 * 60;
 const purpose = (groupId: string) => `invite:${groupId}`;
 const hashOf = (env: Env, secret: string) => keyed(env, `invite:${secret}`);
 
@@ -26,8 +24,9 @@ export async function newInvite(env: Env, groupId: string) {
   };
 }
 
-/** The group an invite opens. A wrong one is counted, and says nothing of what is wrong. */
+/** The group an invite opens. Every try is counted, and a wrong one is told nothing of what is wrong. */
 export async function invited(request: Request, env: Env, groupId: string) {
+  await limited(env, 'INVITE_LIMITER', address(request));
   const secret = request.headers.get('X-Invite') ?? '';
   if (ID.test(groupId) && SECRET.test(secret)) {
     const hash = await hashOf(env, secret);
@@ -39,7 +38,6 @@ export async function invited(request: Request, env: Env, groupId: string) {
     );
     if (row) return { title: text(row, 'name'), entry: row.status === 'entry', hash };
   }
-  await hit(env, 'invite', address(request), LIMITS.wrongInvitesPerHour, HOUR);
   throw refuse('invite-wrong');
 }
 

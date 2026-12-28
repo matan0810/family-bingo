@@ -12,6 +12,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { PER_MINUTE } from '../../shared/limits.ts';
 import { NEWS, PLAYERS, TITLE } from '../fixtures.mjs';
 
 const CONFIG = 'worker/wrangler.jsonc';
@@ -210,6 +211,21 @@ async function site() {
   check('nobody else is the admin', (await call(other, 'GET', '/admin')).status === 403);
 }
 
+/** Cloudflare's own rate limiter, as wrangler.jsonc sets it. */
+async function flood() {
+  const [name] = FAMILY;
+  const statuses = await Promise.all(
+    Array.from({ length: PER_MINUTE.INVITE_LIMITER + 20 }, () =>
+      call(name, 'GET', '/groups/x/invite').then(({ status }) => status),
+    ),
+  );
+  check(
+    'a flood of invites is refused',
+    statuses.includes(403) && statuses.includes(429),
+    statuses,
+  );
+}
+
 let server;
 let failed = false;
 let said = () => '';
@@ -233,6 +249,7 @@ try {
   }
   await game();
   await site();
+  await flood();
   console.log(`${passed} passed`);
 } catch (error) {
   failed = true;

@@ -74,6 +74,10 @@ export async function readBody<T>(request: Request, read: Read<T>): Promise<T> {
 /** Done, with nothing to say. */
 export const done = () => new Response(null, { status: 204, headers: BASE_HEADERS });
 
+/** An error's class, and nothing it says, which may hold data. */
+export const kindOf = (error: unknown): string =>
+  error instanceof Error ? error.name : typeof error;
+
 /**
  * Runs a handler and turns what it throws into an answer. An `HttpError` says what it chose
  * to say; anything else is a plain 500 that names nothing: no message, no stack, no data.
@@ -86,7 +90,7 @@ export async function guard(
   try {
     return await run();
   } catch (error) {
-    const kind = error instanceof Error ? error.name : typeof error;
+    const kind = kindOf(error);
     if (!(error instanceof HttpError) || error.status === 500) await failed(kind);
     if (error instanceof HttpError)
       return json(

@@ -1,13 +1,12 @@
 import { readFind, readName } from '../../shared/requests';
 import { ADMIN_FOUND_MAX, type FoundPerson } from '../../shared/admin';
 import { ID } from '../../shared/ids';
-import { LIMITS } from '../../shared/limits';
 import { adminOf } from './admins';
 import type { Env } from './env';
 import { done, json, readBody, refuse } from './http';
 import { notify } from './live';
 import { forgetMembers } from './me';
-import { hit } from './rate';
+import { limited } from './rate';
 import { siteLog } from './siteLog';
 import { first, int, rows, text } from './sql';
 
@@ -16,7 +15,7 @@ import { first, int, rows, text } from './sql';
 
 /** An admin, checked first and counted against the limit of writes. */
 async function admin(request: Request, env: Env): Promise<void> {
-  await hit(env, 'write', await adminOf(request, env), LIMITS.writesPerMinute, 60);
+  await limited(env, 'WRITE_LIMITER', await adminOf(request, env));
 }
 
 /**

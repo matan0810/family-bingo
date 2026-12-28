@@ -12,6 +12,16 @@
     "enabled": true,
     "logs": { "invocation_logs": false },
   },
+  // Cloudflare's own rate limiters: requests a minute, from one address or account (what each is
+  // for: shared/limits.ts, which a test holds this list to). The numbers are the site's own: two
+  // Workers of one Cloudflare account with the same number would share the count.
+  "ratelimits": [
+    { "name": "SIGN_IN_LIMITER", "namespace_id": "8101", "simple": { "limit": 20, "period": 60 } },
+    { "name": "ERROR_LIMITER", "namespace_id": "8102", "simple": { "limit": 10, "period": 60 } },
+    { "name": "USE_LIMITER", "namespace_id": "8103", "simple": { "limit": 60, "period": 60 } },
+    { "name": "WRITE_LIMITER", "namespace_id": "8104", "simple": { "limit": 120, "period": 60 } },
+    { "name": "INVITE_LIMITER", "namespace_id": "8105", "simple": { "limit": 30, "period": 60 } },
+  ],
   // Every ten minutes the Worker deletes what has had its time (src/cleanup.ts).
   "triggers": { "crons": ["*/10 * * * *"] },
   "d1_databases": [

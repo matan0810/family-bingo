@@ -13,7 +13,7 @@ import { LIMITS } from '../../shared/limits';
 import type { Env } from './env';
 import { json, refuse } from './http';
 import { notify } from './live';
-import { hit } from './rate';
+import { limited } from './rate';
 import { userOf } from './session';
 import { first, int, known, maybe, text, type Sql, type Statement, symbolsIn } from './sql';
 import { viewOf } from './view';
@@ -78,7 +78,7 @@ export async function reader(request: Request, env: Env, groupId: string, action
 /** A member who may do `action`, for a request that writes: counted against the limit. */
 export async function writer(request: Request, env: Env, groupId: string, action: Action) {
   const who = await reader(request, env, groupId, action);
-  await hit(env, 'write', who.user, LIMITS.writesPerMinute, 60);
+  await limited(env, 'WRITE_LIMITER', who.user);
   return who;
 }
 

@@ -19,10 +19,9 @@ export const dayOfUse = (now: number): string => new Date(now).toISOString().sli
 
 export const USE_BODY_MAX = 1024;
 /**
- * Calls from one internet address an hour (a campus may share one), and from everyone a day,
- * which keeps the free plan's daily writes for what matters (SECURITY.md).
+ * From everyone together, which keeps the free plan's daily writes for what matters; from one
+ * address, `USE_LIMITER` (limits.ts).
  */
-export const USES_PER_HOUR = 300;
 export const USES_PER_DAY = 10_000;
 /** A day's sums are kept this long, so a season can be set beside last year's. */
 export const USE_KEEP_DAYS = 400;

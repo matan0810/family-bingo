@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { PER_MINUTE } from '../../shared/limits';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SIGN_IN_CODE } from '../../shared/account';
 import { hmac, sha256 } from '../../shared/hash';
@@ -124,7 +125,7 @@ describe('signing in with Google', () => {
 
   it('refuses too many tries from one address', async () => {
     const code = `${'x'.repeat(43)}.${'y'.repeat(30)}`;
-    for (let i = 0; i < 60; i++) await trade(code);
+    for (let i = 0; i < PER_MINUTE.SIGN_IN_LIMITER; i++) await trade(code);
     expect((await trade(code)).status).toBe(429);
   });
 

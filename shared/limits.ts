@@ -18,12 +18,8 @@ export const LIMITS = {
   predictionsPerMember: 50,
   groupsPerAccount: 10,
   groupsTotal: 2000,
-  groupsPerAddressPerDay: 5,
-  /** Twice the default: a rater taps through dozens of predictions, each tap a write. */
-  writesPerMinute: 120,
-  /** A family joins from one home address, a try for each phone and then some. */
-  joinsPerHour: 30,
-  wrongInvitesPerHour: 10,
+  /** By everyone together: a flood cannot fill the total in a day. */
+  groupsPerDay: 100,
   liveConnectionsPerGroup: 50,
   auditEntries: 1000,
   auditDays: 365,
@@ -32,3 +28,21 @@ export const LIMITS = {
   /** An account nobody signed in with or used for this long is deleted. */
   idleYears: 8,
 } as const;
+
+/**
+ * How many requests Cloudflare's own rate limiters let through in a minute: from one address, or
+ * for `WRITE_LIMITER` from one account. They count in memory and store nothing, so no trace of an
+ * address is kept in the database. A test holds `worker/wrangler.jsonc` to these numbers.
+ */
+export const LIMITER_SECONDS = 60;
+export const PER_MINUTE = {
+  /** Sign-ins started, and codes traded for a session, each counted apart: a family signs in at once. */
+  SIGN_IN_LIMITER: 20,
+  ERROR_LIMITER: 10,
+  USE_LIMITER: 60,
+  /** Twice the default: a rater taps through dozens of predictions, each tap a write. */
+  WRITE_LIMITER: 120,
+  /** Invites shown and joined by, right or wrong: a family joins from one home address. */
+  INVITE_LIMITER: 30,
+} as const;
+export type Limiter = keyof typeof PER_MINUTE;

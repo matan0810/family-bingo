@@ -32,8 +32,7 @@ export interface AdminError extends Omit<ErrorReport, 'browser'> {
 
 export const ERROR_BODY_MAX = 2048;
 export const ERROR_MESSAGE_MAX = 200;
-/** Errors from one internet address an hour, and from everyone a day (SECURITY.md). */
-export const ERRORS_PER_HOUR = 20;
+/** From everyone together; from one address, `ERROR_LIMITER` (limits.ts). */
 export const ERRORS_PER_DAY = 500;
 /** An error's row is kept this long from the first time it was met. */
 export const ERROR_KEEP_DAYS = 90;

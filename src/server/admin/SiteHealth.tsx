@@ -1,4 +1,5 @@
-import { FAILURE_KEEP_DAYS, FREE_DATABASE_BYTES, type Health } from '../../../shared/admin';
+import { FAILURE_KEEP_DAYS, type Health } from '../../../shared/admin';
+import { FREE } from '../../../shared/free';
 import { useI18n } from '../../i18n/context';
 
 /** What runs and since when, how full the database is, and what failed on the server. */
@@ -16,7 +17,7 @@ export function SiteHealth({ health }: { health: Health }) {
       t.admin.database,
       bytes === null
         ? t.admin.unknown
-        : t.admin.used(size.format(bytes / 1e6), share.format(bytes / FREE_DATABASE_BYTES)),
+        : t.admin.used(size.format(bytes / 1e6), share.format(bytes / FREE.databaseBytes)),
     ],
   ];
   return (
