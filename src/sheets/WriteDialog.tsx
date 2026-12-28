@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Dialog } from '../components/Dialog';
 import { useI18n } from '../i18n/context';
 import { addPrediction } from '../server/actions';
@@ -6,22 +5,27 @@ import { emojiOf } from '../store/select';
 import { closeDialog, useGame } from '../store/store';
 import { GENERAL } from '../../shared/game/config';
 import { toast } from '../ui/toast';
-import { WriteForm, type Draft } from './WriteForm';
+import { useDrafts, type Draft } from './drafts';
+import { WriteForm } from './WriteForm';
 
 const EMPTY: Draft = { text: '', involved: [] };
 
-/** A new prediction, about one person or a general event. */
-export function WriteDialog() {
+/**
+ * A new prediction, about one person or a general event. What `member` typed and did not save
+ * waits, by whom it is about: a tap outside or a refresh loses nothing.
+ */
+export function WriteDialog({ member }: { member: string }) {
   const s = useGame();
   const { t } = useI18n();
-  /** What was typed and not saved, by whom it is about: a tap outside loses nothing. */
-  const [drafts, setDrafts] = useState<Readonly<Record<string, Draft>>>({});
+  const [drafts, setDraft] = useDrafts(member);
   const now = s.dialog?.kind === 'write' && s.game.status === 'entry' ? s.dialog : null;
   const subject = now?.subject ?? null;
   const open = now !== null && (subject === null || s.config.players.includes(subject));
   const key = subject ?? '';
-  const keep = (draft: Draft) => setDrafts((all) => ({ ...all, [key]: draft }));
-  const draft = drafts[key] ?? EMPTY;
+  const keep = (draft: Draft) => setDraft(key, draft);
+  const kept = drafts[key] ?? EMPTY;
+  // Someone may have left the game since.
+  const draft = { ...kept, involved: kept.involved.filter((p) => s.config.players.includes(p)) };
 
   const save = async () => {
     const about = subject === null ? [] : [subject, ...draft.involved];

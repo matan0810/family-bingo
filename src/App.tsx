@@ -16,6 +16,7 @@ import { HowDialog } from './sheets/HowDialog';
 import { MeDialog } from './sheets/MeDialog';
 import { SettingsSheet } from './sheets/SettingsSheet';
 import { WordingDialog } from './sheets/WordingDialog';
+import { useView } from './server/group';
 import { WriteDialog } from './sheets/WriteDialog';
 import { colorOf, titleOf } from './store/select';
 import { useGame } from './store/store';
@@ -28,6 +29,7 @@ export function App() {
   const s = useGame();
   const { t } = useI18n();
   const { parts } = useRoute();
+  const member = useView()?.me ?? '';
   const [screen] = parts;
   const how =
     screen === 'how' || ((screen === 'account' || screen === 'settings') && parts[1] === 'how');
@@ -64,7 +66,7 @@ export function App() {
           <NudgeBar />
           <CellDialog />
           <BoardDialog />
-          <WriteDialog />
+          <WriteDialog key={member} member={member} />
           <WordingDialog />
           <SettingsSheet open={screen === 'settings' && !how} />
           {s.me !== null && <MeDialog me={s.me} open={screen === 'me'} />}

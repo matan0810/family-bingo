@@ -1,6 +1,6 @@
 // UI checks: writing: the subject, involved people and general events; adding and deleting
 import { ITEMS, NEW_ITEMS, PLAYERS as P, ROLE } from '../../fixtures.mjs';
-import { ME, check, chip, done, isOpen, scenario, settled, typed } from '../harness.mjs';
+import { ME, check, chip, done, isOpen, ready, scenario, settled, typed } from '../harness.mjs';
 import { db, open, row } from '../server.mjs';
 
 /** Who the last prediction written is about, by name. */
@@ -50,6 +50,11 @@ await scenario(async () => {
   await settled(p);
   await write(ROLE.admin);
   check('closing loses nothing that was typed', (await p.inputValue('#text')) === typed);
+
+  await p.reload();
+  await ready(p);
+  await write(ROLE.admin);
+  check('nor does a refresh', (await p.inputValue('#text')) === typed);
 
   await p.click('[data-act="more"]');
   const offered = await p.locator('input[name=with]').evaluateAll((x) => x.map((i) => i.value));
@@ -109,6 +114,22 @@ await scenario(async () => {
   check(
     'no reception: it says so over the window, which stays open with the words',
     (await isOpen(p, 'writeDlg')) && (await p.inputValue('#text')) === typed,
+  );
+  await done(p);
+});
+await scenario(async () => {
+  const p = await open('entry');
+  await p.click(`[data-write="${ROLE.admin}"]`);
+  await p.fill('#text', typed);
+  await p.click('#writeDlg .x');
+  const kept = () => p.evaluate(() => JSON.stringify(sessionStorage));
+  const before = await kept();
+  await p.goto(`${p.url().split('#')[0]}#/account`);
+  await p.click('[data-set="logout"]');
+  await p.waitForFunction(() => !localStorage.getItem('family-bingo:account'));
+  check(
+    'signing out leaves nothing typed in the tab',
+    before.includes(typed) && !(await kept()).includes(typed),
   );
   await done(p);
 });

@@ -4,11 +4,8 @@ import { without } from '../../shared/game/logic';
 import { PlayerChip } from '../components/PlayerChip';
 import { useI18n } from '../i18n/context';
 import { useGame } from '../store/store';
+import type { Draft } from './drafts';
 
-export interface Draft {
-  text: string;
-  involved: readonly string[];
-}
 interface Props {
   subject: string | null;
   draft: Draft;

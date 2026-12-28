@@ -26,6 +26,8 @@ export const SAVED = {
   emoji: saved('emoji'),
   /** An invite that was opened here and not answered yet. */
   joining: saved('joining'),
+  /** Predictions typed and not saved (sheets/drafts.ts): in the tab alone, by who wrote them. */
+  draft: saved('draft'),
 };
 
 /** What earlier versions left on the device, the copy of the first game among it. */

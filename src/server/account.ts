@@ -5,6 +5,7 @@ import { readSaved, readStored, writeSaved, writeStored } from '../hooks/storage
 import { strings } from '../i18n/current';
 import { open } from '../router/route';
 import { SAVED } from '../saved';
+import { forgetDrafts } from '../sheets/drafts';
 import { ask } from '../ui/ask';
 import { toast } from '../ui/toast';
 import { call, type Answer } from './api';
@@ -103,6 +104,7 @@ export async function signOut() {
   if (!(await ask({ text: t.group.signOutAsk, yes: t.logout }))) return;
   // With no reception the session lives on at the server, but nothing here can use it.
   await call('DELETE', '/auth/session');
+  forgetDrafts();
   saveAccount(null);
   goHome();
 }
@@ -123,6 +125,7 @@ export async function deleteAccount() {
         ? t.group.deleteAccountOwner
         : `${refusalText(answer.why)}. ${t.nothingDeleted}`,
     );
+  forgetDrafts();
   saveAccount(null);
   goHome();
   toast(t.group.accountDeleted);
