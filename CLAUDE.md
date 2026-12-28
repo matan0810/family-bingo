@@ -333,7 +333,7 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 
 - **Stack:** React 19, strict TypeScript, Vite; plain CSS. Data: the Worker `family-bingo-api` with D1 and a
   Durable Object. Node 22 (`.nvmrc`). The first game was on Firebase (project `family-bingo-4c8e7`,
-  until 0.5.0); its data there is not deleted without the owner's yes.
+  until 0.5.0); the owner shut that project down on 2026-12-28.
 - **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `master`.
   Settings → Pages → Source is **GitHub Actions**.
 - **Commands:** in `README.md`. Beyond section 7, CI also runs `npm run worker:test`.
