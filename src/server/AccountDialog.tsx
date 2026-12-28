@@ -1,10 +1,11 @@
 import { LIMITS } from '../../shared/limits';
-import { lazy, Suspense } from 'react';
 import type { GroupSummary } from '../../shared/view';
 import { Dialog } from '../components/Dialog';
 import { EmojiForm } from '../components/EmojiForm';
 import { ActLine, ButtonLine, GoLine, PickLine } from '../components/Line';
 import { useI18n } from '../i18n/context';
+import { again } from '../load/again';
+import { later } from '../load/later';
 import { LANGUAGE_NAMES, LANGUAGES } from '../i18n/strings';
 import { back, close, useRoute } from '../router/route';
 import { useTheme } from '../theme/theme';
@@ -17,7 +18,8 @@ import { useAccount } from './session';
 import { useMe } from './siteAdmin';
 
 /** Of the site's admin alone, so nobody else downloads it. */
-const AdminPage = lazy(async () => ({ default: (await import('./admin/AdminPage')).AdminPage }));
+const admin = again(() => import('./admin/AdminPage'), 'AdminPage');
+const AdminPage = later(async () => (await admin()).AdminPage);
 
 /** What is mine in every game: my trips, the look, the language, the app, and the account. */
 export function AccountDialog({
@@ -44,9 +46,7 @@ export function AccountDialog({
         onBack={() => back('account')}
         title={t.admin.title}
       >
-        <Suspense fallback={<p className="muted">{t.loading}</p>}>
-          <AdminPage me={me} />
-        </Suspense>
+        <AdminPage props={{ me }} waiting={<p className="muted">{t.loading}</p>} />
       </Dialog>
     );
   if (page === 'emoji')

@@ -2,10 +2,13 @@ import { can } from '../../shared/capabilities';
 import { ActLine } from '../components/Line';
 import type { Kind } from '../download/make';
 import { useI18n } from '../i18n/context';
+import { again } from '../load/again';
 import { getView } from '../server/group';
 import { fetchLog } from '../server/manage';
 import { useGame } from '../store/store';
 import { toast } from '../ui/toast';
+
+const makePart = again(() => import('../download/make'), 'saveData');
 
 /** Taking the game home, as a spreadsheet or as JSON: for everyone, what is open to them. */
 export function DownloadPage() {
@@ -17,7 +20,7 @@ export function DownloadPage() {
     const role = members.find((m) => m.id === view?.me)?.role ?? 'member';
     try {
       const [{ saveData }, log] = await Promise.all([
-        import('../download/make'),
+        makePart(),
         can(role, 'audit.read') ? fetchLog() : undefined,
       ]);
       saveData(kind, s, t, log, (id) => members.find((m) => m.id === id)?.name ?? null);

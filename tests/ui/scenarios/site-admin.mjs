@@ -140,3 +140,23 @@ await scenario(async () => {
   await done(later);
   await done(p);
 });
+// The network drops while the page's code is on its way.
+await scenario(async () => {
+  const admin = await person('site-admin');
+  await makeAdmin(admin);
+  const p = await visit({ who: admin, path: 'account' });
+  let down = true;
+  await p.route(/\/assets\/AdminPage-[^/]*\.js/, (route) =>
+    down ? route.abort() : route.continue(),
+  );
+  await p.click('[data-go="account/admin"]');
+  await p.waitForSelector('main.failed');
+  down = false;
+  p.errors.length = 0; // The failure is told, as it should be.
+  await p.click('main.failed button');
+  await p.click('#account');
+  await p.click('[data-go="account/admin"]');
+  await p.waitForSelector('#findPerson');
+  check('a page whose code did not come opens on the next try, with no refresh', true);
+  await done(p);
+});

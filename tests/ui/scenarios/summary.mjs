@@ -10,7 +10,7 @@ import {
   marksFor,
   nudgeFor,
 } from '../../fixtures.mjs';
-import { ME, check, devices, done, scenario, settled } from '../harness.mjs';
+import { ME, check, devices, done, scenario, settled, sheet } from '../harness.mjs';
 import { as, cardOf, open } from '../server.mjs';
 
 const isMarked = (g, id) => cardOf(g, ME).find((c) => c.id === id).at !== null;
@@ -80,6 +80,27 @@ await scenario(async () => {
     !(await p.isVisible('#prophets')) &&
       !(await p.isVisible('#reveal')) &&
       !(await p.isVisible('#journal')),
+  );
+  await done(p);
+});
+// The network drops while the code that draws the picture is on its way: it is asked for afresh.
+await scenario(async () => {
+  const p = await open('entry', { ctx: { viewport: { width: 1280, height: 800 } } });
+  const asked = [];
+  await p.route(/\/assets\/make-[^/]*\.js/, (route) => {
+    asked.push(new URL(route.request().url()).search);
+    return asked.length < 4 ? route.abort() : route.continue();
+  });
+  await sheet(p, 'download');
+  const press = () => p.click('[data-set="json"]');
+  await press();
+  await p.waitForSelector('#toast.show');
+  check('code that did not come is asked for once more, and it says so', asked.length === 2, asked);
+  const [file] = await Promise.all([p.waitForEvent('download'), press()]);
+  check(
+    '…and comes on a later press, with no refresh',
+    file.suggestedFilename().endsWith('.json') && asked.at(-1) !== '',
+    asked,
   );
   await done(p);
 });
