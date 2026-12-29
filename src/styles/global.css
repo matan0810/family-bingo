@@ -269,7 +269,11 @@ textarea:focus {
 .failed {
   padding-top: 40px;
 }
-/* What shows until the code has arrived (index.html). */
+/* What shows until the code has arrived (index.html). The site's typeface is not asked for yet: it would
+   take the line before the code. */
+body:has(.splash) {
+  font-family: sans-serif;
+}
 .splash {
   display: block;
   width: 96px;

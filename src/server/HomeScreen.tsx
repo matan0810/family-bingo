@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/context';
 import { useRoute } from '../router/route';
+import { again } from '../load/again';
+import { lateDialog } from '../load/LateDialog';
 import { Loading } from '../screens/Waiting';
 import { fetchGroups, savedGroups } from './account';
-import { AccountDialog } from './AccountDialog';
 import { GameMap } from './GameMap';
 import { refusalText } from './group';
 import { NewGroup } from './NewGroup';
 import { NoGroups } from './NoGroups';
+
+const account = again(() => import('./AccountDialog'), 'AccountDialog');
+const AccountDialog = lateDialog(async () => (await account()).AccountDialog);
 
 /** My games, and opening a new one. */
 export function HomeScreen() {

@@ -8,6 +8,15 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Changed
+
+- The first visit opens faster on a slow connection: the settings, the account and the other language are
+  downloaded after the first screen, and so is the typeface. They are kept for use with no reception.
+
+### Fixed
+
+- A tap anywhere on a game on the home screen opens it, not only on its button.
+
 ## [0.11.0] - 2026-12-29
 
 ### Added

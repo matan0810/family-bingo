@@ -1,3 +1,4 @@
+import './passport.css';
 import { useState } from 'react';
 import type { GroupSummary } from '../../shared/view';
 import { useI18n } from '../i18n/context';

@@ -1,6 +1,7 @@
-import { STRINGS, type Strings } from './strings';
+import { he } from './he';
+import type { Strings } from './strings';
 
-let current: Strings = STRINGS.he;
+let current: Strings = he;
 
 /** The strings of the language on screen, for actions outside React (toasts, questions). */
 export const strings = () => current;

@@ -125,11 +125,37 @@ function brandMeta(): Plugin {
   };
 }
 
+/**
+ * Names the files that come after the first screen (the windows, the other language), for the
+ * service worker to keep with the rest (public/sw.js), so that they open with no reception.
+ * Browsers know no such `rel` and fetch nothing by it. The admin's page is not for everyone.
+ */
+function lateFiles(): Plugin {
+  return {
+    name: 'late-files',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (_, { bundle }) => {
+        const late = Object.values(bundle ?? {}).flatMap((file) =>
+          file.type === 'chunk' && !file.isEntry && file.name !== 'AdminPage'
+            ? [file.fileName, ...(file.viteMetadata?.importedCss ?? [])]
+            : [],
+        );
+        return late.map((file) => ({
+          tag: 'link',
+          attrs: { rel: 'late', href: `${BASE}${file}` },
+          injectTo: 'head' as const,
+        }));
+      },
+    },
+  };
+}
+
 // GitHub Pages serves a project site at /<repository>/; package.json's name is the repository.
 const BASE = `/${name}/`;
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), themeInit(), securityMeta(), brandMeta()],
+  plugins: [react(), themeInit(), securityMeta(), brandMeta(), lateFiles()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __API_ORIGIN__: JSON.stringify(API_ORIGIN),
@@ -140,7 +166,11 @@ export default defineConfig(({ mode }) => ({
     outDir: mode === 'api' ? 'dist-api' : 'dist',
     // Fonts and pictures stay files: the page's policy allows no data: fonts.
     assetsInlineLimit: 0,
-    // One file, on purpose: the first screen needs all of it (scripts/size.ts).
+    // The first screen's code is one file, though later ones share parts of it: it packs better, and is
+    // one request. What is not of it comes after (src/load/).
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'first', tags: ['$initial'] }] } },
+    },
     chunkSizeWarningLimit: 800,
   },
   test: { environment: 'node' },

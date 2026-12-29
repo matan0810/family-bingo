@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { defaultLanguage, STRINGS } from './strings';
+import { en } from './en';
+import { he } from './he';
+import { defaultLanguage } from './strings';
 
 function shape(value: unknown): unknown {
   if (typeof value === 'function') return 'function';
@@ -10,7 +12,7 @@ function shape(value: unknown): unknown {
 
 describe('strings', () => {
   it('English has exactly the keys Hebrew has, of the same kind', () => {
-    expect(shape(STRINGS.en)).toEqual(shape(STRINGS.he));
+    expect(shape(en)).toEqual(shape(he));
   });
 
   it('no text is left empty', () => {
@@ -20,8 +22,7 @@ describe('strings', () => {
         : typeof v === 'object' && v
           ? Object.values(v).flatMap(walk)
           : [];
-    for (const lang of [STRINGS.he, STRINGS.en])
-      expect(walk(lang).every((s) => s.trim())).toBe(true);
+    for (const lang of [he, en]) expect(walk(lang).every((s) => s.trim())).toBe(true);
   });
 
   it('picks Hebrew for Hebrew browsers and Israeli clocks', () => {

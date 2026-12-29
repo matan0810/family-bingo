@@ -1,11 +1,9 @@
-import { en } from './en';
-import { he } from './he';
+import type { he } from './he';
 
 export const LANGUAGES = ['he', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];
 export type Strings = typeof he;
 
-export const STRINGS: Record<Language, Strings> = { he, en };
 /** Each language by its own name, for whoever cannot read the current one. */
 export const LANGUAGE_NAMES: Record<Language, string> = { he: 'עברית', en: 'English' };
 

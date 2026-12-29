@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AuditEntry } from '../../shared/audit';
-import { STRINGS } from '../i18n/strings';
+import { en } from '../i18n/en';
+import { he } from '../i18n/he';
 import { START, UNTOLD, type State } from '../store/store';
 import { gameData } from './data';
 import { fileName } from './fileName';
@@ -83,7 +84,7 @@ describe('what may be taken home', () => {
   it('names people in the log, also those who are gone', () => {
     const log: AuditEntry[] = [{ at: 0, actor: 'x', action: 'member.add', subject: 'gone' }];
     const data = gameData(ended, 'Trip', NOW, log, (id) => (id === 'x' ? 'Ada' : null));
-    const t = STRINGS.en;
+    const t = en;
     expect(sheetsOf(data, t).at(-1)?.rows).toEqual([
       [new Date(0), 'Ada', t.group.logged['member.add'](t.group.former)],
     ]);
@@ -107,7 +108,7 @@ function unzip(bytes: Uint8Array): Map<string, string> {
 
 describe('the spreadsheet', () => {
   it('has a sheet for each table that has something in it, in each language', () => {
-    for (const t of Object.values(STRINGS)) {
+    for (const t of [he, en]) {
       const sheets = sheetsOf(gameData(ended, 'Trip', NOW), t);
       expect(sheets.map((s) => s.name)).toEqual([
         t.sheets.results,

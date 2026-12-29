@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
-import { STRINGS, type Language, type Strings } from './strings';
+import { he } from './he';
+import type { Language, Strings } from './strings';
 
 export interface I18n {
   language: Language;
@@ -9,7 +10,7 @@ export interface I18n {
 
 export const I18nContext = createContext<I18n>({
   language: 'he',
-  t: STRINGS.he,
+  t: he,
   setLanguage: () => undefined,
 });
 

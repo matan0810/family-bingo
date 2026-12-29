@@ -53,6 +53,7 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 | `src/game/`                                             | How times and places are written                                                        |
 | `src/store/`                                            | The state, its selectors, what the players do                                           |
 | `src/server/`                                           | What keeps the game: the account, the groups, the talk with the server                  |
+| `src/load/`                                             | What is downloaded after the first screen, and asked for again if it did not come       |
 | `src/i18n/`, `src/styles/`, `src/theme/`, `src/router/` | Texts, styles, light and dark, addresses                                                |
 | `public/`                                               | The service worker, the icons, the link card, the manifest                              |
 | `scripts/`                                              | Version bump, CHANGELOG, releases, uptime, the daily check, size, brand                 |

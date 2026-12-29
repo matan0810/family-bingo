@@ -85,6 +85,13 @@ export async function settled(page) {
 /** The game's first screen stands. */
 export async function ready(page) {
   await page.waitForSelector('#app:not([data-stage="load"])');
+  // The windows' code comes after the first screen (src/load/LateDialog.tsx).
+  await page.waitForFunction(() =>
+    [
+      ['gear', 'setDlg'],
+      ['account', 'accountDlg'],
+    ].every(([button, id]) => !document.getElementById(button) || document.getElementById(id)),
+  );
   await settled(page);
 }
 

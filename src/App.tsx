@@ -14,12 +14,16 @@ import { BoardDialog } from './sheets/BoardDialog';
 import { CellDialog } from './sheets/CellDialog';
 import { HowDialog } from './sheets/HowDialog';
 import { MeDialog } from './sheets/MeDialog';
-import { SettingsSheet } from './sheets/SettingsSheet';
+import { again } from './load/again';
+import { lateDialog } from './load/LateDialog';
 import { WordingDialog } from './sheets/WordingDialog';
 import { useView } from './server/group';
 import { WriteDialog } from './sheets/WriteDialog';
 import { colorOf, titleOf } from './store/select';
 import { useGame } from './store/store';
+
+const settings = again(() => import('./sheets/SettingsSheet'), 'SettingsSheet');
+const SettingsSheet = lateDialog(async () => (await settings()).SettingsSheet);
 
 /** The screens with a title of their own, big, in place of the header. */
 const BARE = new Set<string>(['signin', 'signed', 'join']);

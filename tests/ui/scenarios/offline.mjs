@@ -63,5 +63,35 @@ await scenario(async () => {
       return document.fonts.check('16px Rubik', 'א');
     }),
   );
+  await p.click('#gear');
+  await p.waitForSelector('#menu');
+  check('…and its settings', true);
+  await p.goto(`${SITE}#/account`);
+  await p.click('[data-pick="language"] [data-value="en"]');
+  await p.waitForSelector('html[lang="en"]');
+  check('…and the other language', (await p.getAttribute('html', 'dir')) === 'ltr');
+  await done(p);
+});
+// The network drops after the first screen, before the windows' code.
+await scenario(async () => {
+  const g = await game({ status: 'play' });
+  const p = await newPage();
+  let down = true;
+  await p.route(/\/assets\/SettingsSheet-[^/]*\.js/, (route) =>
+    down ? route.abort() : route.continue(),
+  );
+  const { token, name } = g.who[ME];
+  await save(p, {
+    'family-bingo:account': JSON.stringify({ token, name }),
+    'family-bingo:group': g.id,
+  });
+  await p.goto(`${SITE}#/game`);
+  await p.click('#gear');
+  await p.waitForSelector('#toast.show');
+  check('settings that did not come say so, and the game stays', await p.isVisible('.cell'));
+  down = false;
+  await p.click('#gear');
+  await p.waitForSelector('#menu');
+  check('…and open on the next try', true);
   await done(p);
 });

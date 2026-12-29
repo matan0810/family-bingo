@@ -1,0 +1,102 @@
+/* my trips, and a stamp for each that ended; loaded with the account */
+.passport {
+  margin: 4px 0 14px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #ffd166, #ff9f6b);
+  color: #1c1836;
+}
+.passport h3 {
+  margin: 0;
+  font: 400 21px var(--display);
+}
+.passport p {
+  margin: 8px 0 0;
+}
+.passport dl {
+  display: flex;
+  margin: 8px 0 0;
+}
+.passport dl > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  text-align: center;
+}
+.passport dl > div + div {
+  border-inline-start: 2px solid rgb(28 24 54 / 18%);
+}
+.passport dd {
+  margin: 0;
+  font: 400 28px/1.1 var(--display);
+}
+.passport dt {
+  font-size: 14px;
+}
+/* the page with a stamp for each trip that ended; sizes inside a stamp are parts of its own */
+.paper {
+  margin: 14px -16px -14px;
+  padding: 20px 8px;
+  border-radius: 0 0 22px 22px;
+  background: #fdf6e6 url('../styles/paper.svg?no-inline') center top;
+  text-align: center;
+}
+.stamps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 8px;
+  margin: 0;
+  padding: 0;
+}
+.stamps li {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  place-content: center;
+  align-items: center;
+  gap: 1cqi;
+  width: min(152px, 48%);
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--c);
+  filter: url('#worn');
+  rotate: var(--tilt);
+  animation: none;
+}
+.stamps li:only-child {
+  width: 196px;
+}
+.stamps svg {
+  position: absolute;
+  inset: 0;
+}
+.stamps li > :not(svg) {
+  max-width: 60cqi;
+  text-align: center;
+}
+.stamps i {
+  font-style: normal;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.stamps b {
+  font: 400 1em/1.1 var(--display);
+  overflow-wrap: anywhere;
+}
+.stamps li > span {
+  font-size: 7.8cqi;
+  font-weight: 700;
+}
+.paper button {
+  margin-top: 12px;
+  background: none;
+  box-shadow: none;
+  color: #1c1836;
+  text-decoration: underline;
+}
