@@ -74,15 +74,23 @@
   .welcome:has(.mini) > * {
     grid-column: 1;
   }
-  .welcome > .mini {
+  .welcome > :is(.mini, .live) {
     grid-area: 1 / 2 / -1 / 3;
     align-self: center;
+  }
+  .live {
+    --cell: 112px;
+  }
+  .welcome .mini {
     grid-template-columns: repeat(3, 112px);
     gap: 14px;
     padding: 20px;
     border-radius: 40px;
   }
-  .mini span:not(.yay) {
+  .live button {
+    border-radius: 26px;
+  }
+  .welcome > .mini span:not(.yay) {
     height: 112px;
     font-size: 52px;
     border-radius: 26px;

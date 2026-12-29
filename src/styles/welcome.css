@@ -65,6 +65,72 @@
   transform: rotate(-10deg);
   animation: yay 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 2.3s both;
 }
+/* the same card, to play with */
+.live {
+  --cell: clamp(62px, min(19vw, 10.5vh), 84px);
+  display: grid;
+  justify-items: center;
+}
+.live .mini {
+  grid-template-columns: repeat(3, var(--cell));
+  margin-bottom: 6px;
+  transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.live .mini:active {
+  transform: rotate(-3deg);
+}
+.live .cheers {
+  animation: cheer 0.7s;
+}
+.live button {
+  height: var(--cell);
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--ink) 6%, var(--card));
+  touch-action: manipulation;
+  transition:
+    background 0.2s,
+    transform 0.3s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+.live button[aria-pressed='true'] {
+  background: var(--sun);
+  transform: scale(1.07) rotate(-4deg);
+}
+.live button span {
+  height: auto;
+  background: none;
+  font-size: calc(var(--cell) * 0.45);
+  line-height: 1.2;
+}
+.live button[aria-pressed='true'] span {
+  animation: hop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.live .beckon {
+  animation: hint 1.3s ease-in-out 1s infinite;
+}
+.live .line {
+  animation: win 0.6s calc(var(--k) * 0.04s) cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.live .yay {
+  pointer-events: none;
+  animation: none;
+}
+.live .yay:empty {
+  display: none;
+}
+.live .cheers .yay {
+  animation: yay 0.45s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+.try {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  font-weight: 600;
+}
 .wtitle {
   max-width: 100%;
   white-space: normal;
@@ -113,6 +179,30 @@
   to {
     background: var(--sun);
     transform: scale(1.08) rotate(-4deg);
+  }
+}
+@keyframes hop {
+  40% {
+    transform: translateY(-32%) scale(1.35) rotate(12deg);
+  }
+}
+@keyframes hint {
+  50% {
+    transform: scale(1.09);
+    background: color-mix(in srgb, var(--sun) 45%, var(--card));
+  }
+}
+@keyframes win {
+  50% {
+    transform: scale(1.22) rotate(8deg);
+  }
+}
+@keyframes cheer {
+  30% {
+    transform: rotate(4deg) scale(1.05);
+  }
+  60% {
+    transform: rotate(-9deg);
   }
 }
 @keyframes yay {

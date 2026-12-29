@@ -27,6 +27,7 @@ export const en: Strings = {
   errorHome: 'To the first screen',
 
   bingoShout: 'Bingo!',
+  bingoTry: 'Try it: tap a cell',
   welcomeGuess: 'Guess what will happen on the trip 🔮',
   welcomeMark: 'and mark it when it does ✅',
   chooseEmoji: 'Choose an emoji',

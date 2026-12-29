@@ -46,7 +46,9 @@ The admin can move backwards with a confirmation each time: rate → entry, entr
 
 ## 4. Addresses
 
-`#/` is the home screen: my games, or a welcome when there are none. Over it open `#/new` (a new
+`#/` is the home screen: my games, or a welcome when there are none. Before signing in, its
+card is there to play with (`src/server/LiveCard.tsx`): one cell is marked, the middle one beckons, three in
+a line are a bingo, and then another card comes; nothing of it is kept or sent. Over it open `#/new` (a new
 game), `#/passport` (my trips; `#/passport/stamps` at the last stamp, `#/passport/design` for its look), `#/account` (the settings at home: the look, the language, installing, the account; over it `#/account/how`, `#/account/emoji`, `#/account/report` and `#/account/admin`) and `#/game`, the game last
 entered. Over the game open `#/how` (how to play), `#/me` (my emoji and leaving) and `#/settings`, with a page for each thing under it (`PAGES`,
 `router/route.ts`) and `#/settings/how`. The

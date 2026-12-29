@@ -36,6 +36,7 @@ export const he = {
 
   // Entering
   bingoShout: 'בינגו!',
+  bingoTry: 'נסו: לוחצים על משבצת',
   welcomeGuess: 'מנחשים מה יקרה בטיול 🔮',
   welcomeMark: 'ומסמנים כשזה קורה ✅',
   chooseEmoji: 'בחירת אימוג׳י',

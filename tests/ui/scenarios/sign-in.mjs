@@ -22,6 +22,31 @@ console.log('— signing in, groups, the invite');
 await scenario(async () => {
   const p = await visit();
   await checkStage('a new visitor is asked to sign in', p, 'signin');
+  const cell = (k) => p.locator('.live button').nth(k);
+  const middle = () => p.evaluate(() => document.querySelectorAll('.live button')[4].offsetTop);
+  const beckoning = await middle();
+  await cell(1).click();
+  check('the cell that beckons is in its place', (await middle()) === beckoning);
+  check('a tap marks a cell of the card', (await cell(1).getAttribute('aria-pressed')) === 'true');
+  await cell(1).click();
+  check('…and another takes it off', (await cell(1).getAttribute('aria-pressed')) === 'false');
+  await cell(4).click();
+  check('two in a line are no bingo yet', (await p.innerText('.live .yay')) === '');
+  const width = () => p.evaluate(() => document.querySelector('.live .mini').offsetWidth);
+  const before = await width();
+  await cell(8).click();
+  await p.waitForSelector('.live .cheers .yay');
+  check('three in a line are a bingo', true);
+  check('…and the card keeps its shape', (await width()) === before);
+  check(
+    '…with nothing past the sides',
+    await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+  );
+  await p.waitForSelector('.live .mini:not(.cheers)');
+  check(
+    '…and then another card comes, with nothing marked',
+    (await p.locator('.live [aria-pressed="true"]').count()) === 0,
+  );
   await signIn(p, 'cancels');
   await checkStage('a sign-in that was cancelled says so', p, 'signed');
   await p.waitForSelector('[role="alert"]');

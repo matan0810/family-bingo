@@ -1,6 +1,6 @@
-import { MiniCard } from '../components/MiniCard';
 import { useI18n } from '../i18n/context';
 import { open } from '../router/route';
+import { LiveCard } from './LiveCard';
 import { PrivacyLink } from './PrivacyLink';
 import { SignInButton } from './SignInButton';
 
@@ -9,7 +9,7 @@ export function SignInScreen() {
   const { t } = useI18n();
   return (
     <section className="welcome">
-      <MiniCard />
+      <LiveCard />
       <h1 className="wtitle">{t.brand}</h1>
       <p className="wsub">
         {t.welcomeGuess}

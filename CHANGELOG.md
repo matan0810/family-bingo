@@ -10,6 +10,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ### Added
 
+- The card on the first screen can be played: a tap marks a cell, three in a line are a bingo with confetti, and
+  another card comes.
 - My passport is a real little book: a leather cover with foil that opens, a page with my picture and numbers, and pages of
   stamps to turn. On a computer two pages lie side by side, and in the dark look it is night on them.
 - Each player designs their own passport: cover, foil, emblem and the land on its pages, or "🎲 Surprise me".
