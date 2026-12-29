@@ -36,7 +36,7 @@ export function IdentityPage({ name, emoji, sums, ...page }: Props) {
       <div className="mine-page" id="passport">
         <p className="heading">
           <b>{t.brand}</b>
-          <span>{t.passport.onCover.word}</span>
+          <span>{t.passport.ofGame}</span>
         </p>
         <div className="photo" aria-hidden="true">
           <svg viewBox="0 0 122 154">
@@ -73,7 +73,6 @@ export function IdentityPage({ name, emoji, sums, ...page }: Props) {
             </div>
           ))}
         </dl>
-        <p className="valid">{t.passport.valid}</p>
       </div>
       <p className="code" aria-hidden="true">
         {code('BINGO', 'ON<THE<ROAD')}

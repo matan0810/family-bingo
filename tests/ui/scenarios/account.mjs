@@ -47,7 +47,6 @@ await scenario(async () => {
     await sums(p),
   );
   check('…and my name', (await p.textContent('#passport')).includes(ME));
-  check('…and that it is a game’s passport', await p.isVisible('#passport .valid'));
   await p.click('[data-act="after"]');
   const [stamp, ...more] = await stampsOf(p);
   check(

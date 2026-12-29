@@ -353,13 +353,6 @@
   font-size: 2.8em;
   line-height: 1.05;
 }
-/* no real document: said as a passport would say it */
-.mine-page .valid {
-  margin-top: 0.9em;
-  font-size: max(1.2em, 11px);
-  font-weight: 600;
-  text-align: center;
-}
 .code {
   position: absolute;
   inset: auto 0 0;

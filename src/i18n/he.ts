@@ -296,8 +296,8 @@ export const he = {
       word: 'דרכון',
       wordToo: 'PASSPORT',
     },
-    /** So that nobody takes it for a real one, in the words of the game. */
-    valid: 'דרכון משחק · תקף לטיולים משפחתיים בלבד',
+    /** On the page of its owner, so that nobody takes it for a real one. */
+    ofGame: 'דרכון משחק',
     open: 'פתיחת הדרכון',
     before: 'העמוד הקודם',
     after: 'העמוד הבא',
