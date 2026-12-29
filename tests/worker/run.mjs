@@ -69,7 +69,10 @@ async function seed() {
     file,
     rows
       .map(
-        ({ user, hash }) => `INSERT INTO users VALUES ('${user}', ${now}, ${now});
+        ({
+          user,
+          hash,
+        }) => `INSERT INTO users (id, created_at, last_seen_at) VALUES ('${user}', ${now}, ${now});
 INSERT INTO sessions VALUES ('${hash}', '${user}', ${now}, ${now + 3_600_000});`,
       )
       .join('\n'),

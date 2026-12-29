@@ -12,6 +12,7 @@ import { NextStep } from './NextStep';
 const LOOK: Readonly<Record<Page, readonly [icon: string, color: string]>> = {
   people: ['👥', '#4c9be8'],
   name: ['✏️', '#ffb703'],
+  stamp: ['💮', '#ff4d6d'],
   pool: ['📊', '#22c55e'],
   cards: ['🎲', '#a78bfa'],
   'new-card': ['🎲', '#a78bfa'],

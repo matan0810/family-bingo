@@ -1,4 +1,5 @@
 /** The owner's and the admins' actions on the group. Each asks first where it matters. */
+import type { StampDesign } from '../../shared/game/stamps';
 import type { MemberView } from '../../shared/view';
 import { strings } from '../i18n/current';
 import { ask } from '../ui/ask';
@@ -9,6 +10,7 @@ import { getView, send } from './group';
 import { readLog } from './read';
 
 export const setTitle = (title: string) => send('POST', '/title', { title });
+export const setStamp = (stamp: StampDesign) => send('POST', '/stamp', stamp);
 export const setSymbols = (symbols: readonly string[]) => send('POST', '/symbols', { symbols });
 export const addName = (name: string) => send('POST', '/names', { name });
 

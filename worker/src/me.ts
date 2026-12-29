@@ -1,15 +1,34 @@
 import { accountCode } from '../../shared/account';
+import { PASSPORTS } from '../../shared/passport';
+import { readPassport } from '../../shared/requests';
 import { isAdmin } from './admins';
 import type { Env } from './env';
-import { done, json, refuse } from './http';
+import { done, json, readBody, refuse } from './http';
+import { limited } from './rate';
 import { forgetReporter } from './reports';
 import { userOf } from './session';
 import { first, type Sql, type Statement, type Value } from './sql';
 
-/** GET /me: the account's code, which names it to the owner, and whether it is an admin. */
+/** GET /me: the account's code, which names it to the owner, whether it is an admin, and its passport's look. */
 export async function readMe(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
-  return json({ code: accountCode(user), admin: isAdmin(env, user) });
+  const row = await first(env.DB.prepare('SELECT passport FROM users WHERE id = ?1').bind(user));
+  return json({
+    code: accountCode(user),
+    admin: isAdmin(env, user),
+    passport: PASSPORTS.of(row?.passport, user),
+  });
+}
+
+/** POST /me/passport {cover, foil, emblem, scene}: how my passport looks, on every device. */
+export async function setPassport(request: Request, env: Env): Promise<Response> {
+  const user = await userOf(request, env);
+  await limited(env, 'WRITE_LIMITER', user);
+  const design = await readBody(request, readPassport);
+  await env.DB.prepare('UPDATE users SET passport = ?1 WHERE id = ?2')
+    .bind(PASSPORTS.write(design), user)
+    .run();
+  return done();
 }
 
 /**

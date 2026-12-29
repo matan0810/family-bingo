@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { PER_MINUTE } from '../../shared/limits';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SIGN_IN_CODE } from '../../shared/account';
+import { PASSPORTS } from '../../shared/passport';
 import { hmac, sha256 } from '../../shared/hash';
 import { CODE_MS } from '../src/session';
 import { account, call, env } from './client';
@@ -209,6 +210,27 @@ describe('an account', () => {
     const { token } = await account();
     env.DB.raw.prepare('UPDATE sessions SET expires_at = ?').run(Date.now() - 1);
     expect((await call('GET', '/me', { token })).status).toBe(401);
+  });
+
+  it('keeps how its passport looks, for every device of it and for nobody else', async () => {
+    const [{ token }, onPhone, other] = [
+      await session(),
+      await session(),
+      await session({ sub: '9' }),
+    ];
+    const look = async (who: string) =>
+      (await (await call('GET', '/me', { token: who })).json()) as { passport: unknown };
+    const [before, others] = [(await look(token)).passport, (await look(other.token)).passport];
+    expect((await look(onPhone.token)).passport).toEqual(before);
+    const design = PASSPORTS.of('ivory holo dice desert', '');
+    const choose = (body: unknown, who?: string) =>
+      call('POST', '/me/passport', { body, ...(who && { token: who }) });
+    expect((await choose(design, token)).status).toBe(204);
+    expect((await look(onPhone.token)).passport).toEqual(design);
+    expect((await look(other.token)).passport).toEqual(others);
+    expect((await choose(design)).status).toBe(401);
+    for (const bad of [{}, { ...design, foil: 'tin' }, { ...design, user: 'x' }])
+      expect((await choose(bad, token)).status).toBe(400);
   });
 
   it('signs out: the session reads nothing, and the account stays', async () => {

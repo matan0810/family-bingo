@@ -1,0 +1,65 @@
+/* The stamping: the wooden stamp comes down, the page takes the blow, and the stamp is there. */
+.stamps .print {
+  position: absolute;
+  inset: 9em 3.5em auto;
+  rotate: var(--tilt);
+  mix-blend-mode: multiply;
+  animation: print 0.25s 1.15s ease-out backwards;
+}
+[data-dark] .stamps .print {
+  mix-blend-mode: screen;
+  filter: brightness(1.9) saturate(0.85);
+}
+@keyframes print {
+  from {
+    opacity: 0;
+  }
+}
+.wooden {
+  position: absolute;
+  inset: -4em 6em auto;
+  width: 22em;
+  filter: drop-shadow(2em 4em 1em rgb(0 0 0 / 45%));
+  transform: translateY(-190%) rotate(-24deg);
+  animation: press 2.1s 0.3s ease-in-out backwards;
+}
+@keyframes press {
+  0% {
+    transform: translateY(-190%) rotate(-24deg);
+  }
+  30% {
+    transform: translateY(-22%) rotate(-14deg);
+  }
+  41%,
+  56% {
+    transform: translateY(24%) rotate(0deg);
+  }
+  100% {
+    transform: translateY(-190%) rotate(18deg);
+  }
+}
+/* The stamp comes from above the title, which stays over it. */
+#stamping > .dlg-head {
+  z-index: 1;
+}
+#stamping > .dlg {
+  margin-top: -76px;
+  padding-top: 76px;
+}
+#stamping .book {
+  --w: min(100vw - 40px, (100dvh - 250px) * 0.68, 420px);
+
+  animation: blow 0.35s 1.12s ease-out;
+}
+@keyframes blow {
+  30% {
+    transform: scale(0.97) rotate(-0.8deg);
+  }
+}
+#stamping .stamped {
+  margin: 0;
+  padding: 0 18px;
+  font: 400 27px/1.2 var(--display);
+  text-align: center;
+  animation: print 0.4s 1.6s ease-out backwards;
+}

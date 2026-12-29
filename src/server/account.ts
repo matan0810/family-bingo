@@ -12,6 +12,7 @@ import { call, type Answer } from './api';
 import { getView, goHome, leaveGroup, openGroup, refusalText } from './group';
 import { saveFirstLook, takeFirstLook } from './firstLook';
 import { parseInvite, saveJoining, type Invite } from './invites';
+import { forgetPassport } from '../passport/design';
 import { readGroups, readInviteView } from './read';
 import { saveAccount } from './session';
 
@@ -137,5 +138,6 @@ export function forgetAccount() {
   writeSaved(SAVED.view, null);
   writeSaved(SAVED.groups, null);
   writeSaved(SAVED.uncovered, null);
+  forgetPassport();
   saveFirstLook(null);
 }

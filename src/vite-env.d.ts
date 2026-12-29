@@ -20,6 +20,9 @@ declare module 'react' {
     /** Where a cell is held (hooks/hold.ts). */
     '--x'?: string | undefined;
     '--y'?: string | undefined;
+    /** A passport's leather, and how far along its book a page is. */
+    '--leather'?: string;
+    '--along'?: number;
     /** How far a card is dragged, and how far and how long a player drives. */
     '--pull'?: number;
     '--to'?: number;

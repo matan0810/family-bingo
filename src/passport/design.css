@@ -1,0 +1,111 @@
+/* Choosing a look, of a passport or of a game's stamp: how it comes out, and a row for each thing. */
+.shown {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 236px;
+  margin: 0 0 6px;
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--desk, #2b2650);
+}
+.shown .art {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: auto;
+}
+.shown .cover {
+  z-index: 1;
+  width: auto;
+  height: 212px;
+  filter: drop-shadow(0 10px 10px rgb(0 0 0 / 45%));
+}
+.shown > .stamp {
+  z-index: 1;
+  width: 218px;
+  rotate: -7deg;
+  mix-blend-mode: multiply;
+}
+[data-dark] .shown > .stamp {
+  mix-blend-mode: screen;
+  filter: brightness(1.9) saturate(0.85);
+}
+.picks .label {
+  margin: 10px 0 2px;
+}
+.picks > div {
+  display: flex;
+  gap: 9px;
+  margin-inline: -18px;
+  padding: 4px 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.picks button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 15px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 6%, var(--card));
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 22px;
+}
+.picks button:active {
+  transform: none;
+}
+.picks button[aria-pressed='true'] {
+  outline: 3px solid var(--hot);
+  outline-offset: -1px;
+}
+.picks svg {
+  width: 40px;
+  height: 40px;
+}
+.picks .art {
+  align-self: end;
+  width: 76px;
+  height: auto;
+}
+[data-picks='scene'] button {
+  width: 76px;
+  height: 64px;
+}
+.picks .dot {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
+}
+@media (min-width: 900px) {
+  .sheet:has(.designing) {
+    width: min(880px, calc(100% - 48px));
+  }
+  .designing {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .shown {
+    height: 430px;
+  }
+  .shown .cover {
+    height: 380px;
+  }
+  .shown > .stamp {
+    width: 330px;
+  }
+  .picks > div {
+    flex-wrap: wrap;
+    margin-inline: -4px;
+    padding-inline: 4px;
+  }
+}

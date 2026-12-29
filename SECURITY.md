@@ -22,6 +22,7 @@ Signing out removes these:
 | `family-bingo:groups`    | My games as the home screen showed them last, for no reception          |
 | `family-bingo:uncovered` | Of each group, when the game whose results were uncovered here began    |
 | `family-bingo:emoji`     | The default emoji, once chosen                                          |
+| `family-bingo:passport`  | How my passport looks, as the server told it last                       |
 | `family-bingo:joining`   | An invite opened here and not answered yet (stays until it is answered) |
 
 A prediction typed and not saved yet is kept in that tab alone (`sessionStorage`, `family-bingo:draft:<member>`),
@@ -34,11 +35,12 @@ What versions before the server left, the copy of the first game among it, is de
 
 The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables, and what each holds, are in `worker/migrations/`.
 
-- **Of a person:** a keyed hash of Google's id, and when they were last here. No email, no Google name.
+- **Of a person:** a keyed hash of Google's id, when they were last here, and the look of their passport once
+  chosen (four choices out of closed lists). No email, no Google name.
   In a group: the name they typed, their emoji, their role, and what they wrote, rated and marked.
 - **Of a session:** the keyed hash of its token, for a year. An internet address is not kept at all:
   Cloudflare's rate limiters are handed its keyed hash, and count it in memory for a minute.
-- **Of a group:** its invite, as a keyed hash and sealed, its game, its past games, and a log of who did what
+- **Of a group:** its invite, as a keyed hash and sealed, its game, the look of its stamp, its past games, and a log of who did what
   (never a prediction's words), for a year.
 - **Of someone put aside in a group:** the same as before, and when it was, for a year (`DESIGN.md`, section 6).
 - **Of the site:** the admin's message to everyone, until its time is over; and the server's own failures: the

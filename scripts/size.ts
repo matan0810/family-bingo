@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 // sets its own: what it measures once its first screens stand, and a tenth more. KB of 1,000
 // bytes, as Vite prints them. The code that comes after the first screen makes nobody wait, and packs
 // a little worse in files of its own, so all of it has more room.
-const LIMITS = { firstJs: 120, firstCss: 12, firstFont: 0, allJs: 145 };
+const LIMITS = { firstJs: 120, firstCss: 12, firstFont: 0, allJs: 165 };
 
 const dist = new URL('../dist/', import.meta.url);
 const page = readFileSync(new URL('index.html', dist), 'utf8');

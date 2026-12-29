@@ -10,8 +10,10 @@ import {
   type Tuning,
 } from './game/config.ts';
 import { MAX_SYMBOLS, SYMBOLS } from './game/symbols.ts';
+import { STAMPS } from './game/stamps.ts';
 import { ID } from './ids.ts';
 import { LIMITS } from './limits.ts';
+import { PASSPORTS } from './passport.ts';
 import { reportFields, type Report } from './reports.ts';
 import { MESSAGE_DAYS } from './site.ts';
 
@@ -49,6 +51,8 @@ export const readCreateGroup = shape<{ title: string; name: string; symbols?: st
   { symbols },
 );
 export const readSymbols = shape<{ symbols: string[] }>({ symbols }, {});
+export const readStamp = STAMPS.read;
+export const readPassport = PASSPORTS.read;
 export const readTitle = shape<{ title: string }>({ title }, {});
 /** `claim`: the name is in the group already, held by nobody, and the joiner says it is theirs. */
 export const readJoin = shape<{ name: string; claim: boolean }>({ name, claim: bool }, {});

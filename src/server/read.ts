@@ -4,8 +4,10 @@ import { isAudit, type AuditEntry } from '../../shared/audit';
 import { ROLES } from '../../shared/capabilities';
 import { bool, isRecord, list, num, shape, str, type Read, oneOf } from '../../shared/check';
 import { CEREMONIES, STATUSES, WINS } from '../../shared/game/config';
+import { STAMPS, type StampDesign } from '../../shared/game/stamps';
 import { MAX_SYMBOLS } from '../../shared/game/symbols';
 import { ID } from '../../shared/ids';
+import { PASSPORTS, type PassportDesign } from '../../shared/passport';
 import type {
   GroupSummary,
   GroupView,
@@ -22,6 +24,8 @@ const OPEN = { open: true };
 const id = str({ max: 22, pattern: ID });
 const text = str({ max: 1000 });
 const symbols = list(text, { max: MAX_SYMBOLS });
+/** A look this version of the site does not know is no reason to refuse the rest. */
+const stamp: Read<StampDesign> = (value) => STAMPS.of(value, '');
 const count = num({ min: 0, int: true });
 const time = num({ min: 0, max: 1e14 });
 const yes: Read<true> = oneOf([true]);
@@ -128,6 +132,7 @@ const group = shape<GroupView>(
     title: text,
     // A copy saved by 0.6.0 has none.
     symbols: (value, path) => symbols(value ?? [], path),
+    stamp,
     version: count,
     me: id,
     members: list(member),
@@ -150,13 +155,14 @@ const summary = shape<GroupSummary>(
   },
   {
     symbols,
+    me: text,
     wrote: count,
     startedAt: time,
     card: list(bool),
     first: list(text),
     past: list(
       shape<NonNullable<GroupSummary['past']>[number]>(
-        { title: text, at: time, place: count, n: count },
+        { title: text, stamp, at: time, place: count, n: count },
         { symbols },
         OPEN,
       ),
@@ -186,8 +192,17 @@ export interface Me {
   /** Names the account to the site's owner, and opens nothing by itself. */
   code: string;
   admin: boolean;
+  passport: PassportDesign;
 }
-const me = shape<Me>({ code: str({ pattern: ACCOUNT_CODE }), admin: bool }, {}, OPEN);
+const me = shape<Me>(
+  {
+    code: str({ pattern: ACCOUNT_CODE }),
+    admin: bool,
+    passport: (value) => PASSPORTS.of(value, ''),
+  },
+  {},
+  OPEN,
+);
 
 /** What `read` makes of a value, or undefined when it is not that. */
 export const safely =

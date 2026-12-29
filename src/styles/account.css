@@ -27,7 +27,13 @@
 }
 /* the longest menu, on a phone, without scrolling */
 #menu .ln {
-  min-height: 50px;
+  min-height: 45px;
+}
+#menu .lines {
+  margin-bottom: 10px;
+}
+#menu .next {
+  padding-block: 12px 14px;
 }
 .ln::-webkit-details-marker {
   display: none;

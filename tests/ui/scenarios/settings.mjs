@@ -56,17 +56,27 @@ await scenario(async () => {
 // one menu: a line for each thing, and only what the role may set
 await scenario(async () => {
   for (const [who, status, pages, runs] of [
-    [ROLE.owner, 'entry', ['people', 'name', 'pool', 'log', 'download', 'danger'], true],
-    [ROLE.owner, 'rate', ['people', 'name', 'pool', 'reveal', 'log', 'download', 'danger'], true],
+    [ROLE.owner, 'entry', ['people', 'name', 'stamp', 'pool', 'log', 'download', 'danger'], true],
+    [
+      ROLE.owner,
+      'rate',
+      ['people', 'name', 'stamp', 'pool', 'reveal', 'log', 'download', 'danger'],
+      true,
+    ],
     [
       ROLE.owner,
       'play',
-      ['people', 'name', 'new-card', 'reveal', 'log', 'download', 'danger'],
+      ['people', 'name', 'stamp', 'new-card', 'reveal', 'log', 'download', 'danger'],
       true,
     ],
-    [ROLE.owner, 'ended', ['people', 'name', 'reveal', 'log', 'download', 'danger'], false],
-    [ROLE.admin, 'play', ['people', 'name', 'reveal', 'log', 'download', 'danger'], true],
-    [ROLE.admin, 'ended', ['people', 'name', 'reveal', 'log', 'download'], false],
+    [
+      ROLE.owner,
+      'ended',
+      ['people', 'name', 'stamp', 'reveal', 'log', 'download', 'danger'],
+      false,
+    ],
+    [ROLE.admin, 'play', ['people', 'name', 'stamp', 'reveal', 'log', 'download', 'danger'], true],
+    [ROLE.admin, 'ended', ['people', 'name', 'stamp', 'reveal', 'log', 'download'], false],
     [ROLE.player, 'play', ['people', 'download'], false],
   ]) {
     const p = await open(status, { me: who, admin: true });

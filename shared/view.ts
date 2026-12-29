@@ -1,5 +1,6 @@
 import type { Role } from './capabilities.ts';
 import type { Ceremony, Status, Win } from './game/config.ts';
+import type { StampDesign } from './game/stamps.ts';
 import type { PastResult, Prophet } from './game/types.ts';
 
 /**
@@ -11,6 +12,8 @@ export interface GroupView {
   title: string;
   /** The emojis that stand for the trip. */
   symbols: string[];
+  /** What it leaves in its players' passports. */
+  stamp: StampDesign;
   version: number;
   me: string;
   members: MemberView[];
@@ -94,6 +97,8 @@ export interface GroupSummary {
   symbols?: string[];
   status: Status;
   members: { name: string; emoji?: string }[];
+  /** This person's name in it. */
+  me?: string;
   /** How many predictions this person wrote. */
   wrote?: number;
   /** When this game began: tells it from the group's earlier ones. */
@@ -103,7 +108,14 @@ export interface GroupSummary {
   /** …and who is first, by name; nobody until something is marked. */
   first?: string[];
   /** This person's part in the group's finished games. */
-  past?: { title: string; symbols?: string[]; at: number; place: number; n: number }[];
+  past?: {
+    title: string;
+    symbols?: string[];
+    stamp: StampDesign;
+    at: number;
+    place: number;
+    n: number;
+  }[];
 }
 
 /** What an invite shows before joining (`GET /groups/:id/invite`). */

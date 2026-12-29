@@ -5,7 +5,7 @@ import { createReport } from './reports';
 import { countUses } from './uses';
 import { finishSignIn, startSignIn } from './auth';
 import { signOut, startSession } from './session';
-import { deleteAccount, readMe } from './me';
+import { deleteAccount, readMe, setPassport } from './me';
 import { clearMessage, finishReport, readAdmin, setMessage } from './admin';
 import { recordFailure } from './failures';
 import { readSite } from './message';
@@ -20,6 +20,7 @@ import {
   readGroups,
   setTitle,
   setSymbols,
+  setStamp,
 } from './groups';
 import { readInvite, readLink, rotateInvite } from './invites';
 import { connectLive, openLive } from './live';
@@ -52,6 +53,7 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['DELETE', '/auth/session', signOut],
   ['GET', '/me', readMe],
   ['DELETE', '/me', deleteAccount],
+  ['POST', '/me/passport', setPassport],
   ['GET', '/admin', readAdmin],
   ['POST', '/admin/message', setMessage],
   ['DELETE', '/admin/message', clearMessage],
@@ -66,6 +68,7 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['DELETE', '/groups/:id', deleteGroup],
   ['POST', '/groups/:id/title', setTitle],
   ['POST', '/groups/:id/symbols', setSymbols],
+  ['POST', '/groups/:id/stamp', setStamp],
   ['GET', '/groups/:id/audit', readAudit],
   ['POST', '/groups/:id/live', openLive],
   ['GET', '/groups/:id/live', connectLive],

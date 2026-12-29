@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { STAMPS } from '../../shared/game/stamps';
 import { LIMITS } from '../../shared/limits';
 import type { GroupSummary, GroupView } from '../../shared/view';
 import { TITLE } from '../../tests/fixtures.mjs';
@@ -321,6 +322,25 @@ describe('playing', () => {
     expect(await refusal(await move(f, f.owner, 'ended', 'entry'))).toEqual([400, 'bad-request']);
     for (const bad of [['x'], ['⛺', '⛺'], ['⛺', '🇮🇱', '🚗', '🌲']])
       expect((await choose(bad)).status).toBe(400);
+  });
+
+  it('leaves the stamp it was given in the passports of its players', async () => {
+    const f = await playing();
+    const design = STAMPS.of('ticket teal amatic dash', '');
+    const choose = (who: Person, body: unknown) => as(who, 'POST', `/groups/${f.id}/stamp`, body);
+    const past = async (who: Person) =>
+      (await read<GroupSummary[]>(await as(who, 'GET', '/groups')))[0]?.past?.[0]?.stamp;
+    // One nobody chose stays as it is when the game ends, and is the same for all.
+    const { stamp } = await view(f, f.owner);
+    await move(f, f.owner, 'play', 'ended');
+    expect(await past(f.owner)).toEqual(stamp);
+    expect(await past(player(f))).toEqual(stamp);
+    // Chosen after the end, it is the ended game's too.
+    expect((await read(await choose(f.admin, design))).stamp).toEqual(design);
+    expect(await past(player(f))).toEqual(design);
+    expect((await choose(player(f), design)).status).toBe(403);
+    for (const bad of [{}, { ...design, ink: 'gold' }, { ...design, more: 1 }])
+      expect((await choose(f.owner, bad)).status).toBe(400);
   });
 
   it('a new card starts one player over, and nobody else', async () => {

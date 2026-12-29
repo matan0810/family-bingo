@@ -46,7 +46,12 @@
   },
   "dependencies": {
     "@fontsource-variable/rubik": "^6.0.0",
+    "@fontsource/amatic-sc": "^6.0.1",
+    "@fontsource/frank-ruhl-libre": "^6.0.0",
+    "@fontsource/fredoka": "^6.0.0",
+    "@fontsource/karantina": "^6.0.0",
     "@fontsource/secular-one": "^6.0.0",
+    "@fontsource/suez-one": "^6.0.0",
     "country-flag-emoji-polyfill": "0.1.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

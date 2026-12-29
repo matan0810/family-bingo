@@ -7,12 +7,19 @@ import { throwConfetti } from '../store/announce';
 import { resultsOf } from '../store/select';
 import { update, useGame } from '../store/store';
 import { isUncovered, saveUncovered } from '../store/uncovered';
+import { again } from '../load/again';
+import { lateDialog } from '../load/LateDialog';
 import { Card } from './Card';
 import { Ceremony } from './ceremony/Ceremony';
 import { Everyone } from './Everyone';
 import { ShareResults } from './ShareResults';
 import { Summary } from './Summary';
 import { History } from './History';
+
+const stamping = again(() => import('../passport/StampingDialog'), 'StampingDialog');
+const StampingDialog = lateDialog(async () => (await stamping()).StampingDialog);
+/** The winner has the screen first, with the confetti. */
+const BEFORE_STAMP_MS = 3500;
 
 const seenHere = () => {
   const view = getView();
@@ -34,12 +41,22 @@ export function Ended() {
     if (fresh && !covered) title.current?.focus();
   }, [fresh, covered]);
 
+  /** The game's stamp goes into my passport, once: not when the results are shown again. */
+  const [stamp, setStamp] = useState<'none' | 'soon' | 'now'>('none');
+  const mine = results.find((r) => r.player === s.me);
+  useEffect(() => {
+    if (stamp !== 'soon') return;
+    const timer = setTimeout(() => setStamp('now'), BEFORE_STAMP_MS);
+    return () => clearTimeout(timer);
+  }, [stamp]);
+
   // Leaving in the middle of a repeat ends it.
   useEffect(() => () => update({ replaying: false }), []);
 
   const uncover = () => {
     const view = getView();
     if (view?.startedAt !== undefined) saveUncovered(view.id, view.startedAt);
+    if (waiting) setStamp('soon');
     setWaiting(false);
     update({ replaying: false });
     setFresh(true);
@@ -71,6 +88,9 @@ export function Ended() {
         <Card />
         <History />
       </div>
+      {stamp !== 'none' && mine && (
+        <StampingDialog open={stamp === 'now'} result={mine} onClose={() => setStamp('none')} />
+      )}
     </div>
   );
 }

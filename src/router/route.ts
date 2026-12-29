@@ -6,6 +6,7 @@ import { readRoute, under, type Route } from './address';
 export const PAGES = [
   'people',
   'name',
+  'stamp',
   'pool',
   'cards',
   'new-card',
@@ -28,6 +29,8 @@ export type Path =
   | 'settings/how'
   | 'new'
   | 'passport'
+  | 'passport/design'
+  | 'passport/stamps'
   | 'account'
   | 'account/how'
   | 'account/emoji'
@@ -99,7 +102,7 @@ export function close() {
 }
 
 /** One step back within a screen: from a page of it to `path`, which it opened from. */
-export function back(path: 'account' | 'me' | 'settings') {
+export function back(path: 'account' | 'me' | 'passport' | 'settings') {
   const address = addressOf(path);
   const over = beneath();
   if (over.at(-1) === address) backTo(address, 1);

@@ -56,9 +56,12 @@ describe('the admin addresses', () => {
   it('tells an account its code, and whether it is an admin', async () => {
     const { token } = await account();
     const code = expect.stringMatching(/^[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$/);
-    expect(await (await call('GET', '/me', { token })).json()).toEqual({ code, admin: false });
+    expect(await (await call('GET', '/me', { token })).json()).toMatchObject({
+      code,
+      admin: false,
+    });
     const mine = await (await call('GET', '/me', { token: await admin() })).json();
-    expect(mine).toEqual({ code, admin: true });
+    expect(mine).toMatchObject({ code, admin: true });
   });
 });
 

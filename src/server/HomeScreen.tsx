@@ -12,7 +12,7 @@ import { NoGroups } from './NoGroups';
 
 const account = again(() => import('./AccountDialog'), 'AccountDialog');
 const AccountDialog = lateDialog(async () => (await account()).AccountDialog);
-const passport = again(() => import('./PassportDialog'), 'PassportDialog');
+const passport = again(() => import('../passport/PassportDialog'), 'PassportDialog');
 const PassportDialog = lateDialog(async () => (await passport()).PassportDialog);
 
 /** My games, and opening a new one. */

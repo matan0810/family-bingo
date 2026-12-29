@@ -24,6 +24,8 @@ export const SAVED = {
   uncovered: saved('uncovered'),
   /** The emoji to start a game with, once chosen. */
   emoji: saved('emoji'),
+  /** How my passport looks, as the server told it last. */
+  passport: saved('passport'),
   /** An invite that was opened here and not answered yet. */
   joining: saved('joining'),
   /** Predictions typed and not saved (sheets/drafts.ts): in the tab alone, by who wrote them. */

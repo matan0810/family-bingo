@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import { can, type Action, type Role } from '../../shared/capabilities';
 import type { Status } from '../../shared/game/config';
 import { Dialog } from '../components/Dialog';
+import { again } from '../load/again';
+import { later } from '../load/later';
+import { Loading } from '../screens/Waiting';
 import { useI18n } from '../i18n/context';
 import { back, close, PAGES, useRoute, type Page } from '../router/route';
 import { useView } from '../server/group';
@@ -18,11 +21,15 @@ import { PoolPage } from './PoolPage';
 import { RevealPage } from './RevealPage';
 import { SettingsMenu } from './SettingsMenu';
 
+const designer = again(() => import('../passport/StampDesigner'), 'StampDesigner');
+const StampDesigner = later(async () => (await designer()).StampDesigner);
+
 const ANY: readonly Status[] = ['entry', 'rate', 'play', 'ended'];
 /** Who has each page, and when. */
 const NEEDS: Readonly<Record<Page, readonly [Action, readonly Status[]]>> = {
   people: ['group.read', ANY],
   name: ['group.title', ANY],
+  stamp: ['group.title', ANY],
   pool: ['game.run', ['entry', 'rate']],
   cards: ['game.run', ['rate']],
   'new-card': ['settings.write', ['play']],
@@ -42,6 +49,7 @@ const has = (page: Page, role: Role, status: Status) => {
 const CONTENT: Readonly<Record<Page, (status: Status) => ReactNode>> = {
   people: () => <PeoplePage />,
   name: () => <NamePage />,
+  stamp: () => <StampDesigner props={{}} waiting={<Loading />} />,
   pool: () => <PoolPage />,
   cards: () => <CardsPage />,
   'new-card': () => <NewCardPage />,

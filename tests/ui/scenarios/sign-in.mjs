@@ -94,7 +94,7 @@ await scenario(async () => {
   await p.click('[data-set="logout"]');
   await checkStage('signing out asks for a sign-in again', p, 'signin');
   const kept = await p.evaluate(() =>
-    ['account', 'group', 'view', 'groups', 'uncovered', 'emoji'].filter((k) =>
+    ['account', 'group', 'view', 'groups', 'uncovered', 'emoji', 'passport'].filter((k) =>
       localStorage.getItem(`family-bingo:${k}`),
     ),
   );

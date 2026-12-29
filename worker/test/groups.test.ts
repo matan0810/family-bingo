@@ -84,8 +84,8 @@ describe('my groups', () => {
       wrote: 0,
       past: [],
     };
-    expect(await mine(f.owner)).toEqual([expected]);
-    expect(await mine(one(f))).toEqual([expected]);
+    expect(await mine(f.owner)).toEqual([{ ...expected, me: f.owner.name }]);
+    expect(await mine(one(f))).toEqual([{ ...expected, me: one(f).name }]);
     const left = await as(one(f), 'DELETE', `/groups/${f.id}/members/me`);
     expect(left.status).toBe(204);
     expect(await mine(one(f))).toEqual([]);

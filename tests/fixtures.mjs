@@ -89,6 +89,7 @@ export const HISTORY = [
     size: 3,
     title: TITLE2,
     symbols: '🏖️ 🇬🇷',
+    stamp: 'seal teal suez solid',
     results: PLAYERS.slice(0, 3).map((p, k) => ({
       p,
       place: k + 1,
@@ -99,16 +100,30 @@ export const HISTORY = [
     prophets: PLAYERS.map((p, k) => ({ p, n: k % 3 })),
   },
 ];
-/** Many trips, the last first: none, one and three symbols, and titles from short to the longest. */
-export const LONG_HISTORY = ['', '🐠', '🏔️ 🏰 ✈️', '🏖️ 🇬🇷', '🚂', '🍕 🎡'].map((symbols, k) => ({
-  ...HISTORY[0],
-  at: PLAY_AT - 86400 * 40 * (k + 1),
-  title: 'הדרך הארוכה מאוד לסבא וסבתא דרך כל הארץ '
-    .repeat(2)
-    .slice(0, [40, 26, 14, 34, 8, 20][k])
-    .trim(),
-  symbols,
-}));
+const STAMPS = [
+  'circle orange secular solid',
+  'rect blue frank double',
+  'hexagon green suez double',
+  'triangle purple fredoka thick',
+  'post red amatic dots',
+  'shield pink karantina dash',
+  'ticket teal secular dash',
+  '',
+];
+/** More trips than a page of the passport holds, the last first: none, one and three symbols, and titles from short to the longest. */
+export const LONG_HISTORY = ['', '🐠', '🏔️ 🏰 ✈️', '🏖️ 🇬🇷', '🚂', '🍕 🎡', '⛺ 🌲', '🎂'].map(
+  (symbols, k) => ({
+    ...HISTORY[0],
+    at: PLAY_AT - 86400 * 40 * (k + 1),
+    title: 'הדרך הארוכה מאוד לסבא וסבתא דרך כל הארץ '
+      .repeat(2)
+      .slice(0, [40, 26, 14, 34, 8, 20, 12, 30][k])
+      .trim(),
+    symbols,
+    // The last has none of its own, as a game from before there were stamps.
+    stamp: STAMPS[k],
+  }),
+);
 
 /** What the site's admin tells everyone. */
 export const NEWS = {

@@ -41,8 +41,19 @@ const GAME = [
   [
     'passport-many',
     'ended',
-    { path: 'passport', past: LONG_HISTORY },
-    (p) => p.click('[data-set="all-stamps"]'),
+    { path: 'passport/stamps', past: LONG_HISTORY },
+    (p) => p.click('[data-act="before"]'),
+  ],
+  ['passport-page', 'ended', { path: 'passport', past: true }, (p) => p.click('[data-act="open"]')],
+  ['passport-design', 'play', { path: 'passport/design' }, (p) => p.waitForSelector('.picks')],
+  [
+    'stamping',
+    'ended',
+    { covered: true, past: true },
+    async (p) => {
+      await p.click('[data-act="skip"]');
+      await p.waitForSelector('#stamping[open] [data-act="to-passport"]');
+    },
   ],
   ['home-one', 'ended', { path: '' }],
   ['how', 'entry', { path: 'how' }],
@@ -93,6 +104,7 @@ const GAME = [
   ]),
   ...[
     ['name', 'entry'],
+    ['stamp', 'entry'],
     ['pool', 'entry'],
     ['cards', 'rate', fold('tune')],
     ['new-card', 'play'],

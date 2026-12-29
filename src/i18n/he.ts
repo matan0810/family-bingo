@@ -1,5 +1,7 @@
 import type { SiteAction } from '../../shared/admin';
 import type { AuditAction } from '../../shared/audit';
+import type { StampDesign } from '../../shared/game/stamps';
+import type { PassportDesign } from '../../shared/passport';
 import type { Refusal } from '../../shared/refusals';
 import type { Page } from '../router/route';
 import type { Ceremony, Status, TuneKey, Win } from '../../shared/game/config';
@@ -287,11 +289,64 @@ export const he = {
     trips: 'טיולים',
     marks: 'סימונים',
     wins: 'ניצחונות',
+    /** On the cover, in both languages as passports are. */
+    onCover: {
+      brand: 'בינגו משפחתי',
+      brandToo: 'FAMILY BINGO',
+      word: 'דרכון',
+      wordToo: 'PASSPORT',
+    },
+    open: 'פתיחת הדרכון',
+    before: 'העמוד הקודם',
+    after: 'העמוד הבא',
+    pageOf: (n: number, all: number) => `עמוד ${n} מתוך ${all}`,
+    name: 'שם',
+    since: 'בדרכים מאז',
+    last: 'הטיול האחרון',
+    design: {
+      open: 'עיצוב',
+      title: 'עיצוב הדרכון',
+      surprise: 'הפתיעו אותי',
+      cover: 'כריכה',
+      covers: {
+        burgundy: 'בורדו',
+        navy: 'כחול כהה',
+        forest: 'ירוק יער',
+        night: 'שחור לילה',
+        teal: 'טורקיז',
+        terra: 'חמרה',
+        plum: 'שזיף',
+        ivory: 'שנהב',
+      } satisfies Record<PassportDesign['cover'], string>,
+      foil: 'הטבעה',
+      foils: {
+        gold: 'זהב',
+        silver: 'כסף',
+        rose: 'זהב ורוד',
+        holo: 'הולוגרמה',
+      } satisfies Record<PassportDesign['foil'], string>,
+      emblem: 'סמל',
+      emblems: {
+        compass: 'מצפן',
+        globe: 'גלובוס',
+        van: 'ואן',
+        peaks: 'הרים ושמש',
+        dice: 'קובייה',
+        tent: 'אוהל',
+      } satisfies Record<PassportDesign['emblem'], string>,
+      scene: 'נוף בעמודים',
+      scenes: {
+        mountains: 'הרים',
+        sea: 'ים',
+        desert: 'מדבר',
+        forest: 'יער',
+      } satisfies Record<PassportDesign['scene'], string>,
+    },
     stamps: 'החותמות שלי',
     place: (n: number) => `מקום ${n}`,
     won: 'ניצחון!',
     covered: 'הסתיים',
-    all: (n: number) => `כל ${n} החותמות`,
+    onDay: (at: number) => new Intl.DateTimeFormat('he-IL', { dateStyle: 'long' }).format(at),
     none: 'החותמת הראשונה מגיעה בסוף הטיול 🏁',
   },
 
@@ -299,6 +354,7 @@ export const he = {
   pages: {
     people: 'משתתפים',
     name: 'שם וסמל',
+    stamp: 'החותמת של המשחק',
     pool: 'ניחושים',
     cards: 'יצירת הכרטיסים',
     'new-card': 'כרטיס חדש לשחקן',
@@ -310,6 +366,59 @@ export const he = {
   } satisfies Record<Page, string>,
 
   // A problem, in a person's own words
+  // The stamp a game leaves in its players' passports
+  stamp: {
+    note: 'החותמת הזאת תוטבע בדרכון של כל מי ששיחק, כשהתוצאות מתגלות. התמונה בה היא סמל הטיול.',
+    mine: 'הטיול נחתם בדרכון!',
+    toPassport: 'לדרכון שלי',
+    toResults: 'לתוצאות',
+    shape: 'צורה',
+    shapes: {
+      circle: 'עיגול',
+      seal: 'חותם משונן',
+      oval: 'אליפסה',
+      octagon: 'מתומן',
+      hexagon: 'משושה',
+      wide: 'משושה רחב',
+      rect: 'מלבן',
+      ticket: 'כרטיס',
+      post: 'בול',
+      shield: 'מגן',
+      arch: 'קשת',
+      triangle: 'משולש',
+    } satisfies Record<StampDesign['shape'], string>,
+    ink: 'צבע',
+    inks: {
+      blue: 'כחול',
+      red: 'אדום',
+      green: 'ירוק',
+      purple: 'סגול',
+      orange: 'כתום',
+      teal: 'טורקיז',
+      black: 'שחור',
+      pink: 'ורוד',
+    } satisfies Record<StampDesign['ink'], string>,
+    font: 'כתב',
+    /** Shown in each typeface. */
+    letters: 'אבג',
+    fonts: {
+      secular: 'עגול ומודגש',
+      suez: 'כבד',
+      karantina: 'צר וגבוה',
+      amatic: 'כתב יד',
+      frank: 'ספר',
+      fredoka: 'רך',
+    } satisfies Record<StampDesign['font'], string>,
+    border: 'מסגרת',
+    borders: {
+      solid: 'מלאה',
+      double: 'כפולה',
+      dots: 'נקודות',
+      dash: 'קווקווים',
+      thick: 'עבה',
+    } satisfies Record<StampDesign['border'], string>,
+  },
+
   report: {
     what: 'מה השתבש?',
     note: 'נא לא לכתוב פרטים אישיים. הדיווח נשלח בלי קישור לחשבון שלכם, ולכן לא נוכל לחזור אליכם.',

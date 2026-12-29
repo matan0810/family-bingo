@@ -53,6 +53,7 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 | `src/game/`                                             | How times and places are written                                                        |
 | `src/store/`                                            | The state, its selectors, what the players do                                           |
 | `src/server/`                                           | What keeps the game: the account, the groups, the talk with the server                  |
+| `src/passport/`                                         | The passport and its stamps: how they are drawn and designed                            |
 | `src/load/`                                             | What is downloaded after the first screen, and asked for again if it did not come       |
 | `src/i18n/`, `src/styles/`, `src/theme/`, `src/router/` | Texts, styles, light and dark, addresses                                                |
 | `public/`                                               | The service worker, the icons, the link card, the manifest                              |
@@ -61,4 +62,5 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 | `.github/`                                              | Checks, deploy and releases, weekly uptime check, daily check of the server, Dependabot |
 
 Flags on Windows are drawn by the font of [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill)
-(MIT), whose pictures are [Twemoji](https://github.com/twitter/twemoji)'s, CC BY 4.0.
+(MIT), whose pictures are [Twemoji](https://github.com/twitter/twemoji)'s, CC BY 4.0. The typefaces are free ones. The
+licences of all of these go with the site, in `public/licenses.txt`.

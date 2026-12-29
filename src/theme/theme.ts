@@ -6,9 +6,15 @@ export type ThemeChoice = 'dark' | 'light' | null;
 export interface Theme {
   choice: ThemeChoice;
   choose: (choice: ThemeChoice) => void;
+  /** What shows now, by the choice or by the device. */
+  dark: boolean;
 }
 
-export const ThemeContext = createContext<Theme>({ choice: null, choose: () => undefined });
+export const ThemeContext = createContext<Theme>({
+  choice: null,
+  choose: () => undefined,
+  dark: false,
+});
 
 export const useTheme = (): Theme => useContext(ThemeContext);
 

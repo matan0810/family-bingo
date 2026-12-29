@@ -8,6 +8,15 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Added
+
+- My passport is a real little book: a leather cover with foil that opens, a page with my picture and numbers, and pages of
+  stamps to turn. On a computer two pages lie side by side, and in the dark look it is night on them.
+- Each player designs their own passport: cover, foil, emblem and the land on its pages, or "🎲 Surprise me".
+- Each game has a stamp of its own, which its admins design in the settings: shape, colour, typeface and border, or by chance.
+- When the results are uncovered, a wooden stamp comes down and leaves the trip's stamp in the passport.
+- The licences of the typefaces and the flags go with the site.
+
 ### Changed
 
 - At home, my passport (🧳) and the settings (⚙️) are two buttons, each with a window of its own, in place of

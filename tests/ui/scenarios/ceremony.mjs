@@ -11,7 +11,7 @@ import {
   settled,
   sheet,
 } from '../harness.mjs';
-import { cardOf, open, row } from '../server.mjs';
+import { as, cardOf, game, open, row, visit } from '../server.mjs';
 
 const count = (g, name) => cardOf(g, name).filter((c) => c.at !== null).length;
 const results = (p) => p.waitForSelector('#winner');
@@ -61,6 +61,52 @@ await scenario(async () => {
     (await p.locator('#boardDlg[open] .board').count()) === 1 &&
       (await p.textContent('#boardDlg')).includes(other),
   );
+  await done(p);
+});
+await scenario(async () => {
+  // A game that ends for real: its stamp is written as it ends.
+  const g = await game({ status: 'play' });
+  await as(g.owner, 'POST', `/groups/${g.id}/phase`, { from: 'play', to: 'ended' });
+  const p = await visit({ who: g.who[ROLE.owner], group: g });
+  await p.click('[data-act="skip"]');
+  await p.waitForSelector('#stamping[open]');
+  check(
+    'then the trip is stamped in my passport',
+    (await p.locator('#stamping .stamp').count()) === 1,
+  );
+  await p.click('[data-act="to-passport"]');
+  await p.waitForSelector('#passportDlg[open] .stamps li');
+  check('…which opens at that stamp', true);
+  await p.click('#passportDlg .dlg-head .x');
+  await p.click('.game button');
+  await results(p);
+  check(
+    '…and the results stand, with no second stamping',
+    !(await p.locator('#stamping[open]').count()),
+  );
+  await done(p);
+  const q = await visit({ who: g.who[ROLE.admin], group: g });
+  await q.click('[data-act="skip"]');
+  await q.click('#stamping [data-act="to-results"]');
+  await settled(q);
+  check(
+    'it can be closed',
+    !(await q.locator('#stamping[open]').count()) && (await q.isVisible('#winner')),
+  );
+  await done(q);
+});
+await scenario(async () => {
+  const p = await open('entry', { path: 'settings/stamp' });
+  const stamp = () => row('SELECT stamp FROM groups WHERE id = ?', p.game.id).stamp;
+  check('a stamp is left to chance until chosen', stamp() === '', stamp());
+  const all = [];
+  for (const name of ['shape', 'ink', 'font', 'border']) {
+    await p.click(`[data-picks="${name}"] [aria-pressed="false"] >> nth=0`);
+    all.push(await p.getAttribute(`[data-picks="${name}"] [aria-pressed="true"]`, 'data-value'));
+  }
+  await p.click('[data-act="keep"]');
+  await p.waitForSelector('#menu');
+  check('its admin designs it, by one save', stamp() === all.join(' '), stamp());
   await done(p);
 });
 await scenario(async () => {

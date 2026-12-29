@@ -1,6 +1,7 @@
 import { MIN_PLAYERS, TUNE, type Status, type Tuning } from '../../shared/game/config';
 import { anotherCard, endStats, makeCards, scoreRows, weightOf } from '../../shared/game/logic';
 import { marksOf } from '../../shared/game/marks';
+import { STAMPS } from '../../shared/game/stamps';
 import type { Item } from '../../shared/game/types';
 import { ID, newId } from '../../shared/ids';
 import { readCeremony, readMark, readMove, type Move } from '../../shared/requests';
@@ -110,7 +111,7 @@ async function dealing(
 
 /** The results go to the history; the cards stay for the summary until the next game. */
 async function ending(env: Env, who: Who): Promise<Statement[]> {
-  const { id, title, size, win, symbols } = who.group;
+  const { id, title, size, win, symbols, stamp } = who.group;
   const [cards, predictions] = await Promise.all([cardsIn(env.DB, id), predictionsIn(env.DB, id)]);
   const players = [...cards.keys()];
   const marks = Object.fromEntries(
@@ -136,8 +137,8 @@ async function ending(env: Env, who: Who): Promise<Statement[]> {
   }));
   return [
     env.DB.prepare(
-      `INSERT INTO past_games (id, group_id, ended_at, title, size, results, prophets, symbols)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+      `INSERT INTO past_games (id, group_id, ended_at, title, size, results, prophets, symbols, stamp)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
     ).bind(
       newId(),
       id,
@@ -147,6 +148,7 @@ async function ending(env: Env, who: Who): Promise<Statement[]> {
       JSON.stringify(results),
       JSON.stringify(prophets.map(({ p, n }) => ({ p, n }))),
       symbols.join(' '),
+      STAMPS.write(stamp),
     ),
   ];
 }

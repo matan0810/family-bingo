@@ -33,5 +33,5 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     writeSaved(SAVED.theme, next);
     setChoice(next);
   };
-  return <ThemeContext.Provider value={{ choice, choose }}>{children}</ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ choice, choose, dark }}>{children}</ThemeContext.Provider>;
 }

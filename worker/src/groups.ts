@@ -2,9 +2,16 @@ import { AUDIT, type AuditEntry } from '../../shared/audit';
 import { STATUSES, WINS } from '../../shared/game/config';
 import { scoreRows, winnersOf } from '../../shared/game/logic';
 import { marksOf } from '../../shared/game/marks';
+import { STAMPS } from '../../shared/game/stamps';
 import { newId } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
-import { readConfirm, readCreateGroup, readSymbols, readTitle } from '../../shared/requests';
+import {
+  readConfirm,
+  readCreateGroup,
+  readStamp,
+  readSymbols,
+  readTitle,
+} from '../../shared/requests';
 import type { GroupSummary } from '../../shared/view';
 import { answer, audit, change, memberOf, reader, writer, type Who } from './change';
 import type { Env } from './env';
@@ -96,7 +103,9 @@ export async function readGroups(request: Request, env: Env): Promise<Response> 
 function myPart(row: Row) {
   const { title, at, results } = pastGame(row);
   const mine = results.find((r) => r.p === row.me);
-  return mine ? [{ title, symbols: symbolsIn(row), at, place: mine.place, n: mine.n }] : [];
+  if (!mine) return [];
+  const stamp = STAMPS.of(row.stamp, text(row, 'id'));
+  return [{ title, symbols: symbolsIn(row), stamp, at, place: mine.place, n: mine.n }];
 }
 
 /** One of them, from a row for each of its people. */
@@ -118,6 +127,7 @@ function summaryOf(
       name: text(row, 'name'),
       ...(row.emoji !== null && { emoji: text(row, 'emoji') }),
     })),
+    me: names.get(text(group, 'me')) ?? '',
     wrote: mine ? int(mine, 'wrote') : 0,
     ...(group.started_at !== null && { startedAt: int(group, 'started_at') }),
   };
@@ -155,17 +165,28 @@ export async function setTitle(request: Request, env: Env, groupId: string): Pro
 /** POST /groups/:id/symbols {symbols}: in any phase; after the end, for the game that ended too. */
 export async function setSymbols(request: Request, env: Env, groupId: string): Promise<Response> {
   const who = await writer(request, env, groupId, 'group.title');
-  const symbols = (await readBody(request, readSymbols)).symbols.join(' ');
-  await change(env, who, {}, [
-    env.DB.prepare('UPDATE groups SET symbols = ?1 WHERE id = ?2').bind(symbols, groupId),
-    env.DB.prepare(
-      `UPDATE past_games SET symbols = ?1 WHERE id =
-         (SELECT p.id FROM past_games p JOIN groups g ON g.id = p.group_id
-           WHERE g.id = ?2 AND g.status = 'ended' ORDER BY p.ended_at DESC, p.id LIMIT 1)`,
-    ).bind(symbols, groupId),
-  ]);
+  const { symbols } = await readBody(request, readSymbols);
+  await change(env, who, {}, onGameToo(env, groupId, 'symbols', symbols.join(' ')));
   return answer(env, who);
 }
+
+/** POST /groups/:id/stamp {shape, ink, font, border}: what the game leaves in its players' passports. */
+export async function setStamp(request: Request, env: Env, groupId: string): Promise<Response> {
+  const who = await writer(request, env, groupId, 'group.title');
+  const stamp = await readBody(request, readStamp);
+  await change(env, who, {}, onGameToo(env, groupId, 'stamp', STAMPS.write(stamp)));
+  return answer(env, who);
+}
+
+/** Sets a column of the group and, once its game has ended, of that game in the history. */
+const onGameToo = (env: Env, groupId: string, column: 'symbols' | 'stamp', value: string) => [
+  env.DB.prepare(`UPDATE groups SET ${column} = ?1 WHERE id = ?2`).bind(value, groupId),
+  env.DB.prepare(
+    `UPDATE past_games SET ${column} = ?1 WHERE id =
+       (SELECT p.id FROM past_games p JOIN groups g ON g.id = p.group_id
+         WHERE g.id = ?2 AND g.status = 'ended' ORDER BY p.ended_at DESC, p.id LIMIT 1)`,
+  ).bind(value, groupId),
+];
 
 /** Refuses unless the group's title was typed: for what cannot be undone. */
 export async function confirmed(request: Request, who: Who): Promise<void> {

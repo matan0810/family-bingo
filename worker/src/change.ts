@@ -8,6 +8,7 @@ import {
   type Status,
   type Win,
 } from '../../shared/game/config';
+import { STAMPS, type StampDesign } from '../../shared/game/stamps';
 import { ID } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
 import type { Env } from './env';
@@ -33,6 +34,7 @@ export interface Who {
     win: Win;
     ceremony: Ceremony;
     symbols: string[];
+    stamp: StampDesign;
     startedAt: number | null;
   };
 }
@@ -43,7 +45,7 @@ export async function memberOf(env: Env, user: string, groupId: string): Promise
     ? await first(
         env.DB.prepare(
           `SELECT m.id, m.role, g.name, g.version, g.status, g.size, g.win, g.ceremony, g.symbols,
-                  g.started_at
+                  g.stamp, g.started_at
              FROM members m JOIN groups g ON g.id = m.group_id
             WHERE m.group_id = ?1 AND m.user = ?2`,
         ).bind(groupId, user),
@@ -63,6 +65,7 @@ export async function memberOf(env: Env, user: string, groupId: string): Promise
       win: known(row, 'win', WINS),
       ceremony: known(row, 'ceremony', CEREMONIES),
       symbols: symbolsIn(row),
+      stamp: STAMPS.of(row.stamp, groupId),
       startedAt: maybe(row, 'started_at', int),
     },
   };
