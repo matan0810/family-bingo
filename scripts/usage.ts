@@ -1,8 +1,9 @@
 import { pathToFileURL } from 'node:url';
+import { isRecord } from '../shared/check.ts';
 import { FREE } from '../shared/free.ts';
 import { LIMITS } from '../shared/limits.ts';
 import { DAY_MS, utcDay } from '../shared/time.ts';
-import { isJson, numberAt, numbersOnly, setUp, type Alert, type Told } from './watch.ts';
+import { numberAt, numbersOnly, setUp, type Alert, type Told } from './watch.ts';
 
 /**
  * How close is the site to what is free, and was it asked for more than it allows? Run by
@@ -152,7 +153,7 @@ const DAY_QUERY = `query ($account: string!, $day: Date!, $start: Time!, $end: T
 
 /** Yesterday, out of the answer; undefined when the token may not ask. */
 export function dayOf(answer: unknown): Usage['day'] {
-  if (!isJson(answer) || !isJson(answer.data)) return undefined;
+  if (!isRecord(answer) || !isRecord(answer.data)) return undefined;
   // A day with nothing in it has no row.
   const sum = (set: string, key: string) =>
     numberAt(answer, 'data', 'viewer', 'accounts', set, 'sum', key) ?? 0;

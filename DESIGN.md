@@ -59,7 +59,8 @@ Google's sign-in comes back. Any other address is the home screen.
 
 **The home screen** belongs to no game. It is a road: each game is a stop on it with its phase, how it stands (what I
 wrote; what I marked and who is first), my own card in small and its people. A game being played
-comes first, with the strong button; one whose results wait to be uncovered has it too. The last stop opens a new game. A car stands at the stop in hand. The road fills the window, so one game does not look lost. With no reception it lists the games as last seen.
+comes first, with the strong button; one whose results wait to be uncovered has it too. The last stop opens a new game. A car stands at the stop in hand. The road fills the window, so one game does not look lost. They are read again on
+coming back to the site or into reception; with none it lists them as last seen.
 
 ## 5. People and settings
 
@@ -98,7 +99,7 @@ handed over (the owner, 2026-12-26).
 
 **Joining.** The invite's secret opens the group's title and names, and joining. A new name joins
 only in `entry`; a name that waits for its person can be claimed at any time. A freed name keeps its
-predictions and loses its role. A new link kills the old one.
+predictions and loses its role. A new link kills the old one. A nickname has letters one can see, and nobody else's in the game.
 
 **What each one sees** (`worker/src/view.ts`, the only place that decides). The words of a prediction:
 
@@ -119,7 +120,8 @@ everyone. A bingo and a full card, and when, are worked out from the marks' own 
 server's: nobody can claim one.
 
 **Moving on.** Each write is for a phase, and is refused whole if the game has left it, even in the
-middle of the request. Moving names the phase the person saw, so two admins cannot undo each other.
+middle of the request. Moving names the phase the person saw, so two admins cannot undo each other. A mark
+that arrives as the game ends counts: the results are worked out again with it.
 
 **Writing.** What is typed and not saved waits in the tab, for each person it may be about: through closing the
 window, a refresh, or a session that ended.
@@ -137,7 +139,7 @@ changed; each then reads the group again as its person may see it. A rater's sta
 when all are given: a reading costs the database about ten rows a prediction.
 
 **Leaving.** One who leaves or is removed in `entry` is out of the game, and their predictions, with
-those about them, are put aside and come back with them within a year (`LIMITS.removedDays`); then
+those about them, are put aside and come back with them within a year (`LIMITS.removedDays`), without their emoji if another took it; then
 the clean-up deletes them for good. One who leaves later leaves a name that waits, in sight, for as
 long as the group does. Deleting an account deletes its name, what it wrote and what was written about it; past games
 keep its places, with no name. In the middle of a game, a cell whose prediction went is free. An

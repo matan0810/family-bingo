@@ -25,6 +25,24 @@ describe('strings', () => {
     for (const lang of [he, en]) expect(walk(lang).every((s) => s.trim())).toBe(true);
   });
 
+  it('one is said in words of one, not of many', () => {
+    for (const t of [he, en])
+      for (const text of [
+        t.stars(1),
+        t.predictionCount(1),
+        t.crowdNote(1, ''),
+        t.predictableNote(1, ''),
+        t.seerNote('', 1),
+        t.newCardAsk('', 1),
+        t.group.players(1),
+        t.game.wrote(1),
+        t.admin.days(1),
+        t.ceremony.left(1),
+      ])
+        // "1" is either alone, after a colon, or before a word of one.
+        expect(text).not.toMatch(/(?<!: )\b1 (?!star\b|player\b)/);
+  });
+
   it('picks Hebrew for Hebrew browsers and Israeli clocks', () => {
     expect(defaultLanguage(['he-IL', 'en'])).toBe('he');
     expect(defaultLanguage(['en-US'], 'Asia/Jerusalem')).toBe('he');

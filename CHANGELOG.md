@@ -42,6 +42,7 @@ Everything before 0.1.0 was published without a version; its history is in git.
 - A sign-in cut off by bad reception says that there is none, and an invite waits for the next try.
 - Nothing of a game stays on the device of someone removed from it.
 - A line of deleted predictions alone no longer looks like a bingo.
+- In Hebrew, one of a thing is said as one: "כוכב אחד", not "1 כוכבים".
 
 ## [0.11.0] - 2026-12-29
 

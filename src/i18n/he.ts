@@ -125,7 +125,7 @@ export const he = {
   rateAll: '📋 כל הניחושים ברשימה',
   rateWait: '⏳ עכשיו שלב הדירוג. המתכללים בוחרים את הניחושים הכי טובים, ואחר כך מתחילים!',
   nothingToRate: 'אין ניחושים לדרג',
-  stars: (n: number) => `${n} כוכבים`,
+  stars: (n: number) => (n === 1 ? 'כוכב אחד' : `${n} כוכבים`),
   suggest: 'הצעת ניסוח',
   suggestionSent: '💬 נשלחה הצעה',
   suggestionsTitle: '💬 הצעות ניסוח לניחושים שלך',
@@ -217,9 +217,11 @@ export const he = {
   seer: 'הכי הרבה ניחושים שהתגשמו',
   seerNote: (who: string, n: number) => `${who}: ${n === 1 ? 'ניחוש אחד' : `${n} ניחושים`}`,
   crowd: 'קרה אצל הכי הרבה',
-  crowdNote: (n: number, emojis: string) => `${n} שחקנים סימנו: ${emojis}`,
+  crowdNote: (n: number, emojis: string) =>
+    `${n === 1 ? 'סימון אחד' : `${n} שחקנים סימנו`}: ${emojis}`,
   predictable: 'הכי צפוי',
-  predictableNote: (n: number, who: string) => `${n} ניחושים על ${who} התגשמו`,
+  predictableNote: (n: number, who: string) =>
+    n === 1 ? `ניחוש אחד על ${who} התגשם` : `${n} ניחושים על ${who} התגשמו`,
   missed: 'הכי שווה שלא קרה',
   missedNote: (stars: string) => `⭐ ${stars} בדירוג, ואף אחד לא סימן`,
   reveal: '🎭 מי ניחש מה',
@@ -367,7 +369,6 @@ export const he = {
     danger: 'פעולות מסוכנות',
   } satisfies Record<Page, string>,
 
-  // A problem, in a person's own words
   // The stamp a game leaves in its players' passports
   stamp: {
     note: 'החותמת הזאת תוטבע בדרכון של כל מי ששיחק, כשהתוצאות מתגלות. התמונה בה היא סמל הטיול.',
@@ -421,6 +422,7 @@ export const he = {
     } satisfies Record<StampDesign['border'], string>,
   },
 
+  // A problem, in a person's own words
   report: {
     what: 'מה השתבש?',
     note: 'נא לא לכתוב פרטים אישיים. הדיווח נשלח בלי קישור לחשבון שלכם, ולכן לא נוכל לחזור אליכם.',
@@ -471,7 +473,7 @@ export const he = {
     full: 'מי שממלא ראשון את כל הכרטיס מנצח. בינגו (שורה) הוא בונוס בדרך. מתאים לטיול ארוך.',
     line: 'בינגו קלאסי: מי שממלא ראשון שורה, עמודה או אלכסון, מנצח. משחק קצר.',
   } satisfies Record<Win, string>,
-  predictionCount: (n: number) => `📊 ${n} ניחושים.`,
+  predictionCount: (n: number) => `📊 ${n === 1 ? 'ניחוש אחד' : `${n} ניחושים`}.`,
   enoughNote: '✅ מספיק לחוויה טובה · 👌 אפשר, אבל הכרטיסים יהיו דומים · ❌ חסרים ניחושים',
   entryNext: 'כשכולם סיימו לכתוב',
   entryNextNote: (raters: string) =>
@@ -510,7 +512,7 @@ export const he = {
     'כרטיס קשה מדי, או יותר מדי משבצות על אדם אחד? השחקן מקבל כרטיס חדש באותו גודל, והסימונים שלו מתאפסים. לשאר לא משתנה כלום.',
   newCard: '🔄 כרטיס חדש',
   newCardAsk: (p: string, marks: number) =>
-    `לתת ל־${p} כרטיס חדש?${marks ? `\n⚠️ ${marks} הסימונים של ${p} יימחקו.` : ''}\nהכרטיסים של השאר לא משתנים.`,
+    `לתת ל־${p} כרטיס חדש?${marks ? `\n⚠️ ${marks === 1 ? `הסימון של ${p} יימחק` : `${marks} הסימונים של ${p} יימחקו`}.` : ''}\nהכרטיסים של השאר לא משתנים.`,
   newCardDone: (p: string) => `🎲 ל־${p} יש כרטיס חדש`,
 
   // What can't be undone
@@ -586,7 +588,7 @@ export const he = {
     haveInvite: 'קיבלתם הזמנה? פשוט פותחים את הקישור.',
     createFirst: 'פותחים משחק 🚀',
     createNote: 'הקישור להזמנה מחכה בפנים',
-    players: (n: number) => `${n} שחקנים`,
+    players: (n: number) => (n === 1 ? 'שחקן אחד' : `${n} שחקנים`),
     enter: 'כניסה',
     create: 'משחק חדש',
     createWhat: 'טיול, חופשה או ארוחת שישי',

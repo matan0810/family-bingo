@@ -42,14 +42,14 @@ export function HomeScreen() {
 
   // On coming back to the site, or into reception, the games have gone on.
   useEffect(() => {
-    const again = () => {
+    const reread = () => {
       if (!document.hidden) setTries((n) => n + 1);
     };
-    document.addEventListener('visibilitychange', again);
-    window.addEventListener('online', again);
+    document.addEventListener('visibilitychange', reread);
+    window.addEventListener('online', reread);
     return () => {
-      document.removeEventListener('visibilitychange', again);
-      window.removeEventListener('online', again);
+      document.removeEventListener('visibilitychange', reread);
+      window.removeEventListener('online', reread);
     };
   }, []);
 

@@ -202,7 +202,7 @@ export const en: Strings = {
   seer: 'Most predictions that came true',
   seerNote: (who, n) => `${who}: ${n === 1 ? 'one prediction' : `${n} predictions`}`,
   crowd: 'Happened to the most',
-  crowdNote: (n, emojis) => `${n} players marked it: ${emojis}`,
+  crowdNote: (n, emojis) => `${n === 1 ? 'One player' : `${n} players`} marked it: ${emojis}`,
   predictable: 'Most predictable',
   predictableNote: (n, who) => `Predictions about ${who} that came true: ${n}`,
   missed: 'Best one that never happened',
