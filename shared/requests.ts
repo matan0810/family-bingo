@@ -3,12 +3,12 @@ import {
   CEREMONIES,
   COLORS,
   SIZES,
+  STARS,
   STATUSES,
   WINS,
   type Ceremony,
   type Level,
   type Tuning,
-  STARS,
 } from './game/config.ts';
 import { MAX_SYMBOLS, SYMBOLS } from './game/symbols.ts';
 import { STAMPS } from './game/stamps.ts';
