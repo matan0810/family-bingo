@@ -278,6 +278,7 @@ export const en: Strings = {
       word: 'Passport',
       wordToo: 'דרכון',
     },
+    valid: 'A game passport · valid for family trips only',
     open: 'Open the passport',
     before: 'Previous page',
     after: 'Next page',

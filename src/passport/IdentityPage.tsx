@@ -73,6 +73,7 @@ export function IdentityPage({ name, emoji, sums, ...page }: Props) {
             </div>
           ))}
         </dl>
+        <p className="valid">{t.passport.valid}</p>
       </div>
       <p className="code" aria-hidden="true">
         {code('BINGO', 'ON<THE<ROAD')}
