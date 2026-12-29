@@ -2,10 +2,10 @@ import './passport.css';
 import './design.css';
 import { useEffect } from 'react';
 import type { GroupSummary } from '../../shared/view';
+import { Loading } from '../components/Loading';
 import { Dialog } from '../components/Dialog';
 import { useI18n } from '../i18n/context';
 import { back, close, open as openPath, useRoute } from '../router/route';
-import { Loading } from '../screens/Waiting';
 import { facesOf } from '../server/faces';
 import { useFirstLook } from '../server/firstLook';
 import { useAccount } from '../server/session';
@@ -61,7 +61,7 @@ export function PassportDialog({ open, groups }: Props) {
       {!design ? (
         <Loading />
       ) : designing ? (
-        <DesignPage design={design} dark={dark} onDone={() => back('passport')} />
+        <DesignPage design={design} dark={dark} />
       ) : (
         <Book
           first={over === 'stamps' ? 1 + sheets.length : 0}

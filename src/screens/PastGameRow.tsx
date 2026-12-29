@@ -16,8 +16,9 @@ export function PastGameRow({ game }: { game: PastGame }) {
         {day(game.at, t.locale, t.now)} · {game.size}×{game.size}
       </div>
       <div>
-        {game.results.map((r) => (
-          <span className="res" key={r.p}>
+        {/* By place, not by name: two whose accounts are gone are called the same. */}
+        {game.results.map((r, k) => (
+          <span className="res" key={k}>
             {medal(r.place)} {who(s, r.p)}{' '}
             <small>
               {r.blackout ? '🏆' : r.bingo && '🎉'}

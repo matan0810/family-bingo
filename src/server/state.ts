@@ -3,6 +3,7 @@
  * by ids and leaves out what this player may not know; the screens go by names, which are unique
  * in a group, and count. So what is only counted gets a stand-in: an id nothing else has, no text.
  */
+import { freeCell } from '../../shared/game/logic';
 import type { Item, Marks, MarkEvent, PastGame, Rating, Stamp } from '../../shared/game/types';
 import type { GroupView } from '../../shared/view';
 import { UNTOLD, type State } from '../store/store';
@@ -125,12 +126,10 @@ function boardOf(view: GroupView, nameOf: NameOf): Pick<State, 'game' | 'marks' 
           }))
         : (play?.also ?? []).filter((a) => a.member === member));
     const more = standIns(cells - seen.length, member);
-    // A cell whose prediction was deleted is free: it stands as marked.
-    const free = (k: number) => `free:${member}:${k}`;
     const on = seen.flatMap(({ prediction, at }, k) =>
-      prediction === null ? [free(k)] : at === null ? [] : [prediction],
+      prediction === null ? [freeCell(member, k)] : at === null ? [] : [prediction],
     );
-    cards[p] = [...seen.map(({ prediction }, k) => prediction ?? free(k)), ...more];
+    cards[p] = [...seen.map(({ prediction }, k) => prediction ?? freeCell(member, k)), ...more];
     marks[p] = {
       marked: [...on, ...more.slice(0, Math.max(0, marked - on.length))],
       bingo: bingoAt !== undefined,

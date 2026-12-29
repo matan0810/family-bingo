@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { isRecord } from '../../shared/check';
 import { MAX_LENGTH } from '../../shared/game/config';
 import { readStored } from '../hooks/storage';
@@ -65,9 +65,12 @@ export function forgetDrafts() {
 /** A member's drafts, and changing one: an empty one is dropped. */
 export function useDrafts(member: string) {
   const [drafts, setDrafts] = useState(() => read(member));
+  /** The last ones: one that was saved is dropped when the answer comes, and more was typed by then. */
+  const latest = useRef(drafts);
   const set = (subject: string, draft: Draft) => {
-    const others = Object.entries(drafts).filter(([about]) => about !== subject);
+    const others = Object.entries(latest.current).filter(([about]) => about !== subject);
     const next = Object.fromEntries(isEmpty(draft) ? others : [...others, [subject, draft]]);
+    latest.current = next;
     keep(member, next);
     setDrafts(next);
   };

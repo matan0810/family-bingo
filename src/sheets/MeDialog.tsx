@@ -20,7 +20,7 @@ export function MeDialog({ me, open }: { me: string; open: boolean }) {
         taken={taken}
         onSave={(emoji) => emoji !== null && setLook(emoji)}
       />
-      {/* The owner hands the game over first, or deletes it. */}
+      {/* The owner deletes the game instead: it is never handed over. */}
       {!isOwner(s, me) && (
         <div className="lines">
           <ActLine

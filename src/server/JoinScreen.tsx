@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { InviteView } from '../../shared/view';
+import { Loading } from '../components/Loading';
 import { useI18n } from '../i18n/context';
 import { replace, useRoute } from '../router/route';
-import { Loading } from '../screens/Waiting';
 import { enter, fetchGroups, fetchInvite } from './account';
 import { facesOf } from './faces';
 import { refusalText } from './group';

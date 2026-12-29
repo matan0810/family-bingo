@@ -2,7 +2,7 @@ import './design.css';
 import { useState } from 'react';
 import { STAMPS } from '../../shared/game/stamps';
 import { useI18n } from '../i18n/context';
-import { back } from '../router/route';
+import { backFromHere } from '../router/route';
 import { useView } from '../server/group';
 import { setStamp } from '../server/manage';
 import { useTheme } from '../theme/theme';
@@ -29,12 +29,13 @@ export function StampDesigner() {
   const { shape, ink, font, border } = STAMPS.lists;
   const words = t.stamp;
   const save = async () => {
+    const done = backFromHere('settings');
     setBusy(true);
     const kept = await setStamp(next);
     setBusy(false);
     if (!kept) return;
     toast(t.saved);
-    back('settings');
+    done();
   };
   return (
     <div className="designing">

@@ -2,7 +2,7 @@
  * The game's logic, pure: no page, no server, no state of its own. Everything comes in as
  * arguments, randomness too, so the tests check it directly. The rules are in DESIGN.md.
  */
-import { COLORS, EMOJIS, GOOD, type Win } from './config';
+import { COLORS, EMOJIS, GOOD, STARS, type Win } from './config';
 import type { Cards, Item, MarkEvent, Marks, MaybeStamp, Rating } from './types';
 
 export type Random = () => number;
@@ -61,20 +61,26 @@ export function lines(n: number): number[][] {
   ];
 }
 
-const isOn = (ids: readonly string[], on: ReadonlySet<string>) => (k: number) => {
-  const id = ids[k];
-  return id !== undefined && on.has(id);
-};
+const FREE = 'free:';
+/** A place on someone's card whose prediction was deleted: it stands as marked. */
+export const freeCell = (whose: string, place: number) => `${FREE}${whose}:${place}`;
+/** Whether all of these are marked, and not only because they are all free: as marksOf() has it. */
+const isMade = (cells: readonly (string | undefined)[], on: ReadonlySet<string>) =>
+  cells.every((id) => id !== undefined && on.has(id)) && cells.some((id) => !id?.startsWith(FREE));
 
 /** The places that are part of a finished line. */
 export const bingoCells = (ids: readonly string[], on: ReadonlySet<string>, n: number) =>
   new Set(
     lines(n)
-      .filter((line) => line.every(isOn(ids, on)))
+      .filter((line) =>
+        isMade(
+          line.map((k) => ids[k]),
+          on,
+        ),
+      )
       .flat(),
   );
-export const isBlackout = (ids: readonly string[], on: ReadonlySet<string>) =>
-  ids.length > 0 && ids.every((id) => on.has(id));
+export const isBlackout = (ids: readonly string[], on: ReadonlySet<string>) => isMade(ids, on);
 
 // ---- places ----
 
@@ -82,7 +88,7 @@ type Order<T> = (a: T, b: T) => number;
 export type Placed<T> = T & { place: number };
 
 /** Sorted, each with a place; rows that compare equal share one. */
-export function withPlaces<T>(rows: readonly T[], order: Order<T>): Placed<T>[] {
+function withPlaces<T>(rows: readonly T[], order: Order<T>): Placed<T>[] {
   const placed: Placed<T>[] = [];
   for (const [k, row] of [...rows].sort(order).entries()) {
     const above = placed[k - 1];
@@ -143,7 +149,7 @@ export const winnersOf = <T extends { n: number; place: number }>(rows: readonly
 
 const UNRATED = 1.5;
 
-const MAX_STARS = 3;
+const MAX_STARS = Math.max(...STARS);
 /** The average stars of each prediction that was rated, 0 to 3. */
 export function averageStars(
   ratings: readonly Pick<Rating, 'item' | 'stars'>[],

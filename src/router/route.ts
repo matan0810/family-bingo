@@ -101,12 +101,24 @@ export function close() {
   backTo(address, over.length - at);
 }
 
+type Menu = 'account' | 'passport' | 'settings';
 /** One step back within a screen: from a page of it to `path`, which it opened from. */
-export function back(path: 'account' | 'me' | 'passport' | 'settings') {
+export function back(path: Menu) {
   const address = addressOf(path);
   const over = beneath();
   if (over.at(-1) === address) backTo(address, 1);
   else replace(path);
+}
+
+/**
+ * The same, for a page that first saves: asked for as the saving begins, and does nothing if by its
+ * end the page was left.
+ */
+export function backFromHere(path: Menu) {
+  const here = shown.get();
+  return () => {
+    if (shown.get() === here) back(path);
+  };
 }
 
 /** The current address, in the hash, because GitHub Pages serves one page. */

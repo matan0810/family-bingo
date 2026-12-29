@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { MAX_LENGTH } from '../../shared/game/config';
 import { SymbolGrid } from '../components/SymbolGrid';
 import { useI18n } from '../i18n/context';
-import { back } from '../router/route';
+import { backFromHere } from '../router/route';
 import { toast } from '../ui/toast';
 import { useView } from './group';
 import { setSymbols, setTitle } from './manage';
@@ -19,12 +19,13 @@ export function NamePage() {
   const renamed = next !== view.title;
   const redrawn = symbols.join(' ') !== view.symbols.join(' ');
   const save = async () => {
+    const done = backFromHere('settings');
     setBusy(true);
     const kept = (!renamed || (await setTitle(next))) && (!redrawn || (await setSymbols(symbols)));
     setBusy(false);
     if (!kept) return;
     toast(t.saved);
-    back('settings');
+    done();
   };
   return (
     <form

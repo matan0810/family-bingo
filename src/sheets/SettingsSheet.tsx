@@ -2,12 +2,12 @@ import type { ReactNode } from 'react';
 import { can, type Action, type Role } from '../../shared/capabilities';
 import type { Status } from '../../shared/game/config';
 import { Dialog } from '../components/Dialog';
+import { Loading } from '../components/Loading';
 import { again } from '../load/again';
 import { later } from '../load/later';
-import { Loading } from '../screens/Waiting';
 import { useI18n } from '../i18n/context';
 import { back, close, PAGES, useRoute, type Page } from '../router/route';
-import { useView } from '../server/group';
+import { roleIn, useView } from '../server/group';
 import { LogPage } from '../server/LogPage';
 import { NamePage } from '../server/NamePage';
 import { PeoplePage } from '../server/PeoplePage';
@@ -66,7 +66,7 @@ export function SettingsSheet({ open }: { open: boolean }) {
   const { t } = useI18n();
   const view = useView();
   const [, named] = useRoute().parts;
-  const role = view?.members.find((m) => m.id === view.me)?.role ?? 'member';
+  const role = roleIn(view);
   const pages = PAGES.filter((page) => has(page, role, game.status));
   const page = pages.find((one) => one === named);
   return (

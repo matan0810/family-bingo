@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { LIMITS } from '../../shared/limits';
 import type { Report } from '../../shared/reports';
 import { useI18n } from '../i18n/context';
-import { back } from '../router/route';
+import { backFromHere } from '../router/route';
 import { toast } from '../ui/toast';
 import { call } from './api';
 import { refusalText } from './group';
@@ -23,11 +23,12 @@ export function ReportForm({ screen, menu }: Props) {
   const [words, setWords] = useState('');
   const [busy, setBusy] = useState(false);
   const send = async () => {
+    const done = backFromHere(menu);
     setBusy(true);
     const report: Report = { words: words.trim(), screen, version: __APP_VERSION__ };
     const answer = await call('POST', '/reports', { body: report });
     setBusy(false);
-    if (answer.ok) back(menu);
+    if (answer.ok) done();
     toast(
       answer.ok
         ? t.report.sent

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { GroupSummary } from '../../shared/view';
 import { isCalm } from '../hooks/calm';
 import { useI18n } from '../i18n/context';
@@ -16,11 +16,18 @@ const SCENES = ['🌲⛺🌳', '🌵☀️🐪', '🌾🐄🌻', '⛰️🦅🌲
 export function GameMap({ groups }: { groups: readonly GroupSummary[] }) {
   const { t } = useI18n();
   const [at, setAt] = useState(0);
+  /** The car on its way: a second tap meanwhile does nothing. */
+  const way = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(way.current), []);
   /** The car drives there first, if it is elsewhere. */
   const drive = (stop: number, then: () => void) => {
+    if (way.current !== undefined) return;
     setAt(stop);
-    if (stop === at || isCalm()) then();
-    else setTimeout(then, DRIVE_MS);
+    if (stop === at || isCalm()) return then();
+    way.current = setTimeout(() => {
+      way.current = undefined;
+      then();
+    }, DRIVE_MS);
   };
   const scene = (k: number) => (
     <span className="scene" aria-hidden="true">

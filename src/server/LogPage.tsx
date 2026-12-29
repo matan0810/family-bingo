@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AuditEntry } from '../../shared/audit';
+import { Loading } from '../components/Loading';
 import { useI18n } from '../i18n/context';
 import { useView } from './group';
 import { fetchLog } from './manage';
@@ -19,7 +20,7 @@ export function LogPage() {
       here = false;
     };
   }, [version]);
-  if (log === null) return <p className="muted">{t.loading}</p>;
+  if (log === null) return <Loading />;
   if (log === 'failed') return <p className="muted">{t.group.refused.failed}</p>;
   const nameOf = (id: string | null) =>
     view?.members.find((m) => m.id === id)?.name ?? t.group.former;

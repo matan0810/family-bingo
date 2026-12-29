@@ -48,6 +48,12 @@ export const COLORS: ReadonlyMap<string, string> = new Map(EMOJIS);
 /** General events, about no one in particular. */
 export const GENERAL = { emoji: '🌍', color: '#0ea5e9' } as const;
 
+/** The colour of whoever has none of these: a player no longer in the game, say. */
+export const NO_COLOR = '#888888';
+
+/** What a prediction may be rated. */
+export const STARS: readonly number[] = [0, 1, 2, 3];
+
 export const SIZES = [2, 3, 4, 5] as const;
 export const DEFAULT_SIZE = 3;
 

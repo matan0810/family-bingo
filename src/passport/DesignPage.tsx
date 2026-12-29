@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PASSPORTS, type PassportDesign } from '../../shared/passport';
 import { useI18n } from '../i18n/context';
+import { backFromHere } from '../router/route';
 import { toast } from '../ui/toast';
 import { Cover } from './Cover';
 import { foilOf, LEATHER } from './covers';
@@ -12,22 +13,22 @@ import { PickActions, Picks } from './Picks';
 interface Props {
   design: PassportDesign;
   dark: boolean;
-  onDone: () => void;
 }
 /** How my passport looks: its cover, and the land on its pages. */
-export function DesignPage({ design, dark, onDone }: Props) {
+export function DesignPage({ design, dark }: Props) {
   const { t } = useI18n();
   const [next, setNext] = useState(design);
   const [busy, setBusy] = useState(false);
   const words = t.passport.design;
   const { cover, foil, emblem, scene } = PASSPORTS.lists;
   const save = async () => {
+    const done = backFromHere('passport');
     setBusy(true);
     const kept = await saveDesign(next);
     setBusy(false);
     if (!kept) return;
     toast(t.saved);
-    onDone();
+    done();
   };
   return (
     <div className="designing" id="designing">

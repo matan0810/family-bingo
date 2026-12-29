@@ -4,12 +4,13 @@ import { strings } from '../i18n/current';
 import * as server from '../server/actions';
 import { ask } from '../ui/ask';
 import { toast } from '../ui/toast';
-import { closeDialog, getState, openDialog } from './store';
+import { finishDialog, getState, openDialog } from './store';
 
 export async function deletePrediction(id: string) {
   const t = strings();
+  const { dialog } = getState();
   if (!(await ask({ text: t.removeAsk, yes: t.remove, danger: true }))) return;
-  if (await server.deletePrediction(id)) closeDialog();
+  if (await server.deletePrediction(id)) finishDialog(dialog);
 }
 
 // ---- wording ----
@@ -23,9 +24,10 @@ export function openSuggest(i: Item) {
 /** Saves the author's new text, or sends the author a rater's. It stays open if that failed. */
 export async function saveWording(kind: 'edit' | 'suggest', i: Item, text: string) {
   const t = strings();
+  const { dialog } = getState();
   const kept = await (kind === 'edit' ? server.setText(i.id, text) : server.suggest(i, text));
   if (!kept) return;
-  closeDialog();
+  finishDialog(dialog);
   toast(kind === 'edit' ? t.saved : t.suggestionSentTo(i.author));
 }
 

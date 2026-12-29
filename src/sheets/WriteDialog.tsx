@@ -2,7 +2,7 @@ import { Dialog } from '../components/Dialog';
 import { useI18n } from '../i18n/context';
 import { addPrediction } from '../server/actions';
 import { emojiOf } from '../store/select';
-import { closeDialog, useGame } from '../store/store';
+import { closeDialog, finishDialog, useGame } from '../store/store';
 import { GENERAL } from '../../shared/game/config';
 import { toast } from '../ui/toast';
 import { useDrafts, type Draft } from './drafts';
@@ -31,7 +31,7 @@ export function WriteDialog({ member }: { member: string }) {
     const about = subject === null ? [] : [subject, ...draft.involved];
     if (!(await addPrediction(about, draft.text.trim()))) return;
     keep(EMPTY);
-    closeDialog();
+    finishDialog(now);
     toast(t.saved);
   };
   return (

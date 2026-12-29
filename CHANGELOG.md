@@ -34,6 +34,14 @@ Everything before 0.1.0 was published without a version; its history is in git.
   choosing it at the same moment. One brought back to a game takes another emoji if theirs is in use.
 - A nickname that looks empty, or like another's because of hidden signs in it, is refused.
 - When someone deletes their account, the others' screens show it at once.
+- With slow reception, what is saved late no longer closes, empties or reopens another window: a prediction being typed
+  stays, and closing a settings page while it saves leaves it closed.
+- Moving to another game while a change in the last one is on its way no longer sticks on "loading".
+- Two quick taps on a game, with the car on its way to it, go in once, so one step back is home.
+- My games are read again on coming back to the site, or into reception.
+- A sign-in cut off by bad reception says that there is none, and an invite waits for the next try.
+- Nothing of a game stays on the device of someone removed from it.
+- A line of deleted predictions alone no longer looks like a bingo.
 
 ## [0.11.0] - 2026-12-29
 

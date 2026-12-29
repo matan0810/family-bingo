@@ -2,6 +2,7 @@ import './admin.css';
 import { useEffect, useState } from 'react';
 import type { AdminOverview } from '../../../shared/admin';
 import { Fold } from '../../components/Fold';
+import { Loading } from '../../components/Loading';
 import { useI18n } from '../../i18n/context';
 import type { Me } from '../read';
 import { fetchSite } from './actions';
@@ -15,7 +16,7 @@ import { SiteNumbers } from './SiteNumbers';
 /** The site as a whole, for its admin; to anybody else, the code that `ADMIN_USERS` takes. */
 export function AdminPage({ me }: { me: Me | null }) {
   const { t } = useI18n();
-  if (!me) return <p className="muted">{t.loading}</p>;
+  if (!me) return <Loading />;
   if (me.admin) return <Site />;
   return (
     <>
@@ -50,7 +51,7 @@ function Site() {
   }, [tries]);
   return (
     <div className="site">
-      {site === undefined && <p className="muted">{t.loading}</p>}
+      {site === undefined && <Loading />}
       {site === 'failed' && (
         <button type="button" className="ghost" onClick={() => setTries((n) => n + 1)}>
           {t.group.again}

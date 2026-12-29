@@ -9,7 +9,7 @@ import { forgetDrafts } from '../sheets/drafts';
 import { ask } from '../ui/ask';
 import { toast } from '../ui/toast';
 import { call, type Answer } from './api';
-import { getView, goHome, leaveGroup, openGroup, refusalText } from './group';
+import { dropGroup, getView, goHome, leaveGroup, openGroup, refusalText } from './group';
 import { saveFirstLook, takeFirstLook } from './firstLook';
 import { parseInvite, saveJoining, type Invite } from './invites';
 import { forgetPassport } from '../passport/design';
@@ -91,13 +91,6 @@ export async function quitGroup() {
   const answer = await call('DELETE', `/groups/${view.id}/members/me`);
   if (!answer.ok) return toast(refusalText(answer.why));
   dropGroup();
-}
-
-/** The group on screen is no longer mine. */
-export function dropGroup() {
-  leaveGroup();
-  writeSaved(SAVED.view, null);
-  goHome();
 }
 
 export async function signOut() {

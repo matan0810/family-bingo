@@ -23,7 +23,7 @@ export type OpenDialog =
   | { kind: 'write'; subject: string | null }
   | { kind: 'board'; player: string };
 
-export interface Nudge {
+interface Nudge {
   player: string;
   id: string;
 }
@@ -105,3 +105,7 @@ export const update = (change: Partial<State>) => state.set({ ...state.get(), ..
 
 export const openDialog = (dialog: OpenDialog) => update({ dialog });
 export const closeDialog = () => update({ dialog: null });
+/** Once what `dialog` was for is done: closes it, unless it was closed meanwhile and another opened. */
+export const finishDialog = (dialog: OpenDialog | null) => {
+  if (getState().dialog === dialog) closeDialog();
+};

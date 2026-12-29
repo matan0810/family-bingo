@@ -24,6 +24,7 @@ const ALL = [
   'admin',
   'site-admin',
   'offline',
+  'slow',
   'shipped',
   'addresses',
   'layout',

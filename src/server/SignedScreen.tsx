@@ -1,37 +1,52 @@
 import { useEffect, useState } from 'react';
+import { Loading } from '../components/Loading';
 import { useI18n } from '../i18n/context';
+import type { Strings } from '../i18n/strings';
 import { replace, useRoute } from '../router/route';
-import { Loading } from '../screens/Waiting';
-import { backOf, finishSignIn } from './signIn';
+import { useJoining } from './invites';
+import { backOf, finishSignIn, type SignInError } from './signIn';
 import { PrivacyLink } from './PrivacyLink';
 import { SignInButton } from './SignInButton';
+
+function why(error: string | null, { group }: Strings): string {
+  switch (error) {
+    case 'cancelled':
+      return group.signInCancelled;
+    case 'unavailable':
+      return group.signInUnavailable;
+    case 'busy':
+    case 'failed':
+    case 'none':
+      return group.refused[error];
+    default:
+      return group.signInExpired;
+  }
+}
 
 /** Back from Google: on with it, or what went wrong and another try. */
 export function SignedScreen() {
   const { parts, params } = useRoute();
   const { t } = useI18n();
-  const [failed, setFailed] = useState(false);
+  const joining = useJoining();
+  const [failed, setFailed] = useState<SignInError | null>(null);
   const code = parts[1];
   useEffect(() => {
     if (code === undefined) return;
-    void finishSignIn(code).then((back) => {
-      if (back === null) setFailed(true);
-      else replace(back);
+    void finishSignIn(code).then((ended) => {
+      if ('error' in ended) setFailed(ended.error);
+      else replace(ended.back);
     });
   }, [code]);
   if (code !== undefined && !failed) return <Loading />;
-  const error = params.get('error');
+  // The address says where to go back to only when the server sent the person back with an error.
+  const back = failed ? (joining ? 'join' : '') : backOf(params.get('back'));
   return (
     <section className="welcome">
       <h1 className="wtitle">{t.group.signInFailed}</h1>
       <p className="wsub" role="alert">
-        {error === 'cancelled'
-          ? t.group.signInCancelled
-          : error === 'unavailable'
-            ? t.group.signInUnavailable
-            : t.group.signInExpired}
+        {why(failed ?? params.get('error'), t)}
       </p>
-      <SignInButton back={backOf(params.get('back'))} />
+      <SignInButton back={back} />
       <PrivacyLink />
     </section>
   );

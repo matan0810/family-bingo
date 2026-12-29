@@ -89,6 +89,17 @@ describe('lines, bingo and places', () => {
     expect(L.isBlackout([], new Set())).toBe(false);
   });
 
+  it('a line, or a card, of free cells alone is nobody’s bingo', () => {
+    const free = range(9).map((k) => L.freeCell('someone', k));
+    const card = [...free.slice(0, 3), ...ITEMS.slice(0, 6).map((i) => i.id)];
+    expect(L.bingoCells(card, new Set(free), 3).size).toBe(0);
+    expect(L.isBlackout(free, new Set(free))).toBe(false);
+    // With one mark of mine in it, it is.
+    const [, , , mine = ''] = card;
+    const mixed = [mine, ...free.slice(1)];
+    expect([...L.bingoCells(mixed, new Set(mixed), 3)]).toContain(0);
+  });
+
   it('places by a full card, marks, then bingo; or by the first line; ties share', () => {
     const full = ['x', 'y', 'z'];
     const marks = {

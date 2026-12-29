@@ -4,9 +4,8 @@ import type { MemberView } from '../../shared/view';
 import { strings } from '../i18n/current';
 import { ask } from '../ui/ask';
 import { toast } from '../ui/toast';
-import { dropGroup } from './account';
 import { call } from './api';
-import { getView, send } from './group';
+import { dropGroup, getView, send } from './group';
 import { readLog } from './read';
 
 export const setTitle = (title: string) => send('POST', '/title', { title });

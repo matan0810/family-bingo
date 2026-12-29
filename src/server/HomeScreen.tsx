@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
+import { Loading } from '../components/Loading';
 import { useI18n } from '../i18n/context';
 import { useRoute } from '../router/route';
 import { again } from '../load/again';
 import { lateDialog } from '../load/LateDialog';
-import { Loading } from '../screens/Waiting';
 import { fetchGroups, savedGroups } from './account';
 import { GameMap } from './GameMap';
 import { refusalText } from './group';
@@ -39,6 +39,19 @@ export function HomeScreen() {
       here = false;
     };
   }, [tries, making]);
+
+  // On coming back to the site, or into reception, the games have gone on.
+  useEffect(() => {
+    const again = () => {
+      if (!document.hidden) setTries((n) => n + 1);
+    };
+    document.addEventListener('visibilitychange', again);
+    window.addEventListener('online', again);
+    return () => {
+      document.removeEventListener('visibilitychange', again);
+      window.removeEventListener('online', again);
+    };
+  }, []);
 
   if (making) return <NewGroup />;
   if (groups === null && refused === null) return <Loading />;

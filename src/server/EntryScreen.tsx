@@ -1,5 +1,5 @@
+import { Loading } from '../components/Loading';
 import { useI18n } from '../i18n/context';
-import { Loading } from '../screens/Waiting';
 import { useGame } from '../store/store';
 import { HomeScreen } from './HomeScreen';
 import { JoinScreen } from './JoinScreen';
