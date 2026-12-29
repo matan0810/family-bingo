@@ -8,6 +8,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-29
+
 ### Added
 
 - A problem can be told of from the account, or from how to play in a game's settings, in up to 300 characters.
