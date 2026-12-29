@@ -163,8 +163,7 @@ export const en: Strings = {
   someoneFull: (who) => `${who}: a full card! 🏆`,
   someoneBingo: (who, wins) => `${who}: bingo! ${wins ? '🏆' : '🎉'}`,
 
-  winners: (players) =>
-    `${new Intl.ListFormat('en', { type: 'conjunction' }).format(players)} on top!`,
+  winners: (names) => `${names} on top!`,
   nobodyWon: 'The game is over',
   whoWon: 'Who won?',
   ceremony: {

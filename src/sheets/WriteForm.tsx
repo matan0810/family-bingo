@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MAX_LENGTH } from '../../shared/game/config';
 import { without } from '../../shared/lists';
 import { PlayerChip } from '../components/PlayerChip';
+import { useSending } from '../hooks/sending';
 import { useI18n } from '../i18n/context';
 import { useGame } from '../store/store';
 import type { Draft } from './drafts';
@@ -19,21 +20,10 @@ export function WriteForm({ subject, draft, onChange, onSave }: Props) {
   const { t } = useI18n();
   const { text, involved } = draft;
   const [more, setMore] = useState(involved.length > 0);
-  const [busy, setBusy] = useState(false);
+  const { busy, submit } = useSending();
   const others = config.players.filter((p) => p !== me && p !== subject);
-  const save = async () => {
-    setBusy(true);
-    await onSave();
-    setBusy(false);
-  };
   return (
-    <form
-      id="add"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void save();
-      }}
-    >
+    <form id="add" onSubmit={submit(onSave)}>
       <textarea
         id="text"
         className="words"

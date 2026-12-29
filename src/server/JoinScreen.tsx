@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import type { InviteView } from '../../shared/view';
 import { Loading } from '../components/Loading';
+import { useAnswer } from '../hooks/answer';
 import { useI18n } from '../i18n/context';
 import { replace, useRoute } from '../router/route';
 import { enter, fetchGroups, fetchInvite } from './account';
+import type { Answer, Why } from './api';
 import { facesOf } from './faces';
-import { refusalText } from './group';
 import { parseInvite, saveJoining, useJoining, type Invite } from './invites';
 import { NameChoice } from './NameChoice';
+import { refusalText } from './refused';
 import { useAccount } from './session';
 import { PrivacyLink } from './PrivacyLink';
 import { SignInButton } from './SignInButton';
-
-type Found = InviteView | Exclude<Awaited<ReturnType<typeof fetchInvite>>, InviteView>;
 
 /** An invite, off the address at once: it would stay in the history, and be copied with it. */
 export function JoinScreen() {
@@ -24,54 +24,54 @@ export function JoinScreen() {
     replace('join');
   }, [id, secret]);
   if (id !== undefined) return <Loading />;
-  return <Invited key={invite?.secret} invite={invite} />;
+  return invite ? <Invited key={invite.secret} invite={invite} /> : <Failed why="invite-wrong" />;
+}
+
+/** An invite that opened nothing; `again` where another try may. */
+function Failed({ why, again }: { why: Why; again?: () => void }) {
+  const { t } = useI18n();
+  return (
+    <section className="welcome">
+      <h1 className="wtitle">{t.group.inviteFailed}</h1>
+      <p className="wsub" role="alert">
+        {refusalText(why)}
+      </p>
+      {again && why !== 'invite-wrong' && (
+        <button type="button" className="go" onClick={again}>
+          {t.group.again}
+        </button>
+      )}
+      <button type="button" className="ghost" data-act="home" onClick={() => replace('')}>
+        {t.group.toHome}
+      </button>
+    </section>
+  );
+}
+
+/** What the invite opens, or `inside` for one who is in that game already. */
+async function lookAt(invite: Invite, signedIn: boolean): Promise<Answer<InviteView | 'inside'>> {
+  const mine = signedIn ? await fetchGroups() : null;
+  return mine?.ok && mine.body.some((g) => g.id === invite.id)
+    ? { ok: true, body: 'inside' }
+    : fetchInvite(invite);
 }
 
 /** Whose invite it is, and then which name in it is mine. */
-function Invited({ invite }: { invite: Invite | null }) {
+function Invited({ invite }: { invite: Invite }) {
   const { t } = useI18n();
   const signedIn = useAccount() !== null;
-  const [found, setFound] = useState<Found | null>(null);
-  const [tries, setTries] = useState(0);
+  const {
+    body: found,
+    why,
+    again,
+  } = useAnswer(() => lookAt(invite, signedIn), { about: String(signedIn) });
+  const inside = found === 'inside';
   useEffect(() => {
-    if (!invite) return;
-    let here = true;
-    void (async () => {
-      // One who is in already goes in.
-      const mine = signedIn ? await fetchGroups() : [];
-      if (here && Array.isArray(mine) && mine.some((g) => g.id === invite.id)) {
-        enter(invite.id);
-        return;
-      }
-      const next = await fetchInvite(invite);
-      if (here) setFound(next);
-    })();
-    return () => {
-      here = false;
-    };
-  }, [invite, signedIn, tries]);
+    if (inside) enter(invite.id);
+  }, [inside, invite.id]);
 
-  const again = () => setTries((n) => n + 1);
-  if (invite && found === null) return <Loading />;
-  if (!invite || found === null || typeof found === 'string') {
-    const why = invite && typeof found === 'string' ? found : 'invite-wrong';
-    return (
-      <section className="welcome">
-        <h1 className="wtitle">{t.group.inviteFailed}</h1>
-        <p className="wsub" role="alert">
-          {refusalText(why)}
-        </p>
-        {why !== 'invite-wrong' && (
-          <button type="button" className="go" onClick={again}>
-            {t.group.again}
-          </button>
-        )}
-        <button type="button" className="ghost" data-act="home" onClick={() => replace('')}>
-          {t.group.toHome}
-        </button>
-      </section>
-    );
-  }
+  if (why) return <Failed why={why} again={again} />;
+  if (!found || inside) return <Loading />;
   return (
     <section className="welcome">
       <div className="fam" aria-hidden="true">

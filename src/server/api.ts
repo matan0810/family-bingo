@@ -3,10 +3,11 @@ import { REFUSALS, type Refusal } from '../../shared/refusals';
 import { readAccount, saveAccount } from './session';
 
 /** What the server answered, or why it did not. */
-export type Answer =
-  | { ok: true; body: unknown }
-  /** `out`: this device is signed out. `none`: no answer at all. */
-  | { ok: false; why: Refusal | 'out' | 'busy' | 'failed' | 'none' };
+export type Answer<T = unknown> = { ok: true; body: T } | { ok: false; why: Why };
+/** `out`: this device is signed out. `none`: no answer at all. */
+export type Why = Refusal | 'out' | 'busy' | 'failed' | 'none';
+
+type Method = 'GET' | 'POST' | 'DELETE';
 
 interface Options {
   body?: unknown;
@@ -17,7 +18,7 @@ const isRefusal = (code: unknown): code is Refusal => typeof code === 'string' &
 
 /** Calls the server, as the account signed in here if there is one. */
 export async function call(
-  method: 'GET' | 'POST' | 'DELETE',
+  method: Method,
   path: string,
   { body, headers }: Options = {},
 ): Promise<Answer> {
@@ -49,4 +50,17 @@ export async function call(
   if (answer.status === 429) return { ok: false, why: 'busy' };
   const code = isRecord(said) ? said.code : undefined;
   return { ok: false, why: isRefusal(code) ? code : 'failed' };
+}
+
+/** The same, for an answer that `read` makes something of: one it cannot read is no answer. */
+export async function callFor<T>(
+  read: (body: unknown) => T | undefined,
+  method: Method,
+  path: string,
+  options?: Options,
+): Promise<Answer<T>> {
+  const answer = await call(method, path, options);
+  if (!answer.ok) return answer;
+  const body = read(answer.body);
+  return body === undefined ? { ok: false, why: 'failed' } : { ok: true, body };
 }

@@ -1,6 +1,6 @@
 /** The account and its groups: opening one, joining, leaving, and leaving for good. */
 import { isRecord } from '../../shared/check';
-import type { GroupSummary, InviteView } from '../../shared/view';
+import type { GroupSummary } from '../../shared/view';
 import { readSaved, readStored, writeSaved, writeStored } from '../hooks/storage';
 import { strings } from '../i18n/current';
 import { open } from '../router/route';
@@ -8,44 +8,41 @@ import { SAVED } from '../saved';
 import { forgetDrafts } from '../sheets/drafts';
 import { ask } from '../ui/ask';
 import { toast } from '../ui/toast';
-import { call, type Answer } from './api';
-import { dropGroup, getView, goHome, leaveGroup, openGroup, refusalText } from './group';
+import { call, callFor } from './api';
+import { dropGroup, getView, goHome, leaveGroup, openGroup } from './group';
 import { saveFirstLook, takeFirstLook } from './firstLook';
 import { parseInvite, saveJoining, type Invite } from './invites';
 import { forgetPassport } from '../passport/design';
 import { readGroups, readInviteView } from './read';
+import { accepted, refusalText } from './refused';
 import { saveAccount } from './session';
 
-type Why = (Answer & { ok: false })['why'];
-
-export async function fetchGroups(): Promise<GroupSummary[] | Why> {
-  const answer = await call('GET', '/groups');
-  if (!answer.ok) return answer.why;
-  const groups = readGroups(answer.body);
-  if (!groups) return 'failed';
-  writeStored(SAVED.groups, groups);
-  return groups;
+export async function fetchGroups() {
+  const answer = await callFor(readGroups, 'GET', '/groups');
+  if (answer.ok) writeStored(SAVED.groups, answer.body);
+  return answer;
 }
 /** My games as the server told them last: shown until it answers, and with no reception. */
 export const savedGroups = () =>
   readStored<GroupSummary[] | null>(readSaved(SAVED.groups), null, readGroups);
 
+/** A group just opened, with the invite to it. */
+function readMade(body: unknown) {
+  if (!isRecord(body)) return undefined;
+  const { group, invite: secret } = body;
+  const invite = parseInvite({ id: isRecord(group) ? group.id : undefined, secret });
+  return invite && { id: invite.id, group };
+}
 export async function createGroup(
   title: string,
   name: string,
   symbols: string[],
 ): Promise<boolean> {
-  const answer = await call('POST', '/groups', {
+  const answer = await callFor(readMade, 'POST', '/groups', {
     body: { title, name, ...(symbols.length > 0 && { symbols }) },
   });
-  if (!answer.ok) {
-    toast(refusalText(answer.why));
-    return false;
-  }
-  const { group, invite } = isRecord(answer.body) ? answer.body : {};
-  const made = parseInvite({ id: isRecord(group) ? group.id : undefined, secret: invite });
-  if (!made) return false;
-  openGroup(made.id, group);
+  if (!accepted(answer)) return false;
+  openGroup(answer.body.id, answer.body.group);
   takeFirstLook();
   return true;
 }
@@ -53,10 +50,8 @@ export async function createGroup(
 const withInvite = ({ secret }: Invite) => ({ 'X-Invite': secret });
 
 /** What an invite opens. */
-export async function fetchInvite(invite: Invite): Promise<InviteView | Why> {
-  const answer = await call('GET', `/groups/${invite.id}/invite`, { headers: withInvite(invite) });
-  return answer.ok ? (readInviteView(answer.body) ?? 'failed') : answer.why;
-}
+export const fetchInvite = (invite: Invite) =>
+  callFor(readInviteView, 'GET', `/groups/${invite.id}/invite`, { headers: withInvite(invite) });
 
 /** `claim`: the name is there already, and waits for me. */
 export async function join(invite: Invite, name: string, claim: boolean): Promise<boolean> {
@@ -64,10 +59,7 @@ export async function join(invite: Invite, name: string, claim: boolean): Promis
     body: { name, claim },
     headers: withInvite(invite),
   });
-  if (!answer.ok) {
-    toast(refusalText(answer.why));
-    return false;
-  }
+  if (!accepted(answer)) return false;
   enter(invite.id, answer.body);
   takeFirstLook();
   return true;
@@ -89,8 +81,7 @@ export async function quitGroup() {
   if (!view || !(await ask({ text: group.quitAsk(view.title), yes: group.quit, danger: true })))
     return;
   const answer = await call('DELETE', `/groups/${view.id}/members/me`);
-  if (!answer.ok) return toast(refusalText(answer.why));
-  dropGroup();
+  if (accepted(answer)) dropGroup();
 }
 
 export async function signOut() {

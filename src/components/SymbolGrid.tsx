@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FLAGS, MAX_SYMBOLS, SCENES } from '../../shared/game/symbols';
+import { without } from '../../shared/lists';
 import { useI18n } from '../i18n/context';
 
 const KINDS = ['scenes', 'flags'] as const;
@@ -41,7 +42,7 @@ export function SymbolGrid({ chosen, onChange }: Props) {
         title={name}
         aria-pressed={on}
         disabled={!on && full}
-        onClick={() => onChange(on ? chosen.filter((x) => x !== symbol) : [...chosen, symbol])}
+        onClick={() => onChange(on ? without(chosen, symbol) : [...chosen, symbol])}
       >
         {symbol}
       </button>

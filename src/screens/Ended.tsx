@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { winnersOf } from '../../shared/game/places';
 import { Winner } from '../components/Winner';
+import { listOf } from '../i18n/listOf';
 import { useI18n } from '../i18n/context';
 import { getView } from '../server/group';
 import { throwConfetti } from '../store/announce';
@@ -65,7 +66,14 @@ export function Ended() {
   };
   if (covered && winners.length > 0) return <Ceremony results={results} onDone={uncover} />;
 
-  const headline = winners.length ? t.winners(winners.map((r) => r.player)) : t.nobodyWon;
+  const headline = winners.length
+    ? t.winners(
+        listOf(
+          t.locale,
+          winners.map((r) => r.player),
+        ),
+      )
+    : t.nobodyWon;
   return (
     <div className="cols ended">
       <div className="podium" data-winners={winners.length}>

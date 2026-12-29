@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { en } from './en';
 import { he } from './he';
@@ -11,6 +12,11 @@ function shape(value: unknown): unknown {
 }
 
 describe('strings', () => {
+  it('the words downloaded later need nothing of the site: it waits for them before it starts', () => {
+    const imports = readFileSync(new URL('./en.ts', import.meta.url), 'utf8').match(/^import .*/gm);
+    for (const line of imports ?? []) expect(line).toMatch(/^import type /);
+  });
+
   it('English has exactly the keys Hebrew has, of the same kind', () => {
     expect(shape(en)).toEqual(shape(he));
   });

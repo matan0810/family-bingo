@@ -20,9 +20,15 @@ export function DownloadPage() {
     try {
       const [{ saveData }, log] = await Promise.all([
         makePart(),
-        can(roleIn(view), 'audit.read') ? fetchLog() : undefined,
+        view && can(roleIn(view), 'audit.read') ? fetchLog(view.id) : null,
       ]);
-      saveData(kind, s, t, log, (id) => members.find((m) => m.id === id)?.name ?? null);
+      saveData(
+        kind,
+        s,
+        t,
+        log?.ok ? log.body : undefined,
+        (id) => members.find((m) => m.id === id)?.name ?? null,
+      );
       toast(t.downloaded);
     } catch (e) {
       console.warn('download', e);

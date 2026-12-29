@@ -1,3 +1,4 @@
+import { listOf } from '../i18n/listOf';
 import { isAudit } from '../../shared/audit';
 import type { Strings } from '../i18n/strings';
 import type { GameData } from './data';
@@ -8,7 +9,7 @@ const time = (at: string | null): Cell => (at === null ? null : new Date(at));
 /** The data as tables, one a sheet; one with nothing in it is left out. */
 export function sheetsOf(data: GameData, t: Strings): Sheet[] {
   const c = t.columns;
-  const names = new Intl.ListFormat(t.locale, { type: 'conjunction' });
+  const names = (of: readonly string[]) => listOf(t.locale, of);
   const all: Sheet[] = [
     {
       name: t.sheets.results,
@@ -27,10 +28,10 @@ export function sheetsOf(data: GameData, t: Strings): Sheet[] {
       head: [c.prediction, c.about, c.author, c.stars, c.markedBy],
       rows: data.predictions.map((p) => [
         p.text,
-        p.about.length ? names.format(p.about) : t.general,
+        p.about.length ? names(p.about) : t.general,
         p.author,
         p.stars === null ? null : Math.round(p.stars * 10) / 10,
-        names.format(p.markedBy.map((m) => m.player)),
+        names(p.markedBy.map((m) => m.player)),
       ]),
     },
     {

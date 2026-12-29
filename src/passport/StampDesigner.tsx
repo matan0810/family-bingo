@@ -1,12 +1,12 @@
 import './design.css';
 import { useState } from 'react';
 import { STAMPS } from '../../shared/game/stamps';
+import { useSending } from '../hooks/sending';
 import { useI18n } from '../i18n/context';
-import { backFromHere } from '../router/route';
 import { useView } from '../server/group';
 import { setStamp } from '../server/manage';
 import { useTheme } from '../theme/theme';
-import { toast } from '../ui/toast';
+import { keepAndLeave } from '../ui/keep';
 import { Border } from './Border';
 import { pathOf } from './draw';
 import { FACES } from './faces';
@@ -22,21 +22,12 @@ export function StampDesigner() {
   const { dark } = useTheme();
   const view = useView();
   const [next, setNext] = useState(view?.stamp);
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useSending();
   // One moment for the whole visit, so that the stamp is not worn anew with every choice.
   const [now] = useState(() => view?.history[0]?.at ?? Date.now());
   if (!view || !next) return null;
   const { shape, ink, font, border } = STAMPS.lists;
   const words = t.stamp;
-  const save = async () => {
-    const done = backFromHere('settings');
-    setBusy(true);
-    const kept = await setStamp(next);
-    setBusy(false);
-    if (!kept) return;
-    toast(t.saved);
-    done();
-  };
   return (
     <div className="designing">
       <div className="shown">
@@ -114,7 +105,7 @@ export function StampDesigner() {
         />
         <PickActions
           surprise={() => setNext(STAMPS.random())}
-          save={() => void save()}
+          save={() => void run(() => keepAndLeave('settings', () => setStamp(next)))}
           disabled={busy || STAMPS.write(next) === STAMPS.write(view.stamp)}
           words={{ surprise: t.passport.design.surprise, save: t.save }}
         />

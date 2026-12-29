@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Dialog } from '../components/Dialog';
 import { Loading } from '../components/Loading';
+import { useAnswer } from '../hooks/answer';
 import { useI18n } from '../i18n/context';
 import type { Strings } from '../i18n/strings';
 import { again } from '../load/again';
@@ -8,9 +9,9 @@ import { later } from '../load/later';
 import { back, close, useRoute } from '../router/route';
 import { AccountMenu } from './AccountMenu';
 import { FirstLookPage } from './FirstLookPage';
+import { fetchMe } from './me';
 import type { Me } from './read';
 import { ReportForm } from './ReportForm';
-import { useMe } from './siteAdmin';
 
 /** Of the site's admin alone, so nobody else downloads it. */
 const admin = again(() => import('./admin/AdminPage'), 'AdminPage');
@@ -18,11 +19,14 @@ const AdminPage = later(async () => (await admin()).AdminPage);
 
 /** The pages the menu leads to. */
 const PAGES: Readonly<
-  Record<string, { title: (t: Strings) => string; content: (me: Me | null) => ReactNode }>
+  Record<
+    string,
+    { title: (t: Strings) => string; content: (me: ReturnType<typeof useAnswer<Me>>) => ReactNode }
+  >
 > = {
   admin: {
     title: (t) => t.admin.title,
-    content: (me) => <AdminPage props={{ me }} waiting={<Loading />} />,
+    content: (me) => <AdminPage props={me} waiting={<Loading />} />,
   },
   report: {
     title: (t) => t.pages.report,
@@ -35,7 +39,7 @@ const PAGES: Readonly<
 export function AccountDialog({ open }: { open: boolean }) {
   const { t } = useI18n();
   const [, named = ''] = useRoute().parts;
-  const me = useMe(open);
+  const me = useAnswer(fetchMe, { wanted: open });
   const page = Object.hasOwn(PAGES, named) ? PAGES[named] : undefined;
   return (
     <Dialog
@@ -46,7 +50,7 @@ export function AccountDialog({ open }: { open: boolean }) {
       onBack={page && (() => back('account'))}
       title={page ? page.title(t) : t.group.account}
     >
-      {page ? page.content(me) : <AccountMenu admin={me?.admin ?? false} />}
+      {page ? page.content(me) : <AccountMenu admin={me.body?.admin ?? false} />}
     </Dialog>
   );
 }

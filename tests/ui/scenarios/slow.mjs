@@ -1,5 +1,5 @@
 // UI checks: slow or no reception: what is done here while an answer is still on its way
-import { PLAYERS, ROLE, TITLE, TITLE2, UNKNOWN } from '../../fixtures.mjs';
+import { NEWS, PLAYERS, ROLE, TITLE, TITLE2, UNKNOWN } from '../../fixtures.mjs';
 import { ME, check, done, isOpen, scenario, settled, sheet, typed } from '../harness.mjs';
 import {
   as,
@@ -8,7 +8,9 @@ import {
   game,
   group,
   inviteTo,
+  makeAdmin,
   open,
+  person,
   row,
   run,
   visit,
@@ -130,6 +132,51 @@ await scenario(async () => {
   await back(p);
   await p.waitForSelector(card(UNKNOWN));
   check('coming back to my games, they are read again', true);
+  await done(p);
+});
+await scenario(async () => {
+  const p = await open('entry', { admin: true });
+  const go = await hold(p, /\/names$/);
+  await sheet(p, 'people');
+  await p.fill('#grpNew', UNKNOWN);
+  // Tapped again, as nothing seems to happen.
+  await Promise.all([sent(p, /\/names$/), p.press('#grpNew', 'Enter')]);
+  await p.press('#grpNew', 'Enter');
+  go();
+  await settled(p);
+  check(
+    'a name added with two quick taps is added once',
+    (await p.locator('#grpPeople').innerText()).includes(UNKNOWN) &&
+      (await p.inputValue('#grpNew')) === '',
+  );
+  check(
+    '…and is not told of as taken',
+    !(await p.locator('#toast.show').count()),
+    await p.textContent('#toast'),
+  );
+  await done(p);
+});
+await scenario(async () => {
+  const admin = await person('site-admin');
+  await makeAdmin(admin);
+  await as(admin, 'POST', '/admin/message', { he: NEWS.he, days: 1 });
+  const p = await visit({ who: admin, path: 'account/admin' });
+  await p.route(/\/(me|site)$/, (route) => route.abort());
+  await p.reload();
+  const refused = '#accountDlg [role="alert"]';
+  await p.waitForSelector(refused);
+  check(
+    'the admin’s page, opened with no reception, says so',
+    (await p.innerText(refused)).includes('📵'),
+  );
+  check('…and the site’s message is not here', !(await p.locator('#news').count()));
+  await p.unroute(/\/(me|site)$/);
+  await p.click('#accountDlg [data-act="again"]');
+  await p.waitForSelector('#findPerson');
+  check('…and another try opens it', true);
+  await p.evaluate(() => window.dispatchEvent(new Event('online')));
+  await p.waitForSelector('#news', { state: 'attached' });
+  check('back in reception, the message comes', true);
   await done(p);
 });
 await scenario(async () => {

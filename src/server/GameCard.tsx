@@ -1,6 +1,7 @@
 import type { Status } from '../../shared/game/config';
 import type { GroupSummary } from '../../shared/view';
 import type { Strings } from '../i18n/strings';
+import { listOf } from '../i18n/listOf';
 import { useI18n } from '../i18n/context';
 import { facesOf } from './faces';
 import { isWaiting } from './waiting';
@@ -17,9 +18,7 @@ function standing(group: GroupSummary, t: Strings) {
   if (status === 'entry') return t.game.wrote(wrote);
   if (status === 'rate') return t.game.rating;
   if (isWaiting(group)) return t.game.waiting;
-  const lead = first.length
-    ? t.game.first(new Intl.ListFormat(t.locale, { type: 'conjunction' }).format(first))
-    : '';
+  const lead = first.length ? t.game.first(listOf(t.locale, first)) : '';
   if (status === 'ended') return lead;
   return [t.game.marked(card.filter(Boolean).length, card.length), lead]
     .filter(Boolean)

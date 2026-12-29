@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import type { AdminOverview } from '../../../shared/admin';
 import { LIMITS } from '../../../shared/limits';
 import { MESSAGE_DAYS, type SiteMessage } from '../../../shared/site';
 import { Choice } from '../../components/Choice';
+import { Field } from '../../components/Field';
+import { useSending } from '../../hooks/sending';
 import { useI18n } from '../../i18n/context';
 import { putUpMessage, takeDownMessage } from './actions';
 
@@ -17,40 +19,20 @@ export function MessageForm({ now, onChange }: Props) {
   const [he, setHe] = useState('');
   const [en, setEn] = useState('');
   const [days, setDays] = useState<(typeof MESSAGE_DAYS)[number]>(1);
-  const [busy, setBusy] = useState(false);
+  const { busy, run, submit } = useSending();
   const when = new Intl.DateTimeFormat(t.locale, { dateStyle: 'medium', timeStyle: 'short' });
 
-  const run = async (change: Promise<AdminOverview | undefined>) => {
-    setBusy(true);
-    const site = await change;
-    setBusy(false);
+  const change = async (asked: Promise<AdminOverview | undefined>) => {
+    const site = await asked;
     if (site) onChange(site);
     return site;
   };
-  const send = async (event: FormEvent) => {
-    event.preventDefault();
+  const send = async () => {
     const more = en.trim();
-    if (!(await run(putUpMessage({ he: he.trim(), ...(more && { en: more }), days })))) return;
+    if (!(await change(putUpMessage({ he: he.trim(), ...(more && { en: more }), days })))) return;
     setHe('');
     setEn('');
   };
-  const field = (id: string, lang: string, label: string, value: string, set: typeof setHe) => (
-    <>
-      <label className="label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        className="field"
-        id={id}
-        lang={lang}
-        dir="auto"
-        autoComplete="off"
-        maxLength={LIMITS.message}
-        value={value}
-        onChange={(e) => set(e.target.value)}
-      />
-    </>
-  );
   return (
     <section aria-labelledby="message">
       <h3 id="message">{t.admin.message}</h3>
@@ -73,17 +55,31 @@ export function MessageForm({ now, onChange }: Props) {
               className="ghost"
               id="takeDown"
               disabled={busy}
-              onClick={() => void run(takeDownMessage())}
+              onClick={() => void run(() => change(takeDownMessage()))}
             >
               {t.admin.takeDown}
             </button>
           </div>
         </>
       ) : (
-        <form onSubmit={(e) => void send(e)}>
+        <form onSubmit={submit(send)}>
           <p className="muted">{t.admin.messageNote}</p>
-          {field('messageHe', 'he', t.admin.inHebrew, he, setHe)}
-          {field('messageEn', 'en', t.admin.inEnglish, en, setEn)}
+          <Field
+            id="messageHe"
+            lang="he"
+            label={t.admin.inHebrew}
+            maxLength={LIMITS.message}
+            value={he}
+            onChange={setHe}
+          />
+          <Field
+            id="messageEn"
+            lang="en"
+            label={t.admin.inEnglish}
+            maxLength={LIMITS.message}
+            value={en}
+            onChange={setEn}
+          />
           <Choice
             name="days"
             label={t.admin.stays}

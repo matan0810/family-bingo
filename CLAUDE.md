@@ -365,6 +365,11 @@ nor built, unless the owner asks:
   ids, stand-ins for what is only counted), `group.ts` reads and sends (in order, the last answer
   wins), `live.ts` follows. A new field of an answer goes in `shared/view.ts` and `read.ts` both.
 - **What comes from outside** is parsed: answers and what is saved in `server/read.ts`.
+- **Asking the server:** `callFor(read, …)` gives a checked answer or why there is none; a screen shows it
+  with `useAnswer()` and `Refused` (another try), an action tells a refusal with `accepted()`. A button
+  that sends rests with `useSending()`; a menu's page saves with `keepAndLeave()`; a line of text is a `Field`.
+- **`i18n/en.ts` imports only types:** the site waits for it before it starts, so importing from the site
+  would stop both.
 - **The game's logic** goes in `shared/game/`, a module for each topic, pure, with a unit test; randomness
   comes in.
 - **`router/route.ts`**: what opens over the game has an address (`DESIGN.md`, section 4) and closes
@@ -384,7 +389,7 @@ nor built, unless the owner asks:
 - **A handler** is: `reader` or `writer` (who, may they), `readBody` (what), then `change()` with the
   statements, the phases they are for and the log's line, then `answer()`. Nothing writes to a group
   outside `change()` but opening and deleting one, and deleting a person (`me.ts`, `people.ts`).
-- **What a person may see** is decided in `view.ts` alone; every answer about a group is made there.
+- **What a person may see** is decided in `view.ts` alone, from what `stored.ts` reads; every answer about a group is made there.
 - **A column that refers to a person** needs a line in `forgetUsers` (`me.ts`).
 - **Migrations are append-only** once deployed.
 

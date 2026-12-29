@@ -9,9 +9,10 @@ import { SAVED } from '../saved';
 import { announceGame, announceMarks } from '../store/announce';
 import { getState, START, update } from '../store/store';
 import { toast } from '../ui/toast';
-import { call, type Answer } from './api';
+import { call, type Why } from './api';
 import { follow, stopFollowing } from './live';
 import { readGroup } from './read';
+import { accepted } from './refused';
 import { stateOf } from './state';
 
 /** As the server told it last; the screens read what state.ts makes of it. */
@@ -35,10 +36,6 @@ export const roleIn = (view: GroupView | null): Role =>
   view?.members.find((m) => m.id === view.me)?.role ?? 'member';
 export const idOf = (name: string) => view.get()?.members.find((m) => m.name === name)?.id ?? '';
 export const isOpen = () => chosen !== null;
-
-type Why = (Answer & { ok: false })['why'];
-/** The words for a refusal. */
-export const refusalText = (why: Why) => strings().group.refused[why];
 
 function show(next: GroupView) {
   const last = view.get();
@@ -108,9 +105,8 @@ export async function send(
     here.waiting = null;
     show(next);
   }
-  if (answer.ok) return true;
+  if (accepted(answer, words)) return true;
   if (answer.why === 'none') update({ offline: true });
-  toast(words[answer.why] ?? refusalText(answer.why));
   // Drawn at once, before the answer: back to what is true.
   const last = view.get();
   if (last && !here.pending) show(last);

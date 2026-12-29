@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { can, type Role } from '../../shared/capabilities';
 import { MAX_LENGTH, MAX_PLAYERS } from '../../shared/game/config';
 import type { GroupView, MemberView } from '../../shared/view';
+import { useSending } from '../hooks/sending';
+import { Field } from '../components/Field';
 import { useI18n } from '../i18n/context';
 import { addName } from './manage';
 import { MemberRow } from './MemberRow';
@@ -9,6 +11,7 @@ import { MemberRow } from './MemberRow';
 export function Members({ view, role }: { view: GroupView; role: Role }) {
   const { t } = useI18n();
   const [name, setName] = useState('');
+  const { busy, run, submit } = useSending();
   const playing = view.members.filter((m) => !m.away);
   const away = view.members.filter((m) => m.away);
   const manages = can(role, 'settings.write');
@@ -29,27 +32,21 @@ export function Members({ view, role }: { view: GroupView; role: Role }) {
       </ul>
       {manages && writing && room && (
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void addName(name.trim()).then((ok) => {
-              if (ok) setName('');
-            });
-          }}
+          onSubmit={submit(async () => {
+            if (await addName(name.trim())) setName('');
+          })}
         >
           <div className="row">
-            <input
-              className="field"
+            <Field
               id="grpNew"
+              label={t.newPlayer}
+              bare
               required
-              dir="auto"
-              autoComplete="off"
               maxLength={MAX_LENGTH.name}
-              aria-label={t.newPlayer}
-              placeholder={t.newPlayer}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={setName}
             />
-            <button type="submit" className="ghost" data-grp="add">
+            <button type="submit" className="ghost" data-grp="add" disabled={busy}>
               {t.add}
             </button>
           </div>
@@ -66,8 +63,8 @@ export function Members({ view, role }: { view: GroupView; role: Role }) {
               type="button"
               className="ghost"
               data-back={m.name}
-              disabled={!writing || !room}
-              onClick={() => void addName(m.name)}
+              disabled={busy || !writing || !room}
+              onClick={() => void run(() => addName(m.name))}
             >
               ↩️ {m.name}
             </button>

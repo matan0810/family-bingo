@@ -1,10 +1,14 @@
 /** What the site's admin tells everyone right now: read when the site opens, and on coming back. */
 import { readNews, type SiteMessage } from '../../shared/site';
 import { createValue } from '../hooks/value';
-import { call } from './api';
+import { onComingBack } from '../hooks/comingBack';
+import { callFor } from './api';
+import { safely } from './read';
 
 const message = createValue<SiteMessage | null>(null);
 export const { set: showNews, useValue: useNews } = message;
+
+const readSite = safely(readNews);
 
 /** Coming back sooner than this asks nothing. */
 const AGAIN_MS = 5 * 60_000;
@@ -12,16 +16,13 @@ let signedIn = false;
 let askedAt = -Infinity;
 
 async function ask() {
-  if (!signedIn || document.visibilityState !== 'visible') return;
-  if (performance.now() - askedAt < AGAIN_MS) return;
+  if (!signedIn || document.hidden || performance.now() - askedAt < AGAIN_MS) return;
   askedAt = performance.now();
-  const answer = await call('GET', '/site');
-  if (!answer.ok || !signedIn) return;
-  try {
-    message.set(readNews(answer.body, '').message);
-  } catch {
-    // Not a message this version can read: nothing is said.
-  }
+  const answer = await callFor(readSite, 'GET', '/site');
+  if (!signedIn) return;
+  if (answer.ok) message.set(answer.body.message);
+  // Told of nothing: asked again as soon as there is a reason to.
+  else askedAt = -Infinity;
 }
 
 /** For whoever is signed in: before that, the site asks the server nothing. */
@@ -32,7 +33,5 @@ export function newsFor(someone: boolean) {
   else message.set(null);
 }
 
-/** Asks again on coming back to the site. */
-export function followNews() {
-  document.addEventListener('visibilitychange', () => void ask());
-}
+/** Asks again on coming back to the site, or into reception. */
+export const followNews = () => onComingBack(() => void ask());

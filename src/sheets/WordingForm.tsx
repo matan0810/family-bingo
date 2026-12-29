@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MAX_LENGTH } from '../../shared/game/config';
 import type { Item } from '../../shared/game/types';
+import { useSending } from '../hooks/sending';
 import { useI18n } from '../i18n/context';
 import { deletePrediction, saveWording } from '../store/predictions';
 import { textOf } from '../store/select';
@@ -12,22 +13,12 @@ export function WordingForm({ kind, item }: { kind: 'edit' | 'suggest'; item: It
   const { t } = useI18n();
   // Until something is typed, the text itself: it may still be on its way.
   const [typed, setTyped] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, submit } = useSending();
   const was = textOf(item) ?? '';
   const text = typed ?? was;
   const next = text.trim();
-  const save = async () => {
-    setBusy(true);
-    await saveWording(kind, item, next);
-    setBusy(false);
-  };
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        void save();
-      }}
-    >
+    <form onSubmit={submit(() => saveWording(kind, item, next))}>
       {kind === 'suggest' && (
         <p className="muted" id="editSub">
           {t.suggestTo(item.author)}

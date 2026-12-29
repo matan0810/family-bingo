@@ -40,6 +40,9 @@ Everything before 0.1.0 was published without a version; its history is in git.
 - When someone was deleted in the middle of a game, the winner is the same on the results screen, in the history, in the
   list of games and on the stamp: a cell whose prediction went counts as marked in all of them.
 - A nickname whose player leaves at the very moment they are made an admin does not wait with an admin's rights.
+- With no reception, the site's admin page, the log and the invite say so and offer another try, in place of loading for ever.
+- Adding a nickname with two quick taps no longer says that it is taken.
+- The site's message comes as soon as there is reception again, not minutes later.
 - Two quick taps on a game, with the car on its way to it, go in once, so one step back is home.
 - My games are read again on coming back to the site, or into reception.
 - A sign-in cut off by bad reception says that there is none, and an invite waits for the next try.

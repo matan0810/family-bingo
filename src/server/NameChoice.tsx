@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { MAX_LENGTH, MAX_PLAYERS } from '../../shared/game/config';
 import type { InviteView } from '../../shared/view';
+import { useSending } from '../hooks/sending';
+import { Field } from '../components/Field';
 import { useI18n } from '../i18n/context';
+import { listOf } from '../i18n/listOf';
 import { ask } from '../ui/ask';
 import { useAccount } from './session';
 import { join } from './account';
@@ -25,13 +28,9 @@ export function NameChoice({ invite, view, onRefused }: Props) {
   const mayAdd = view.open && view.names.length < MAX_PLAYERS;
   const [adding, setAdding] = useState(!free.length);
   const [name, setName] = useState(known.slice(0, MAX_LENGTH.name));
-  const [busy, setBusy] = useState(false);
+  const { busy, run, submit } = useSending();
   const enter = async (as: string, claim: boolean) => {
-    setBusy(true);
-    if (!(await join(invite, as, claim))) {
-      setBusy(false);
-      onRefused();
-    }
+    if (!(await join(invite, as, claim))) onRefused();
   };
   if (!free.length && !mayAdd)
     return <p className="wsub">{view.open ? t.group.full : t.group.closed}</p>;
@@ -49,7 +48,7 @@ export function NameChoice({ invite, view, onRefused }: Props) {
               style={{ '--c': p.color, '--k': k }}
               onClick={() =>
                 void ask({ text: t.group.claimAsk(p.name), yes: t.group.enter }).then((yes) => {
-                  if (yes) void enter(p.name, true);
+                  if (yes) void run(() => enter(p.name, true));
                 })
               }
             >
@@ -71,25 +70,16 @@ export function NameChoice({ invite, view, onRefused }: Props) {
         </div>
       )}
       {mayAdd && adding && (
-        <form
-          className="panel newname"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void enter(name.trim(), false);
-          }}
-        >
+        <form className="panel newname" onSubmit={submit(() => enter(name.trim(), false))}>
           <div className="row">
-            <input
-              className="field"
+            <Field
               id="myName"
+              label={t.group.myName}
+              bare
               required
-              dir="auto"
-              autoComplete="off"
               maxLength={MAX_LENGTH.name}
-              aria-label={t.group.myName}
-              placeholder={t.group.myName}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={setName}
             />
             <button type="submit" disabled={busy || !name.trim()}>
               {t.group.joinIt}
@@ -100,7 +90,8 @@ export function NameChoice({ invite, view, onRefused }: Props) {
       {inside.length > 0 && (
         <p className="muted">
           {t.group.inside(
-            new Intl.ListFormat(t.locale, { type: 'conjunction' }).format(
+            listOf(
+              t.locale,
               inside.map((p) => p.name),
             ),
           )}

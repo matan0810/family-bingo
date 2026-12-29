@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { FoundPerson } from '../../../shared/admin';
 import { MAX_LENGTH } from '../../../shared/game/config';
+import { useSending } from '../../hooks/sending';
+import { Field } from '../../components/Field';
 import { useI18n } from '../../i18n/context';
 import { deletePerson, findPeople } from './actions';
 
@@ -9,15 +11,13 @@ export function FindPerson({ onDeleted }: { onDeleted: () => void }) {
   const { t } = useI18n();
   const [title, setTitle] = useState('');
   const [name, setName] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { busy, submit } = useSending();
   /** Whom was asked for, with who was found: the fields may have changed since. */
   const [found, setFound] = useState<{ name: string; people: FoundPerson[] } | null>(null);
   const day = new Intl.DateTimeFormat(t.locale, { dateStyle: 'medium' });
 
   const look = async () => {
-    setBusy(true);
     const people = await findPeople(title.trim(), name.trim());
-    setBusy(false);
     setFound(people ? { name: name.trim(), people } : null);
   };
   const remove = async (id: string, whom: string) => {
@@ -28,37 +28,22 @@ export function FindPerson({ onDeleted }: { onDeleted: () => void }) {
   return (
     <>
       <p className="muted">{t.admin.note}</p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void look();
-        }}
-      >
-        <label className="label" htmlFor="adminTitle">
-          {t.group.title}
-        </label>
-        <input
-          className="field"
+      <form onSubmit={submit(look)}>
+        <Field
           id="adminTitle"
+          label={t.group.title}
           required
-          dir="auto"
-          autoComplete="off"
           maxLength={MAX_LENGTH.title}
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={setTitle}
         />
-        <label className="label" htmlFor="adminName">
-          {t.admin.name}
-        </label>
-        <input
-          className="field"
+        <Field
           id="adminName"
+          label={t.admin.name}
           required
-          dir="auto"
-          autoComplete="off"
           maxLength={MAX_LENGTH.name}
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={setName}
         />
         <div className="row">
           <button type="submit" className="wide" disabled={busy || !title.trim() || !name.trim()}>

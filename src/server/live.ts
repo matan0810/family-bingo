@@ -4,6 +4,7 @@
  * there is no line, it is read again every so often instead.
  */
 import { isRecord } from '../../shared/check';
+import { onComingBack } from '../hooks/comingBack';
 import { call } from './api';
 
 const PROTOCOL = 'family-bingo';
@@ -90,11 +91,8 @@ function retry(mine: Line) {
 
 /** Back in sight, or in reception. */
 function wake() {
-  if (!line || document.hidden) return;
+  if (!line) return;
   if (line.socket) void line.refresh();
   else void connect(line);
 }
-export function wakeUp() {
-  window.addEventListener('online', wake);
-  document.addEventListener('visibilitychange', wake);
-}
+export const wakeUp = () => onComingBack(wake);

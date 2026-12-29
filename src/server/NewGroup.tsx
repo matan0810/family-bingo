@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { MAX_LENGTH } from '../../shared/game/config';
 import { MiniCard } from '../components/MiniCard';
 import { SymbolPicker } from '../components/SymbolPicker';
+import { useSending } from '../hooks/sending';
+import { Field } from '../components/Field';
 import { useI18n } from '../i18n/context';
 import { open, replace } from '../router/route';
 import { createGroup } from './account';
@@ -14,54 +16,36 @@ export function NewGroup() {
   const [title, setTitle] = useState('');
   const [name, setName] = useState(known.slice(0, MAX_LENGTH.name));
   const [symbols, setSymbols] = useState<string[]>([]);
-  const [busy, setBusy] = useState(false);
+  const { busy, submit } = useSending();
   const create = async () => {
-    setBusy(true);
-    if (await createGroup(title.trim(), name.trim(), symbols)) {
-      replace('');
-      open('game');
-      open('settings/people');
-    } else setBusy(false);
+    if (!(await createGroup(title.trim(), name.trim(), symbols))) return;
+    replace('');
+    open('game');
+    open('settings/people');
   };
   return (
-    <form
-      className="welcome opening"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void create();
-      }}
-    >
+    <form className="welcome opening" onSubmit={submit(create)}>
       <MiniCard />
       <h1 className="wtitle">{t.group.create}</h1>
       <p className="wsub">{t.group.createNote}</p>
       <div className="panel">
-        <label className="label" htmlFor="groupTitle">
-          {t.group.title}
-        </label>
-        <input
-          className="field"
+        <Field
           id="groupTitle"
+          label={t.group.title}
           required
-          dir="auto"
-          autoComplete="off"
           maxLength={MAX_LENGTH.title}
           placeholder={t.titleExample}
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={setTitle}
         />
         <SymbolPicker chosen={symbols} onChange={setSymbols} />
-        <label className="label" htmlFor="groupName">
-          {t.group.myName}
-        </label>
-        <input
-          className="field"
+        <Field
           id="groupName"
+          label={t.group.myName}
           required
-          dir="auto"
-          autoComplete="off"
           maxLength={MAX_LENGTH.name}
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={setName}
         />
         <div className="row">
           <button type="submit" className="wide" disabled={busy || !title.trim() || !name.trim()}>

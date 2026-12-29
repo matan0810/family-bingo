@@ -1,10 +1,10 @@
 import './admin.css';
-import { useEffect, useState } from 'react';
-import type { AdminOverview } from '../../../shared/admin';
 import { Fold } from '../../components/Fold';
 import { Loading } from '../../components/Loading';
+import { useAnswer } from '../../hooks/answer';
 import { useI18n } from '../../i18n/context';
 import type { Me } from '../read';
+import { Refused } from '../Refused';
 import { fetchSite } from './actions';
 import { FindPerson } from './FindPerson';
 import { MessageForm } from './MessageForm';
@@ -13,10 +13,11 @@ import { SiteHealth } from './SiteHealth';
 import { SiteLog } from './SiteLog';
 import { SiteNumbers } from './SiteNumbers';
 
+type Props = Pick<ReturnType<typeof useAnswer<Me>>, 'body' | 'why' | 'again'>;
 /** The site as a whole, for its admin; to anybody else, the code that `ADMIN_USERS` takes. */
-export function AdminPage({ me }: { me: Me | null }) {
+export function AdminPage({ body: me, why, again }: Props) {
   const { t } = useI18n();
-  if (!me) return <Loading />;
+  if (!me) return why ? <Refused why={why} again={again} /> : <Loading />;
   if (me.admin) return <Site />;
   return (
     <>
@@ -38,36 +39,22 @@ export function AdminPage({ me }: { me: Me | null }) {
 
 function Site() {
   const { t } = useI18n();
-  const [site, setSite] = useState<AdminOverview | 'failed' | undefined>();
-  const [tries, setTries] = useState(0);
-  useEffect(() => {
-    let here = true;
-    void fetchSite().then((next) => {
-      if (here) setSite(next ?? 'failed');
-    });
-    return () => {
-      here = false;
-    };
-  }, [tries]);
+  const { body: site, why, again, set } = useAnswer(fetchSite);
   return (
     <div className="site">
-      {site === undefined && <Loading />}
-      {site === 'failed' && (
-        <button type="button" className="ghost" onClick={() => setTries((n) => n + 1)}>
-          {t.group.again}
-        </button>
-      )}
-      {typeof site === 'object' && (
+      {!site && !why && <Loading />}
+      {why && <Refused why={why} again={again} />}
+      {site && (
         <>
           <SiteNumbers totals={site.totals} />
-          <Reports reports={site.reports} onChange={setSite} />
-          <MessageForm now={site.message} onChange={setSite} />
+          <Reports reports={site.reports} onChange={set} />
+          <MessageForm now={site.message} onChange={set} />
           <SiteHealth health={site.health} />
           <SiteLog log={site.log} />
         </>
       )}
       <Fold id="findPerson" title={t.admin.findTitle}>
-        <FindPerson onDeleted={() => setTries((n) => n + 1)} />
+        <FindPerson onDeleted={again} />
       </Fold>
     </div>
   );

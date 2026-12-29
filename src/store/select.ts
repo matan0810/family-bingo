@@ -8,6 +8,7 @@ import { scoreRows } from '../../shared/game/places';
 import { involves, isActive, mayRate } from '../../shared/game/predictions';
 import { cardStats } from '../../shared/game/preview';
 import type { Item, Rating } from '../../shared/game/types';
+import { listOf } from '../i18n/listOf';
 import type { Strings } from '../i18n/strings';
 import { UNTOLD, type State } from './store';
 
@@ -36,8 +37,7 @@ export function whoName(i: Item, t: Strings) {
   const [subject, ...others] = i.about;
   if (subject === undefined) return t.general;
   if (!others.length) return subject;
-  const list = new Intl.ListFormat(t.locale, { type: 'conjunction' }).format(others);
-  return t.withOthers(subject, list);
+  return t.withOthers(subject, listOf(t.locale, others));
 }
 export const whoEmoji = (s: State, i: Item) =>
   i.about.map((p) => emojiOf(s, p)).join('') || GENERAL.emoji;

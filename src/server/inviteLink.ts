@@ -4,30 +4,29 @@ import { strings } from '../i18n/current';
 import { ask } from '../ui/ask';
 import { isCancelled } from '../ui/cancelled';
 import { toast } from '../ui/toast';
-import { call, type Answer } from './api';
-import { refusalText } from './group';
+import { callFor } from './api';
 import { parseInvite } from './invites';
+import { accepted } from './refused';
 
 const linkTo = (id: string, secret: string) =>
   `${window.location.origin}${import.meta.env.BASE_URL}#/join/${id}/${secret}`;
 
-const linkIn = (id: string, answer: Answer) => {
-  const secret = answer.ok && isRecord(answer.body) ? answer.body.invite : undefined;
-  const invite = parseInvite({ id, secret });
+const linkIn = (id: string) => (body: unknown) => {
+  const invite = parseInvite({ id, secret: isRecord(body) ? body.invite : undefined });
   return invite && linkTo(id, invite.secret);
 };
 
-/** The link in use; undefined when there was no answer. */
-export const fetchLink = async (id: string) => linkIn(id, await call('GET', `/groups/${id}/link`));
+/** The link in use. */
+export const fetchLink = (id: string) => callFor(linkIn(id), 'GET', `/groups/${id}/link`);
 
 /** A new link in place of the last, once asked; undefined when none was made. */
 export async function newLink(id: string): Promise<string | undefined> {
   const { group } = strings();
   if (!(await ask({ text: group.newLinkAsk, yes: group.newLink }))) return undefined;
-  const answer = await call('POST', `/groups/${id}/invite`, { body: {} });
-  const link = linkIn(id, answer);
-  toast(link ? group.newLinkMade : refusalText(answer.ok ? 'failed' : answer.why));
-  return link;
+  const answer = await callFor(linkIn(id), 'POST', `/groups/${id}/invite`, { body: {} });
+  if (!accepted(answer)) return undefined;
+  toast(group.newLinkMade);
+  return answer.body;
 }
 
 export async function copyLink(link: string) {

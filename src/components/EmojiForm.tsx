@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { COLORS } from '../../shared/game/config';
+import { useSending } from '../hooks/sending';
 import { useI18n } from '../i18n/context';
 import { toast } from '../ui/toast';
 import { EmojiGrid } from './EmojiGrid';
@@ -18,20 +19,12 @@ interface Props {
 export function EmojiForm({ mine, taken, optional, onSave }: Props) {
   const { t } = useI18n();
   const [picked, setPicked] = useState(mine);
-  const [busy, setBusy] = useState(false);
+  const { busy, submit } = useSending();
   const save = async () => {
-    setBusy(true);
-    const kept = await onSave(picked);
-    setBusy(false);
-    if (kept) toast(t.saved);
+    if (await onSave(picked)) toast(t.saved);
   };
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        void save();
-      }}
-    >
+    <form onSubmit={submit(save)}>
       <div
         className="myface"
         style={{ '--c': COLORS.get(picked ?? '') ?? 'var(--line)' }}

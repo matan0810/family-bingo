@@ -1,4 +1,5 @@
 import type { Item } from '../../shared/game/types';
+import { listOf } from '../i18n/listOf';
 import { useI18n } from '../i18n/context';
 import { openEdit } from '../store/predictions';
 import { shownText } from '../store/select';
@@ -19,7 +20,6 @@ interface Props {
 /** Someone, and what I wrote about them: a tap on the head writes, on a prediction edits it. */
 export function PersonPredictions({ subject, name, emoji, color, items, closed }: Props) {
   const { t } = useI18n();
-  const list = new Intl.ListFormat(t.locale, { type: 'conjunction' });
   return (
     <section className="person" style={{ '--c': color }}>
       <h3>
@@ -40,7 +40,7 @@ export function PersonPredictions({ subject, name, emoji, color, items, closed }
         return (
           <button key={i.id} type="button" data-edit={i.id} onClick={() => openEdit(i)}>
             <bdi>{shownText(i, t)}</bdi>
-            {involved.length > 0 && <small>{t.alsoOn(list.format(involved))}</small>}
+            {involved.length > 0 && <small>{t.alsoOn(listOf(t.locale, involved))}</small>}
           </button>
         );
       })}

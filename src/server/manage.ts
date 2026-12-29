@@ -4,7 +4,7 @@ import type { MemberView } from '../../shared/view';
 import { strings } from '../i18n/current';
 import { ask } from '../ui/ask';
 import { toast } from '../ui/toast';
-import { call } from './api';
+import { callFor } from './api';
 import { dropGroup, getView, send } from './group';
 import { readLog } from './read';
 
@@ -29,11 +29,7 @@ export async function freeName(m: MemberView) {
   if (await send('POST', `/members/${m.id}/release`)) toast(group.freed(m.name));
 }
 
-export async function fetchLog() {
-  const view = getView();
-  const answer = view && (await call('GET', `/groups/${view.id}/audit`));
-  return answer?.ok ? readLog(answer.body) : undefined;
-}
+export const fetchLog = (group: string) => callFor(readLog, 'GET', `/groups/${group}/audit`);
 
 /** For what cannot be undone: the group's name is typed, and the server checks it too. */
 async function wipe(path: string, text: string, yes: string) {

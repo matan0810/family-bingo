@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { MAX_LENGTH } from '../../shared/game/config';
 import { SymbolGrid } from '../components/SymbolGrid';
+import { useSending } from '../hooks/sending';
+import { Field } from '../components/Field';
 import { useI18n } from '../i18n/context';
-import { backFromHere } from '../router/route';
-import { toast } from '../ui/toast';
+import { keepAndLeave } from '../ui/keep';
 import { useView } from './group';
 import { setSymbols, setTitle } from './manage';
 
@@ -13,39 +14,25 @@ export function NamePage() {
   const view = useView();
   const [title, setTyped] = useState(view?.title ?? '');
   const [symbols, setChosen] = useState<readonly string[]>(view?.symbols ?? []);
-  const [busy, setBusy] = useState(false);
+  const { busy, submit } = useSending();
   if (!view) return null;
   const next = title.trim();
   const renamed = next !== view.title;
   const redrawn = symbols.join(' ') !== view.symbols.join(' ');
-  const save = async () => {
-    const done = backFromHere('settings');
-    setBusy(true);
-    const kept = (!renamed || (await setTitle(next))) && (!redrawn || (await setSymbols(symbols)));
-    setBusy(false);
-    if (!kept) return;
-    toast(t.saved);
-    done();
-  };
+  const save = () =>
+    keepAndLeave(
+      'settings',
+      async () => (!renamed || (await setTitle(next))) && (!redrawn || (await setSymbols(symbols))),
+    );
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        void save();
-      }}
-    >
-      <label className="label" htmlFor="grpTitle">
-        {t.group.title}
-      </label>
-      <input
-        className="field"
+    <form onSubmit={submit(save)}>
+      <Field
         id="grpTitle"
+        label={t.group.title}
         required
-        dir="auto"
-        autoComplete="off"
         maxLength={MAX_LENGTH.title}
         value={title}
-        onChange={(e) => setTyped(e.target.value)}
+        onChange={setTyped}
       />
       <p className="label">{t.symbols.label}</p>
       <SymbolGrid chosen={symbols} onChange={setChosen} />

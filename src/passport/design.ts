@@ -4,9 +4,8 @@ import { readSaved, readStored, writeSaved, writeStored } from '../hooks/storage
 import { createValue } from '../hooks/value';
 import { SAVED } from '../saved';
 import { call } from '../server/api';
-import { refusalText } from '../server/group';
-import { readMe } from '../server/read';
-import { toast } from '../ui/toast';
+import { fetchMe } from '../server/me';
+import { accepted } from '../server/refused';
 
 /** Null until the server has told it for the first time. */
 const design = createValue(
@@ -22,18 +21,17 @@ function keep(next: PassportDesign) {
 }
 
 export async function fetchDesign() {
-  const answer = await call('GET', '/me');
-  const me = answer.ok && readMe(answer.body);
-  if (me) keep(me.passport);
+  const answer = await fetchMe();
+  if (answer.ok) keep(answer.body.passport);
   // With no answer and nothing kept, any will do for now: it is not kept.
   else if (!design.get()) design.set(PASSPORTS.of('', ''));
 }
 
 export async function saveDesign(next: PassportDesign): Promise<boolean> {
   const answer = await call('POST', '/me/passport', { body: next });
-  if (answer.ok) keep(next);
-  else toast(refusalText(answer.why));
-  return answer.ok;
+  if (!accepted(answer)) return false;
+  keep(next);
+  return true;
 }
 
 export function forgetPassport() {

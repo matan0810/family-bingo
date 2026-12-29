@@ -177,8 +177,7 @@ export const he = {
   someoneBingo: (who: string, wins: boolean) => `${who}: בינגו! ${wins ? '🏆' : '🎉'}`,
 
   // The end
-  winners: (players: readonly string[]) =>
-    `${new Intl.ListFormat('he', { type: 'conjunction' }).format(players)} על הפסגה!`,
+  winners: (names: string) => `${names} על הפסגה!`,
   nobodyWon: 'המשחק נגמר',
   whoWon: 'מי ניצח?',
   ceremony: {

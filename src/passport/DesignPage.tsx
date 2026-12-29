@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { PASSPORTS, type PassportDesign } from '../../shared/passport';
+import { useSending } from '../hooks/sending';
 import { useI18n } from '../i18n/context';
-import { backFromHere } from '../router/route';
-import { toast } from '../ui/toast';
+import { keepAndLeave } from '../ui/keep';
 import { Cover } from './Cover';
 import { foilOf, LEATHER } from './covers';
 import { saveDesign } from './design';
@@ -18,18 +18,9 @@ interface Props {
 export function DesignPage({ design, dark }: Props) {
   const { t } = useI18n();
   const [next, setNext] = useState(design);
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useSending();
   const words = t.passport.design;
   const { cover, foil, emblem, scene } = PASSPORTS.lists;
-  const save = async () => {
-    const done = backFromHere('passport');
-    setBusy(true);
-    const kept = await saveDesign(next);
-    setBusy(false);
-    if (!kept) return;
-    toast(t.saved);
-    done();
-  };
   return (
     <div className="designing" id="designing">
       <div className="shown">
@@ -86,7 +77,7 @@ export function DesignPage({ design, dark }: Props) {
         />
         <PickActions
           surprise={() => setNext(PASSPORTS.random())}
-          save={() => void save()}
+          save={() => void run(() => keepAndLeave('passport', () => saveDesign(next)))}
           disabled={busy || PASSPORTS.write(next) === PASSPORTS.write(design)}
           words={{ surprise: words.surprise, save: t.save }}
         />

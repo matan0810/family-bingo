@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { LIMITS } from '../../shared/limits';
 import type { Report } from '../../shared/reports';
+import { useSending } from '../hooks/sending';
 import { useI18n } from '../i18n/context';
 import { backFromHere } from '../router/route';
 import { toast } from '../ui/toast';
 import { call } from './api';
-import { refusalText } from './group';
+import { accepted } from './refused';
 
 interface Props {
   /** Where it was opened from, by its name alone. */
@@ -21,30 +22,17 @@ interface Props {
 export function ReportForm({ screen, menu }: Props) {
   const { t } = useI18n();
   const [words, setWords] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { busy, submit } = useSending();
   const send = async () => {
     const done = backFromHere(menu);
-    setBusy(true);
     const report: Report = { words: words.trim(), screen, version: __APP_VERSION__ };
     const answer = await call('POST', '/reports', { body: report });
-    setBusy(false);
-    if (answer.ok) done();
-    toast(
-      answer.ok
-        ? t.report.sent
-        : answer.why === 'busy'
-          ? t.report.many(LIMITS.reportsPerDay)
-          : refusalText(answer.why),
-    );
+    if (!accepted(answer, { busy: t.report.many(LIMITS.reportsPerDay) })) return;
+    done();
+    toast(t.report.sent);
   };
   return (
-    <form
-      id="report"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void send();
-      }}
-    >
+    <form id="report" onSubmit={submit(send)}>
       <label className="label" htmlFor="reportWords">
         {t.report.what}
       </label>
