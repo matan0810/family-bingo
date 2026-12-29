@@ -172,8 +172,14 @@ h2.mine-title {
     translate 0.15s,
     border-color 0.2s;
 }
-:is(.game, .next-stop):active .sign {
+.next-stop:active .sign,
+.game:active {
   translate: 0 4px;
+}
+/* Pressed, the stop moves whole. A move of the button's or the sign's own would shrink the button's
+   reach (::after, below) to it, and the press would end outside. */
+.game button:active {
+  transform: none;
 }
 .next-stop .sign {
   display: block;

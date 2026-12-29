@@ -121,3 +121,19 @@ await scenario(async () => {
   check('with no games there is no road', !(await none.locator('.map').count()));
   await done(none);
 });
+// A stop on the road is a button, all of it: pressed for a moment, as a finger does.
+for (const part of ['h3', '.pin', '.dots', '.faces', 'button'])
+  await scenario(async () => {
+    const p = await open('play', { path: '', ctx: { hasTouch: true } });
+    const box = await p.locator(`.game ${part}`).first().boundingBox();
+    await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await p.waitForSelector('.cell');
+    await p.click('#home');
+    await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await p.mouse.down();
+    await p.waitForTimeout(150);
+    await p.mouse.up();
+    await p.waitForSelector('.cell');
+    check(`a tap or a press on a game’s ${part} opens it`, true);
+    await done(p);
+  });
