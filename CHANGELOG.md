@@ -18,7 +18,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ### Changed
 
-- Deleting an account says that a game with nobody else who has an account is deleted whole.
+- Deleting an account says that a game with nobody else who has an account is deleted whole, and that
+  reports of problems stay, with no link to it.
 - Limits on requests are Cloudflare's own rate limiters: they count in memory for a minute, and the
   database no longer keeps a hash of any address. New games are limited for everyone together, not by address.
 
