@@ -170,7 +170,11 @@ export const done = async (p) => {
   await p.context().close();
 };
 
-export const isOpen = (p, id) => p.evaluate((id) => document.getElementById(id).open, id);
+/** Of a dialog whose code is still on its way, once it is here. */
+export async function isOpen(p, id) {
+  await p.waitForSelector(`#${id}`, { state: 'attached' });
+  return p.evaluate((id) => document.getElementById(id).open, id);
+}
 /** The settings (⚙️), on their menu or on one of its pages. */
 export async function sheet(p, page) {
   if (!(await isOpen(p, 'setDlg'))) await p.click('#gear');
