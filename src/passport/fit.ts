@@ -1,6 +1,6 @@
 /** How wide a text is at the size of 1. */
 export type Measure = (text: string) => number;
-export interface Line {
+interface Line {
   text: string;
   y: number;
 }

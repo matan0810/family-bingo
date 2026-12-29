@@ -4,8 +4,7 @@ import { PredictionRow } from '../components/PredictionRow';
 import { ScoreRow } from '../components/ScoreRow';
 import { dayAndTime } from '../game/format';
 import { useI18n } from '../i18n/context';
-import { summaryOf } from '../store/select';
-import { emojiOf, shownText, who } from '../store/select';
+import { emojiOf, shownText, summaryOf, who } from '../store/select';
 import { useGame } from '../store/store';
 import { Awards } from './Awards';
 

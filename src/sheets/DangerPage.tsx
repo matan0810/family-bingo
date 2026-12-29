@@ -1,6 +1,6 @@
 import { can } from '../../shared/capabilities';
 import { useI18n } from '../i18n/context';
-import { useView } from '../server/group';
+import { roleIn, useView } from '../server/group';
 import { deleteGroup, wipeHistory, wipeTrip } from '../server/manage';
 import { backToRating, resetGame } from '../store/phases';
 import { StepButton } from './StepButton';
@@ -9,8 +9,8 @@ import { StepButton } from './StepButton';
 export function DangerPage() {
   const { t } = useI18n();
   const view = useView();
-  const role = view?.members.find((m) => m.id === view.me)?.role;
-  if (!view || !role) return null;
+  if (!view) return null;
+  const role = roleIn(view);
   return (
     <div className="stack">
       {view.status === 'play' && (

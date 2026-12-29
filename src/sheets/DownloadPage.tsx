@@ -3,7 +3,7 @@ import { ActLine } from '../components/Line';
 import type { Kind } from '../download/make';
 import { useI18n } from '../i18n/context';
 import { again } from '../load/again';
-import { getView } from '../server/group';
+import { getView, roleIn } from '../server/group';
 import { fetchLog } from '../server/manage';
 import { useGame } from '../store/store';
 import { toast } from '../ui/toast';
@@ -17,11 +17,10 @@ export function DownloadPage() {
   const download = async (kind: Kind) => {
     const view = getView();
     const members = view?.members ?? [];
-    const role = members.find((m) => m.id === view?.me)?.role ?? 'member';
     try {
       const [{ saveData }, log] = await Promise.all([
         makePart(),
-        can(role, 'audit.read') ? fetchLog() : undefined,
+        can(roleIn(view), 'audit.read') ? fetchLog() : undefined,
       ]);
       saveData(kind, s, t, log, (id) => members.find((m) => m.id === id)?.name ?? null);
       toast(t.downloaded);

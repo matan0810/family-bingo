@@ -511,8 +511,6 @@ export const he = {
   newCard: '🔄 כרטיס חדש',
   newCardAsk: (p: string, marks: number) =>
     `לתת ל־${p} כרטיס חדש?${marks ? `\n⚠️ ${marks} הסימונים של ${p} יימחקו.` : ''}\nהכרטיסים של השאר לא משתנים.`,
-  newCardShort: (p: string, cells: number) =>
-    `אין מספיק ניחושים לכרטיס חדש של ${p} (צריך ${cells})`,
   newCardDone: (p: string) => `🎲 ל־${p} יש כרטיס חדש`,
 
   // What can't be undone

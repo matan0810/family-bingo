@@ -23,7 +23,7 @@ import { userOf } from './session';
 import { first, int, known, maybe, rows, text, type Row, symbolsIn } from './sql';
 import { cardsOf, pastGame, viewOf } from './view';
 
-// A group as a whole: opening it, its title, its log, its export, its end.
+// A group as a whole: opening it, its title, its stamp, its log, its end.
 
 /** POST /groups {title, name}: whoever opens a group owns it. */
 export async function createGroup(request: Request, env: Env): Promise<Response> {

@@ -29,5 +29,4 @@ export type Action = keyof typeof CAPABILITIES;
 
 const RANK: Readonly<Record<Role, number>> = { member: 0, admin: 1, owner: 2 };
 
-export const isRole = (value: unknown): value is Role => ROLES.some((role) => role === value);
 export const can = (role: Role, action: Action) => RANK[role] >= RANK[CAPABILITIES[action]];

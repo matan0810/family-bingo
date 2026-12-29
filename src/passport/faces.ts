@@ -19,6 +19,13 @@ export const FACES: Readonly<Record<StampDesign['font'], Face>> = {
 };
 /** For what is small: a date, a place. */
 export const PLAIN: Face = { family: 'Rubik', weight: 800, scale: 1 };
+/** Text in this face, in an SVG. */
+export const inFace = ({ family, weight }: Face) => ({
+  fontFamily: `Flags, '${family}', Rubik, sans-serif`,
+  fontWeight: weight,
+});
+/** From the middle of the letters down to the line they stand on, in their size. */
+export const DROP = 0.34;
 
 const inCss = ({ family, weight }: Face, size: number) =>
   `${weight} ${size}px '${family}', Rubik, sans-serif`;

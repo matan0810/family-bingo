@@ -61,7 +61,7 @@ export function applyRelease(changelog: string, version: string, date: string): 
   return `${changelog.slice(0, start)}\n\n## [${version}] - ${date}\n\n${body}${changelog.slice(end)}`;
 }
 
-/** The note on an Unreleased line already published without a version (CLAUDE.md, section 7). */
+/** The note on an Unreleased line already published without a version (CLAUDE.md, section 9). */
 const LIVE_MARK = / _\(Live since \d{4}-\d{2}-\d{2}, published without a version[^)]*\)_/g;
 
 /**

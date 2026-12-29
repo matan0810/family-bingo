@@ -15,15 +15,19 @@ export function SymbolGrid({ chosen, onChange }: Props) {
   const [kind, setKind] = useState<(typeof KINDS)[number]>('scenes');
   const [search, setSearch] = useState('');
   const full = chosen.length >= MAX_SYMBOLS;
-  const names = new Intl.DisplayNames(language, { type: 'region' });
-  const wanted = search.trim().toLocaleLowerCase(language);
-  const flags = FLAGS.map(({ region, flag }) => ({ flag, name: names.of(region) ?? region }))
-    // Another search never hides what is chosen: it can be taken off.
-    .filter(
-      ({ flag, name }) =>
-        name.toLocaleLowerCase(language).includes(wanted) || chosen.includes(flag),
-    )
-    .sort((a, b) => a.name.localeCompare(b.name, language));
+  const flags = () => {
+    const names = new Intl.DisplayNames(language, { type: 'region' });
+    const wanted = search.trim().toLocaleLowerCase(language);
+    return (
+      FLAGS.map(({ region, flag }) => ({ flag, name: names.of(region) ?? region }))
+        // Another search never hides what is chosen: it can be taken off.
+        .filter(
+          ({ flag, name }) =>
+            name.toLocaleLowerCase(language).includes(wanted) || chosen.includes(flag),
+        )
+        .sort((a, b) => a.name.localeCompare(b.name, language))
+    );
+  };
 
   const button = (symbol: string, name?: string) => {
     const on = chosen.includes(symbol);
@@ -77,7 +81,7 @@ export function SymbolGrid({ chosen, onChange }: Props) {
         {kind === 'scenes' ? (
           <div className="emojis">{SCENES.flat().map((symbol) => button(symbol))}</div>
         ) : (
-          <div className="emojis">{flags.map(({ flag, name }) => button(flag, name))}</div>
+          <div className="emojis">{flags().map(({ flag, name }) => button(flag, name))}</div>
         )}
       </div>
     </div>

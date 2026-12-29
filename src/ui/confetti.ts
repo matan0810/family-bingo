@@ -1,3 +1,5 @@
+import { isCalm } from '../hooks/calm';
+
 const GRAVITY = 0.4;
 const DRAG = 0.985;
 const EXTRA_COLORS = ['#ffc23c', '#ff4f6d'];
@@ -24,7 +26,7 @@ export const setConfettiCanvas = (element: HTMLCanvasElement | null) => {
 /** Throws `n` bits from the bottom corners, in the players' colours. Nothing in calm mode. */
 export function confetti(n: number, playerColors: readonly string[]) {
   const pen = canvas?.getContext('2d');
-  if (!canvas || !pen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!canvas || !pen || isCalm()) return;
   const colors = [...playerColors, ...EXTRA_COLORS];
   canvas.width = window.innerWidth * window.devicePixelRatio;
   canvas.height = window.innerHeight * window.devicePixelRatio;

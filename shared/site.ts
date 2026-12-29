@@ -1,4 +1,4 @@
-import { shape, str, num, type Read } from './check.ts';
+import { num, orNull, shape, str, type Read } from './check.ts';
 import { LIMITS } from './limits.ts';
 
 /** What the site's admin tells everyone: one line at the top, for a while. */
@@ -12,11 +12,6 @@ export interface SiteMessage {
 export const MESSAGE_DAYS = [1, 3, 7, 30] as const;
 
 const line = str({ max: LIMITS.message });
-export const orNull =
-  <T>(read: Read<T>): Read<T | null> =>
-  (value, path) =>
-    value === null ? null : read(value, path);
-
 export const readMessage: Read<SiteMessage | null> = orNull(
   shape<SiteMessage>({ he: line, until: num({ min: 0, max: 1e14, int: true }) }, { en: line }),
 );

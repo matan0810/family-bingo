@@ -4,6 +4,7 @@
  * Read by the build (the page's title, description and link card) and by scripts/brand.ts.
  */
 import { readFileSync } from 'node:fs';
+import { isRecord } from '../shared/check.ts';
 
 export interface Brand {
   name: string;
@@ -46,19 +47,17 @@ function token(css: string, name: string): string {
 export function readBrand(): Brand {
   const raw: unknown = JSON.parse(read('brand.json'));
   const pkg: unknown = JSON.parse(read('package.json'));
-  if (typeof raw !== 'object' || raw === null) throw new Error('brand.json: expected an object');
-  if (typeof pkg !== 'object' || pkg === null || !('homepage' in pkg))
-    throw new Error('package.json: expected a homepage');
+  if (!isRecord(raw)) throw new Error('brand.json: expected an object');
+  if (!isRecord(pkg)) throw new Error('package.json: expected an object');
   const homepage = text(pkg.homepage, 'homepage', 200).replace(/\/$/, '');
   if (!/^https:\/\//.test(homepage)) throw new Error('package.json: homepage must be https');
   const css = read('src/styles/global.css');
-  const field = (key: string) => (key in raw ? (raw as Record<string, unknown>)[key] : undefined);
-  const locale = text(field('locale'), 'locale', 10);
+  const locale = text(raw.locale, 'locale', 10);
   if (!/^[a-z]{2}_[A-Z]{2}$/.test(locale)) throw new Error('brand.json: locale like he_IL');
   return {
-    name: text(field('name'), 'name', 40),
-    shortName: text(field('shortName'), 'shortName', 12),
-    tagline: text(field('tagline'), 'tagline', 120),
+    name: text(raw.name, 'name', 40),
+    shortName: text(raw.shortName, 'shortName', 12),
+    tagline: text(raw.tagline, 'tagline', 120),
     locale,
     homepage,
     theme: token(css, 'hot'),

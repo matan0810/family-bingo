@@ -1,5 +1,12 @@
 /** The questions asked of the state: pure functions of it. */
-import { CEREMONIES, COLORS, DEFAULT_SIZE, GENERAL, TUNE } from '../../shared/game/config';
+import {
+  CEREMONIES,
+  COLORS,
+  DEFAULT_SIZE,
+  GENERAL,
+  NO_COLOR,
+  TUNE,
+} from '../../shared/game/config';
 import {
   autoEmoji,
   averageStars,
@@ -24,14 +31,13 @@ export const isAdmin = (s: State, p: string | null) =>
 export const ratersOf = (s: State) => s.config.players.filter((p) => isAdmin(s, p));
 export const titleOf = (s: State, t: Strings) => s.config.title || t.brand;
 
-const FALLBACK_COLOR = '#888888';
 export function emojiOf(s: State, p: string) {
   const chosen = s.looks[p];
   return chosen !== undefined && COLORS.has(chosen)
     ? chosen
     : autoEmoji(p, s.config.players, s.looks);
 }
-export const colorOf = (s: State, p: string) => COLORS.get(emojiOf(s, p)) ?? FALLBACK_COLOR;
+export const colorOf = (s: State, p: string) => COLORS.get(emojiOf(s, p)) ?? NO_COLOR;
 /** Emoji and name, inline. */
 export const who = (s: State, p: string) => `${emojiOf(s, p)} ${p}`;
 export const whoAll = (s: State, players: readonly string[]) =>
@@ -74,7 +80,7 @@ export function progressOf(s: State, p: string) {
   return { done: all.filter((i) => given.has(i.id)).length, total: all.length };
 }
 
-export function weightIn(s: State) {
+function weightIn(s: State) {
   const stars = s.hidden?.averages ?? averageStars(s.ratings);
   return (i: Item) => weightOf(i, stars, TUNE.stars[s.pick.tune.stars]);
 }
@@ -128,7 +134,7 @@ export const nextSize = (s: State) => s.pick.size ?? s.game.size ?? DEFAULT_SIZE
 export const nextWin = (s: State) => s.pick.win ?? winOf(s);
 
 /** What cards of N cells are drawn by. */
-export const rulesOf = (s: State, N: number) => ({
+const rulesOf = (s: State, N: number) => ({
   items: activeItems(s),
   N,
   shared: TUNE.shared[s.pick.tune.shared],

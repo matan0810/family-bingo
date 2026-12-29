@@ -5,7 +5,7 @@
 import { strings } from '../i18n/current';
 import * as server from '../server/actions';
 import { ask, type Question } from '../ui/ask';
-import { nextSize, nextWin, poolFor, sizeOf } from './select';
+import { nextSize, nextWin, poolFor } from './select';
 import { getState } from './store';
 
 /** What wipes the cards takes a typed word. */
@@ -76,13 +76,7 @@ export function endGame() {
 export async function newCard(p: string): Promise<boolean> {
   const s = getState();
   const t = strings();
-  const N = sizeOf(s) ** 2;
   if (s.game.status !== 'play' || !s.game.cards[p]) return false;
-  // Told only to who may know it: the owner's server counts for itself.
-  if (!s.hidden && poolFor(s, p).length < N) {
-    await ask({ text: t.newCardShort(p, N) });
-    return false;
-  }
   const text = t.newCardAsk(p, s.marks[p]?.marked.length ?? 0);
   if (!(await ask({ text, yes: t.newCard }))) return false;
   return server.newCard(p);

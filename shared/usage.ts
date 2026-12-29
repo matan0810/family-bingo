@@ -12,7 +12,7 @@ import { list, shape, type Read, DataError } from './check.ts';
  */
 export const USES = ['visit', 'account'] as const;
 export type Use = (typeof USES)[number];
-export const isUse = (value: unknown): value is Use => USES.some((use) => use === value);
+const isUse = (value: unknown): value is Use => USES.some((use) => use === value);
 
 export const USE_BODY_MAX = 1024;
 /**

@@ -3,11 +3,12 @@ import type { StampDesign } from '../../shared/game/stamps';
 import { useI18n } from '../i18n/context';
 import { Border } from './Border';
 import { pathOf } from './draw';
-import { FACES, PLAIN, useFaces, widthIn, type Face } from './faces';
-import { ring } from './fit';
+import { DROP, FACES, inFace, PLAIN, useFaces, widthIn } from './faces';
 import { inkColor, inkMatrix } from './inks';
 import { isRinged, lay, RING } from './layout';
+import { Round } from './Round';
 import { outline } from './shapes';
+import { Wear } from './Wear';
 
 /** What a stamp says, besides its look. */
 export interface Print {
@@ -19,44 +20,7 @@ export interface Print {
   won: boolean;
 }
 
-const inFace = ({ family, weight }: Face) => ({
-  fontFamily: `Flags, '${family}', Rubik, sans-serif`,
-  fontWeight: weight,
-});
-/** From the middle of the letters down to the line they stand on. */
-const DROP = 0.34;
-/** Between the letters round the ring. */
-const APART = 1.6;
 const sizeOf = (symbols: readonly string[]) => [1, 1, 0.8, 0.66][symbols.length] ?? 0.66;
-
-function Round({
-  text,
-  face,
-  size,
-  bottom,
-}: {
-  text: string;
-  face: Face;
-  size: number;
-  bottom?: boolean;
-}) {
-  const { t } = useI18n();
-  const widths = [...text].map((letter) => widthIn(face, letter) * size + APART);
-  const letters = ring(text, widths, {
-    radius: RING.radius,
-    rtl: t.dir === 'rtl' && !bottom,
-    bottom: !!bottom,
-  });
-  return (
-    <g fontSize={size} style={inFace(face)}>
-      {letters.map(({ letter, x, y, turn }, k) => (
-        <text key={k} dy={`${DROP}em`} transform={`translate(${x} ${y}) rotate(${turn})`}>
-          {letter}
-        </text>
-      ))}
-    </g>
-  );
-}
 
 /** A game's stamp as it is in a passport: one ink, a little worn. */
 export const Stamp = memo(function Stamp({ design, print }: { design: StampDesign; print: Print }) {
@@ -79,7 +43,6 @@ export const Stamp = memo(function Stamp({ design, print }: { design: StampDesig
     : place === null
       ? t.passport.covered
       : t.passport.place(place);
-  const wear = Math.floor(at / 1000) % 97;
   const size =
     laid.symbols[1] * (laid.side ? ([1, 1, 0.76, 0.62][symbols.length] ?? 0.62) : sizeOf(symbols));
   const [top, bottom] = laid.title;
@@ -98,30 +61,7 @@ export const Stamp = memo(function Stamp({ design, print }: { design: StampDesig
         <feColorMatrix values={inkMatrix(ink)} />
         <feComposite in2="SourceAlpha" operator="in" />
       </filter>
-      <filter
-        id={`${id}worn`}
-        x="-.05"
-        y="-.05"
-        width="1.1"
-        height="1.1"
-        colorInterpolationFilters="sRGB"
-      >
-        {/* Edges a little rough, a fine grain, and places where less ink came. */}
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency=".5"
-          numOctaves="2"
-          seed={wear}
-          result="rough"
-        />
-        <feDisplacementMap in="SourceGraphic" in2="rough" scale="1.6" result="drawn" />
-        <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed={wear + 1} />
-        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -6 5.1" />
-        <feComposite in="drawn" operator="in" result="grain" />
-        <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed={wear + 2} />
-        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.8" />
-        <feComposite in="grain" operator="in" />
-      </filter>
+      <Wear id={`${id}worn`} seed={Math.floor(at / 1000) % 97} />
       <g filter={`url(#${id}worn)`} fill="currentColor" textAnchor="middle">
         {won && <path d={pathOf(outline(shape, 0), true)} opacity=".13" />}
         <Border shape={shape} border={border} />

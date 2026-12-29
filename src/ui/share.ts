@@ -1,3 +1,4 @@
+import { isCancelled } from './cancelled';
 import { save } from './save';
 
 /** By the phone's own sharing; saved as a file on a computer, or where files cannot be shared. */
@@ -9,8 +10,7 @@ export async function sharePicture(picture: Blob, name: string): Promise<'shared
       await navigator.share({ files });
       return 'shared';
     } catch (e) {
-      // Closed without choosing whom to send it to.
-      if (e instanceof DOMException && e.name === 'AbortError') return 'shared';
+      if (isCancelled(e)) return 'shared';
     }
   }
   save(name, picture);

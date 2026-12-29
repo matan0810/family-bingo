@@ -1,8 +1,18 @@
-import { ACCOUNT_CODE } from '../../shared/account';
 /** The server's answers, checked field by field like anything else from outside. */
+import { ACCOUNT_CODE } from '../../shared/account';
 import { isAudit, type AuditEntry } from '../../shared/audit';
 import { ROLES } from '../../shared/capabilities';
-import { bool, isRecord, list, num, shape, str, type Read, oneOf } from '../../shared/check';
+import {
+  bool,
+  isRecord,
+  list,
+  num,
+  oneOf,
+  orNull,
+  shape,
+  str,
+  type Read,
+} from '../../shared/check';
 import { CEREMONIES, STATUSES, WINS } from '../../shared/game/config';
 import { STAMPS, type StampDesign } from '../../shared/game/stamps';
 import { MAX_SYMBOLS } from '../../shared/game/symbols';
@@ -29,10 +39,6 @@ const stamp: Read<StampDesign> = (value) => STAMPS.of(value, '');
 const count = num({ min: 0, int: true });
 const time = num({ min: 0, max: 1e14 });
 const yes: Read<true> = oneOf([true]);
-const orNull =
-  <T>(read: Read<T>): Read<T | null> =>
-  (value, path) =>
-    value === null ? null : read(value, path);
 const record =
   <T>(read: Read<T>): Read<Record<string, T>> =>
   (value, path) =>

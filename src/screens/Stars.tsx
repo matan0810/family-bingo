@@ -1,12 +1,11 @@
+import { STARS } from '../../shared/game/config';
 import type { Item } from '../../shared/game/types';
 import { useI18n } from '../i18n/context';
 import { rate } from '../server/actions';
 
-const LEVELS = [0, 1, 2, 3];
-
 export function Stars({ item, given }: { item: Item; given: number | undefined }) {
   const { t } = useI18n();
-  return LEVELS.map((k) => {
+  return STARS.map((k) => {
     const on = given !== undefined && (k ? given >= k : given === 0);
     return (
       <button

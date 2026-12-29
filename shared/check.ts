@@ -98,3 +98,9 @@ export const oneOf =
     if (found === undefined) throw new DataError(path, 'not one of the list');
     return found;
   };
+
+/** What `read` reads, or null. */
+export const orNull =
+  <T>(read: Read<T>): Read<T | null> =>
+  (value, path) =>
+    value === null ? null : read(value, path);

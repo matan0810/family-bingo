@@ -1,4 +1,4 @@
-import { bool, DataError, list, num, oneOf, shape, str, type Read } from './check.ts';
+import { bool, DataError, list, oneOf, shape, str, type Read } from './check.ts';
 import {
   CEREMONIES,
   COLORS,
@@ -8,6 +8,7 @@ import {
   type Ceremony,
   type Level,
   type Tuning,
+  STARS,
 } from './game/config.ts';
 import { MAX_SYMBOLS, SYMBOLS } from './game/symbols.ts';
 import { STAMPS } from './game/stamps.ts';
@@ -37,7 +38,7 @@ const typed =
     return text;
   };
 
-export const readId = str({ max: 22, pattern: ID });
+const readId = str({ max: 22, pattern: ID });
 const name = typed(LIMITS.name);
 const title = typed(LIMITS.title);
 const text = typed(LIMITS.text);
@@ -84,10 +85,7 @@ export const readEmoji = shape<{ emoji: string }>({ emoji: oneOf([...COLORS.keys
 const about = list(readId, { max: LIMITS.playersPerGroup });
 export const readPrediction = shape<{ about: string[]; text: string }>({ about, text }, {});
 export const readText = shape<{ text: string }>({ text }, {});
-export const readStars = shape<{ stars: number }>(
-  { stars: num({ min: 0, max: 3, int: true }) },
-  {},
-);
+export const readStars = shape<{ stars: number }>({ stars: oneOf(STARS) }, {});
 export const readCeremony = shape<{ ceremony: Ceremony }>({ ceremony: oneOf(CEREMONIES) }, {});
 export const readMark = shape<{ on: boolean }>({ on: bool }, {});
 

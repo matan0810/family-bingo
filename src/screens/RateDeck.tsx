@@ -1,4 +1,5 @@
 import { useEffect, useState, type PointerEvent } from 'react';
+import { STARS } from '../../shared/game/config';
 import type { Item } from '../../shared/game/types';
 import { AboutAvatars } from '../components/AboutAvatars';
 import { starsAt } from '../game/drag';
@@ -8,7 +9,6 @@ import { shownText, whoColor, whoName } from '../store/select';
 import { useGame } from '../store/store';
 import { SuggestButton } from './SuggestButton';
 
-const LEVELS = [0, 1, 2, 3];
 /** Less is a tap that shook. */
 const GRIP = 6;
 
@@ -53,7 +53,7 @@ export function RateDeck({ list, given }: Props) {
       const typing = e.target instanceof Element && e.target.closest('input, textarea, dialog');
       if (typing || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey)
         return;
-      const stars = LEVELS.find((k) => String(k) === e.key);
+      const stars = STARS.find((k) => String(k) === e.key);
       if (stars !== undefined) vote(stars);
       if (e.key === 'Backspace' && past.length) back();
     };
@@ -124,7 +124,7 @@ export function RateDeck({ list, given }: Props) {
         ))}
       </div>
       <div className="vote">
-        {LEVELS.map((k) => (
+        {STARS.map((k) => (
           <button
             key={k}
             type="button"

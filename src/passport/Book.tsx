@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { isCalm } from '../hooks/calm';
 import { useI18n } from '../i18n/context';
+import { Turns } from './Turns';
 import { useWide } from './wide';
 
 interface Props {
@@ -17,7 +18,6 @@ interface Props {
 }
 /** How far a finger goes to turn a page. */
 const SWIPE = 40;
-const DOTS = 9;
 
 /** A book that opens and turns: a page at a time on a phone, two side by side where there is room. */
 export function Book({ pages, first, blank, leather, children }: Props) {
@@ -120,39 +120,7 @@ export function Book({ pages, first, blank, leather, children }: Props) {
             {t.passport.open}
           </button>
         ) : (
-          <div className="turns">
-            <button
-              type="button"
-              aria-label={t.passport.before}
-              data-act="before"
-              onClick={() => go(-1)}
-            >
-              ‹
-            </button>
-            <span className="where" data-many={spreads > DOTS}>
-              <span className="said" role="status">
-                {t.passport.pageOf(now + 1, spreads)}
-              </span>
-              {spreads > DOTS ? (
-                <b aria-hidden="true">
-                  {now + 1}/{spreads}
-                </b>
-              ) : (
-                Array.from({ length: spreads }, (_, k) => (
-                  <i key={k} className={k === now ? 'on' : ''} />
-                ))
-              )}
-            </span>
-            <button
-              type="button"
-              aria-label={t.passport.after}
-              data-act="after"
-              disabled={at === last}
-              onClick={() => go(1)}
-            >
-              ›
-            </button>
-          </div>
+          <Turns at={now} of={spreads} go={go} />
         )}
         {children}
       </div>

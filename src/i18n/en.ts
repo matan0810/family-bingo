@@ -469,7 +469,6 @@ export const en: Strings = {
   newCard: '🔄 New card',
   newCardAsk: (p, marks) =>
     `Give ${p} a new card?${marks ? `\n⚠️ Marks of ${p} that will be deleted: ${marks}.` : ''}\nThe other cards do not change.`,
-  newCardShort: (p, cells) => `Too few predictions for a new card for ${p} (${cells} needed)`,
   newCardDone: (p) => `🎲 ${p} has a new card`,
 
   danger: '⚠️ Danger zone',

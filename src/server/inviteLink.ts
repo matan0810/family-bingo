@@ -2,6 +2,7 @@
 import { isRecord } from '../../shared/check';
 import { strings } from '../i18n/current';
 import { ask } from '../ui/ask';
+import { isCancelled } from '../ui/cancelled';
 import { toast } from '../ui/toast';
 import { call, type Answer } from './api';
 import { refusalText } from './group';
@@ -46,7 +47,6 @@ export async function shareLink(link: string, title: string) {
   try {
     await navigator.share({ text: strings().group.inviteText(title), url: link });
   } catch (e) {
-    // Closed without choosing whom to send it to.
-    if (!(e instanceof DOMException && e.name === 'AbortError')) await copyLink(link);
+    if (!isCancelled(e)) await copyLink(link);
   }
 }

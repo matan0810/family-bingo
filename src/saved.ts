@@ -33,7 +33,7 @@ export const SAVED = {
 };
 
 /** What earlier versions left on the device, the copy of the first game among it. */
-export const OLD_NAMES = [
+const OLD_NAMES = [
   'bingo-me',
   'bingo-welcome',
   'bingo-tab',
@@ -42,7 +42,7 @@ export const OLD_NAMES = [
   saved('tab'),
   saved('invites'),
 ];
-export const OLD_DATABASE = 'firestore/[DEFAULT]/family-bingo-4c8e7/main';
+const OLD_DATABASE = 'firestore/[DEFAULT]/family-bingo-4c8e7/main';
 
 /** Clears it: nothing reads it any more. */
 export function forgetOld() {

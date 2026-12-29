@@ -13,33 +13,31 @@ export function Rate({ me }: { me: string }) {
   const s = useGame();
   const { t } = useI18n();
   return (
-    <>
-      <div className="cols rate">
-        <div>
-          {isAdmin(s, me) ? <RateList me={me} /> : <div className="panel wait">{t.rateWait}</div>}
-        </div>
-        <div>
-          <Suggestions me={me} />
-          <h2>{t.ratersTitle}</h2>
-          <ul className="score" id="raters">
-            {ratersOf(s).map((p) => {
-              const { done, total } = progressOf(s, p);
-              return (
-                <ScoreRow
-                  key={p}
-                  player={p}
-                  part={total ? done / total : 1}
-                  number={`${done}/${total}`}
-                />
-              );
-            })}
-          </ul>
-          <Fold className="mine" title={t.myPredictionsRate}>
-            <MyPredictions me={me} />
-          </Fold>
-          <History />
-        </div>
+    <div className="cols rate">
+      <div>
+        {isAdmin(s, me) ? <RateList me={me} /> : <div className="panel wait">{t.rateWait}</div>}
       </div>
-    </>
+      <div>
+        <Suggestions me={me} />
+        <h2>{t.ratersTitle}</h2>
+        <ul className="score" id="raters">
+          {ratersOf(s).map((p) => {
+            const { done, total } = progressOf(s, p);
+            return (
+              <ScoreRow
+                key={p}
+                player={p}
+                part={total ? done / total : 1}
+                number={`${done}/${total}`}
+              />
+            );
+          })}
+        </ul>
+        <Fold className="mine" title={t.myPredictionsRate}>
+          <MyPredictions me={me} />
+        </Fold>
+        <History />
+      </div>
+    </div>
   );
 }
