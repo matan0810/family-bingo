@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayOfUse } from '../../shared/usage';
+import { utcDay } from '../../shared/time';
 import { listUses } from '../src/uses';
 import { call, env } from './client';
 
@@ -20,7 +20,7 @@ describe('counting use', () => {
     const add = (daysAgo: number, devices: number, event = 'visit') =>
       env.DB.raw
         .prepare('INSERT INTO uses VALUES (?, ?, ?)')
-        .run(dayOfUse(now - daysAgo * 86_400_000), event, devices);
+        .run(utcDay(now - daysAgo * 86_400_000), event, devices);
     add(0, 1);
     add(6, 10);
     add(7, 100);
@@ -40,6 +40,7 @@ describe('counting use', () => {
 
   it('refuses anything that is not a use, and a flood', async () => {
     expect((await send(['x'])).status).toBe(400);
+    await send(['visit']);
     env.DB.raw.exec('UPDATE counters SET count = 100000');
     expect((await send(['visit'])).status).toBe(429);
   });

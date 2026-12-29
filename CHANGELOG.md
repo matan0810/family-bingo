@@ -27,6 +27,13 @@ Everything before 0.1.0 was published without a version; its history is in git.
 ### Fixed
 
 - A tap anywhere on a game on the home screen opens it, not only on its button.
+- A sign-in that Google did not answer, or one of too many in a minute, comes back to the site and says so, in place
+  of an empty page.
+- A cell marked at the very moment the game ends counts in the history and in the passport.
+- Nobody new comes into a game that has just moved on to rating, and two people never hold one nickname or one emoji by
+  choosing it at the same moment. One brought back to a game takes another emoji if theirs is in use.
+- A nickname that looks empty, or like another's because of hidden signs in it, is refused.
+- When someone deletes their account, the others' screens show it at once.
 
 ## [0.11.0] - 2026-12-29
 

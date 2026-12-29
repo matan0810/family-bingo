@@ -1,15 +1,11 @@
+import { base64url } from '../../shared/ids';
 import type { Env } from './env';
 import { keyed } from './pepper';
 
 // Texts only this Worker can read again: a group's invite, and the person's first name, which
-// crosses from Google's answer to the site inside the one-time code itself, sealed, so the address does not show it and the database never holds it, not even
-// for the code's two minutes (SECURITY.md).
-
-export const base64url = (bytes: Uint8Array): string =>
-  btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
+// crosses from Google's answer to the site inside the one-time code itself, sealed, so the address
+// does not show it and the database never holds it, not even for the code's two minutes
+// (SECURITY.md).
 
 export const fromBase64url = (text: string): Uint8Array<ArrayBuffer> =>
   Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));

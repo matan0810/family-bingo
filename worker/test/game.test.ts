@@ -9,6 +9,7 @@ import {
   count,
   DEAL,
   family,
+  meanwhile,
   move,
   predict,
   predictions,
@@ -215,13 +216,7 @@ describe('the phases', () => {
   it('refuse, whole, what the game has moved past meanwhile', async () => {
     const f = await family();
     const id = await predict(f, f.owner, [f.admin], 'before');
-    // The phase moves between the check of the request and its write.
-    const batch = env.DB.batch;
-    env.DB.batch = async (statements) => {
-      env.DB.batch = batch;
-      env.DB.raw.exec("UPDATE groups SET status = 'play'");
-      return batch(statements);
-    };
+    meanwhile(() => env.DB.raw.exec("UPDATE groups SET status = 'play'"));
     const late = await as(f.owner, 'POST', at(f, id, '/text'), { text: 'after' });
     expect(await refusal(late)).toEqual([409, 'wrong-phase']);
     expect(stored().map((p) => p.text)).toEqual(['before']);
@@ -394,6 +389,16 @@ describe('the end', () => {
       as(f.owner, 'DELETE', `/groups/${f.id}/${what}`, { confirm: TITLE });
     await read(await wipe('history'));
     expect(count('past_games')).toBe(0);
+  });
+
+  it('counts a cell marked at the very moment the game ends', async () => {
+    const f = await playing();
+    const [first] = (await view(f, f.owner)).play?.card ?? [];
+    meanwhile(() => mark(f, f.owner, first ?? ''));
+    await through(f, 'ended');
+    const [past] = (await view(f, f.owner)).history;
+    expect(past?.results.find(({ p }) => p === f.owner.id)?.n).toBe(1);
+    expect(count('past_games')).toBe(1);
   });
 
   it('is not needed to delete the predictions: that is for the writing', async () => {

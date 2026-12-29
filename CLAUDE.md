@@ -382,7 +382,7 @@ nor built, unless the owner asks:
 - **Every address** is a line in `ROUTES` (`app.ts`) and one in `NEEDS` (`capabilities.test.ts`).
 - **A handler** is: `reader` or `writer` (who, may they), `readBody` (what), then `change()` with the
   statements, the phases they are for and the log's line, then `answer()`. Nothing writes to a group
-  outside `change()` but opening, joining and deleting one, and the admin's deletion of a person (`people.ts`).
+  outside `change()` but opening and deleting one, and deleting a person (`me.ts`, `people.ts`).
 - **What a person may see** is decided in `view.ts` alone; every answer about a group is made there.
 - **A column that refers to a person** needs a line in `forgetUsers` (`me.ts`).
 - **Migrations are append-only** once deployed.

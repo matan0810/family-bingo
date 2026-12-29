@@ -1,7 +1,7 @@
 import { LIMITS } from '../../shared/limits';
 import { reader } from './change';
 import type { Env } from './env';
-import { HttpError, json, refuse } from './http';
+import { allowedOrigin, HttpError, json, refuse } from './http';
 import { keyed } from './pepper';
 
 /**
@@ -15,6 +15,8 @@ import { keyed } from './pepper';
  */
 export const PROTOCOL = 'family-bingo';
 const TICKET_MS = 60_000;
+/** What a room answers when no more devices fit in it. */
+const ROOM_FULL = 503;
 
 /** What is used of Cloudflare's Durable Objects and sockets, whose types are not installed. */
 interface Socket {
@@ -60,8 +62,7 @@ export async function connectLive(request: Request, env: Env, groupId: string): 
   if (request.headers.get('Upgrade') !== 'websocket')
     throw new HttpError(426, 'Not a live connection', { Upgrade: 'websocket' });
   // Browsers do not hold sockets to CORS, so the site's origin is checked here.
-  const origins = env.ALLOWED_ORIGINS.split(',').map((one) => one.trim());
-  if (!origins.includes(request.headers.get('Origin') ?? '')) throw refuse('forbidden');
+  if (allowedOrigin(request, env) === undefined) throw refuse('forbidden');
   const [protocol, ticket = ''] = (request.headers.get('Sec-WebSocket-Protocol') ?? '').split(', ');
   const [member = '', until = '', signature = ''] = ticket.split('.');
   if (
@@ -71,11 +72,13 @@ export async function connectLive(request: Request, env: Env, groupId: string): 
   )
     throw refuse('forbidden');
   if (!env.ROOMS) throw refuse('service-full');
-  return roomOf(env.ROOMS, groupId).fetch(
+  const answer = await roomOf(env.ROOMS, groupId).fetch(
     new Request(`https://room/join?${new URLSearchParams({ member })}`, {
       headers: { Upgrade: 'websocket' },
     }),
   );
+  if (answer.status === ROOM_FULL) throw refuse('service-full');
+  return answer;
 }
 
 /** The Durable Object. It sleeps between messages (hibernation) and keeps nothing. */
@@ -101,7 +104,7 @@ export class Room {
 
   private join(member: string): Response {
     if (this.ctx.getWebSockets().length >= LIMITS.liveConnectionsPerGroup)
-      return new Response(null, { status: 503 });
+      return new Response(null, { status: ROOM_FULL });
     const [theirs, ours] = new WebSocketPair();
     this.ctx.acceptWebSocket(ours, [member]);
     // `webSocket` is Cloudflare's own addition to a response.

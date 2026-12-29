@@ -4,10 +4,11 @@ import { readPassport } from '../../shared/requests';
 import { isAdmin } from './admins';
 import type { Env } from './env';
 import { done, json, readBody, refuse } from './http';
+import { notify } from './live';
 import { limited } from './rate';
 import { forgetReporter } from './reports';
 import { userOf } from './session';
-import { first, type Sql, type Statement, type Value } from './sql';
+import { first, rows, text, type Sql, type Statement, type Value } from './sql';
 
 /** GET /me: the account's code, which names it to the owner, whether it is an admin, and its passport's look. */
 export async function readMe(request: Request, env: Env): Promise<Response> {
@@ -44,7 +45,11 @@ export async function deleteAccount(request: Request, env: Env): Promise<Respons
     ).bind(user),
   );
   if (owned) throw refuse('owner-stays');
+  const places = await rows(
+    env.DB.prepare('SELECT id, group_id FROM members WHERE user = ?1').bind(user),
+  );
   await env.DB.batch([await forgetReporter(env, user), ...forgetUsers(env.DB, 'id = ?1', user)]);
+  await Promise.all(places.map((row) => notify(env, text(row, 'group_id'), text(row, 'id'))));
   return done();
 }
 
@@ -79,6 +84,10 @@ export function forgetUsers(sql: Sql, where: string, ...values: Value[]): Statem
   const picked = `SELECT id FROM users WHERE ${where}`;
   const ofGroups = (query: string) => sql.prepare(query).bind(...values);
   return [
+    ofGroups(
+      `UPDATE groups SET version = version + 1
+        WHERE id IN (SELECT group_id FROM members WHERE user IN (${picked}))`,
+    ),
     ofGroups(
       `DELETE FROM groups WHERE id IN (SELECT group_id FROM members WHERE user IN (${picked}))
          AND NOT EXISTS (SELECT 1 FROM members m WHERE m.group_id = groups.id

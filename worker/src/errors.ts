@@ -19,9 +19,9 @@ import { int, rowId, rows, text, type Row } from './sql';
 export async function createError(request: Request, env: Env): Promise<Response> {
   const now = Date.now();
   await limited(env, 'ERROR_LIMITER', address(request));
-  await capped(env, 'errors', ERRORS_PER_DAY, now);
   const error = parseErrorReport(await readJson(request, ERROR_BODY_MAX));
   if (!error) throw new HttpError(400, 'Not an error');
+  await capped(env, 'errors', ERRORS_PER_DAY, now);
   await env.DB.prepare(
     `INSERT INTO errors
          (version, message, file, at, screen, browsers, crash, devices, first_at, last_at)

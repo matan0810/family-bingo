@@ -2,11 +2,10 @@ import { ROLES } from '../../shared/capabilities';
 import { LIMITS } from '../../shared/limits';
 import { ID, newId } from '../../shared/ids';
 import { readEmoji, readJoin, readName, readRole } from '../../shared/requests';
-import { answer, audit, change, memberOf, writer, type Who } from './change';
+import { answer, change, memberOf, writer, type Who } from './change';
 import type { Env } from './env';
 import { done, readBody, refuse } from './http';
 import { invited } from './invites';
-import { notify } from './live';
 import { userOf } from './session';
 import { first, int, known, maybe, text, type Statement } from './sql';
 
@@ -19,6 +18,10 @@ const named = (env: Env, groupId: string, name: string) =>
       name,
     ),
   );
+
+/** The emojis of those who play in the group ?2, but for the member ?1. */
+const EMOJIS_IN = `SELECT o.emoji FROM members o
+  WHERE o.group_id = ?2 AND o.active = 1 AND o.emoji IS NOT NULL AND o.id <> ?1`;
 
 /** Refuses a name more than the game or the group can hold. */
 async function roomFor(env: Env, groupId: string) {
@@ -37,7 +40,7 @@ async function roomFor(env: Env, groupId: string) {
  */
 export async function join(request: Request, env: Env, groupId: string): Promise<Response> {
   const user = await userOf(request, env);
-  const { entry } = await invited(request, env, groupId);
+  const group = await invited(request, env, groupId);
   const { name, claim } = await readBody(request, readJoin);
   const mine = await first(
     env.DB.prepare('SELECT id FROM members WHERE group_id = ?1 AND user = ?2').bind(groupId, user),
@@ -49,33 +52,28 @@ export async function join(request: Request, env: Env, groupId: string): Promise
   if (held && (!claim || held.user !== null || int(held, 'active') === 0))
     throw refuse('name-taken');
   const id = held ? text(held, 'id') : newId();
-  const statements: Statement[] = [
-    held
-      ? env.DB.prepare('UPDATE members SET user = ?1 WHERE id = ?2 AND user IS NULL').bind(user, id)
-      : env.DB.prepare(
-          `INSERT INTO members (id, group_id, user, name, role, joined_at)
-             VALUES (?1, ?2, ?3, ?4, 'member', ?5)`,
-        ).bind(id, groupId, user, name, Date.now()),
-    env.DB.prepare('UPDATE groups SET version = version + 1 WHERE id = ?1').bind(groupId),
-    ...audit(env.DB, groupId, id, held ? 'member.claim' : 'member.join'),
-  ];
   if (!held) {
-    if (!entry) throw refuse('wrong-phase');
+    if (group.status !== 'entry') throw refuse('wrong-phase');
     await roomFor(env, groupId);
   }
-  try {
-    await env.DB.batch(statements);
-  } catch (error) {
-    // Two at the same moment: the first has it.
-    if (error instanceof Error && error.message.includes('UNIQUE constraint failed: members.'))
-      throw refuse('name-taken');
-    throw error;
-  }
-  await notify(env, groupId);
-  const who = await memberOf(env, user, groupId).catch(() => {
-    throw refuse('name-taken');
-  });
-  return answer(env, who, 201);
+  await change(
+    env,
+    { id, group },
+    held ? { log: ['member.claim'] } : { during: ['entry'], log: ['member.join'] },
+    [
+      held
+        ? // Two at the same moment: the first has it (change.ts).
+          env.DB.prepare(
+            `UPDATE members SET user = ?1, name = CASE WHEN user IS NULL AND active = 1 THEN name END
+              WHERE id = ?2`,
+          ).bind(user, id)
+        : env.DB.prepare(
+            `INSERT INTO members (id, group_id, user, name, role, joined_at)
+               VALUES (?1, ?2, ?3, ?4, 'member', ?5)`,
+          ).bind(id, groupId, user, name, Date.now()),
+    ],
+  );
+  return answer(env, await memberOf(env, user, groupId), 201);
 }
 
 /** POST /groups/:id/names {name}: a name for someone yet to join, or one put aside, back. */
@@ -95,7 +93,10 @@ export async function addName(request: Request, env: Env, groupId: string): Prom
   const id = held ? text(held, 'id') : newId();
   await change(env, who, { during: ['entry'], log: ['member.add', id] }, [
     held
-      ? env.DB.prepare('UPDATE members SET active = 1, removed_at = NULL WHERE id = ?1').bind(id)
+      ? env.DB.prepare(
+          `UPDATE members SET active = 1, removed_at = NULL,
+             emoji = CASE WHEN emoji NOT IN (${EMOJIS_IN}) THEN emoji END WHERE id = ?1`,
+        ).bind(id, groupId)
       : env.DB.prepare(
           `INSERT INTO members (id, group_id, name, role, joined_at)
              VALUES (?1, ?2, ?3, 'member', ?4)`,
@@ -207,14 +208,11 @@ export async function releaseName(
 export async function setEmoji(request: Request, env: Env, groupId: string): Promise<Response> {
   const who = await writer(request, env, groupId, 'group.read');
   const { emoji } = await readBody(request, readEmoji);
-  const taken = await first(
-    env.DB.prepare(
-      'SELECT 1 AS n FROM members WHERE group_id = ?1 AND emoji = ?2 AND id <> ?3 AND active = 1',
-    ).bind(groupId, emoji, who.id),
-  );
-  if (taken) throw refuse('name-taken');
   await change(env, who, {}, [
-    env.DB.prepare('UPDATE members SET emoji = ?1 WHERE id = ?2').bind(emoji, who.id),
+    env.DB.prepare(
+      `UPDATE members SET emoji = ?3, name = CASE WHEN ?3 NOT IN (${EMOJIS_IN}) THEN name END
+        WHERE id = ?1`,
+    ).bind(who.id, groupId, emoji),
   ]);
   return answer(env, who);
 }

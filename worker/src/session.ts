@@ -1,11 +1,13 @@
 import { SIGN_IN_CODE, SIGN_IN_SECRET } from '../../shared/account';
 import { isRecord } from '../../shared/check';
 import { sha256 } from '../../shared/hash';
+import { newSecret } from '../../shared/ids';
+import { DAY_MS } from '../../shared/time';
 import type { Env } from './env';
 import { HttpError, done, json, readJson } from './http';
 import { hasPepper, keyed } from './pepper';
 import { address, limited } from './rate';
-import { base64url, seal, unseal } from './seal';
+import { seal, unseal } from './seal';
 import { first } from './sql';
 
 // The session of a signed-in person (the template's SERVER.md, "Sign-in"): begun with the one-time code a
@@ -13,9 +15,7 @@ import { first } from './sql';
 
 /** How long a finished sign-in's code may be traded for the session. */
 export const CODE_MS = 2 * 60 * 1000;
-const SESSION_MS = 365 * 24 * 60 * 60 * 1000;
-
-export const randomToken = (): string => base64url(crypto.getRandomValues(new Uint8Array(32)));
+const SESSION_MS = 365 * DAY_MS;
 
 /**
  * Makes or finds the account and gives the code that opens a session for it, once: a random
@@ -29,7 +29,7 @@ export async function giveCode(
   device: string,
   now: number,
 ): Promise<string> {
-  const code = randomToken();
+  const code = newSecret();
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO users (id, created_at, last_seen_at) VALUES (?1, ?2, ?2)
@@ -61,7 +61,7 @@ export async function startSession(request: Request, env: Env): Promise<Response
     ).bind(await keyed(env, code), now - CODE_MS, await sha256(secret)),
   );
   if (!row) throw new HttpError(401, 'The code was used, has expired or is of another browser');
-  const token = randomToken();
+  const token = newSecret();
   await env.DB.prepare(
     'INSERT INTO sessions (token_hash, user, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)',
   )

@@ -2,7 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIMITS } from '../../shared/limits';
 import { PROTOCOL, Room, type Rooms } from '../src/live';
 import { call, env } from './client';
-import { as, family, predict, read, refusal, through, type Family, type Person } from './family';
+import {
+  as,
+  family,
+  predict,
+  read,
+  refusal,
+  through,
+  view,
+  type Family,
+  type Person,
+} from './family';
 
 /** What a group's room was asked, in place of Cloudflare's own. */
 let asked: string[] = [];
@@ -49,6 +59,16 @@ describe('live updates', () => {
     expect((await connect(f.id, ticket)).status).toBe(403);
   });
 
+  it('are refused, by a code, when the room is full', async () => {
+    const f = await family(2);
+    const ticket = await ticketFor(f, f.owner);
+    env.ROOMS = {
+      idFromName: String,
+      get: () => ({ fetch: async () => new Response(null, { status: 503 }) }),
+    };
+    expect(await refusal(await connect(f.id, ticket))).toEqual([503, 'service-full']);
+  });
+
   it('tell the group of each change, and nothing of what it was', async () => {
     const f = await family(3);
     asked = [];
@@ -69,6 +89,15 @@ describe('live updates', () => {
     expect(asked).toEqual([]);
     await read(await rate(ids[1]));
     expect(asked).toEqual([`${f.id} /changed`]);
+  });
+
+  it('tell the group of someone who deleted their account', async () => {
+    const f = await family(3);
+    const { version } = await view(f, f.owner);
+    asked = [];
+    expect((await as(f.admin, 'DELETE', '/me')).status).toBe(204);
+    expect(asked).toEqual([`${f.id} /changed?drop=${f.admin.id}`]);
+    expect((await view(f, f.owner)).version).toBeGreaterThan(version);
   });
 
   it('do not undo a change when the room fails', async () => {

@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { FREE } from '../shared/free.ts';
 import { LIMITS } from '../shared/limits.ts';
+import { DAY_MS, utcDay } from '../shared/time.ts';
 import { isJson, numberAt, numbersOnly, setUp, type Alert, type Told } from './watch.ts';
 
 /**
@@ -125,7 +126,7 @@ export function crossed(usage: Usage): Crossed[] {
   ];
 }
 
-const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+const MONTH_MS = 30 * DAY_MS;
 
 /** The lines the owner was not told of yet. */
 export const untold = (lines: Crossed[], told: Told[], now: number): Crossed[] =>
@@ -166,13 +167,12 @@ async function main() {
   const tools = await setUp();
   if (!tools) return;
   const { account, cloud, issues } = tools;
-  const dateOf = (at: number) => new Date(at).toISOString().slice(0, 10);
-  const day = dateOf(Date.now() - 24 * 60 * 60 * 1000);
+  const day = utcDay(Date.now() - DAY_MS);
   const variables = {
     account,
     day,
     start: `${day}T00:00:00Z`,
-    end: `${dateOf(Date.now())}T00:00:00Z`,
+    end: `${utcDay(Date.now())}T00:00:00Z`,
   };
   const refusals = numberAt(await cloud.row(REFUSALS, [Date.now()]), 'refusals');
   if (refusals === undefined) throw new Error('No numbers in the answer');

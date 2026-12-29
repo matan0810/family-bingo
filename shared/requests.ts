@@ -19,6 +19,8 @@ import { MESSAGE_DAYS } from './site.ts';
 
 /** What the site sends the Worker, one reader a request: an unknown field or value is refused. */
 
+/** At least one letter, digit, sign or emoji: a joiner alone, or a filler, looks like nothing. */
+const SEEN = /[^\p{Default_Ignorable_Code_Point}\p{M}\p{Z}]/u;
 /** Text as a person typed it: no control or direction marks, single spaces, never empty. */
 const typed =
   (max: number): Read<string> =>
@@ -27,8 +29,11 @@ const typed =
       .replace(/\s+/g, ' ')
       // Joiners stay: some emojis are made with them.
       .replace(/(?!\u200d)[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Cs}]/gu, '')
+      // Again: what went may have stood between two.
+      .replace(/ +/g, ' ')
       .trim();
-    if (!text || text.length > max) throw new DataError(path, `not 1 to ${max} characters`);
+    if (!SEEN.test(text) || text.length > max)
+      throw new DataError(path, `not 1 to ${max} characters`);
     return text;
   };
 

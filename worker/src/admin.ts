@@ -1,6 +1,7 @@
 import type { AdminOverview, Totals } from '../../shared/admin';
 import { isRecord } from '../../shared/check';
 import { readNewMessage } from '../../shared/requests';
+import { DAY_MS } from '../../shared/time';
 import { MONTH_DAYS } from '../../shared/usage';
 import { adminOf } from './admins';
 import type { Env } from './env';
@@ -13,8 +14,6 @@ import { int, first, rowId, type Sql } from './sql';
 
 // The site as a whole, for its admin: sums with no names, a line to everyone, and how the server
 // is. Every handler asks who is calling before anything else.
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 async function totalsOf(sql: Sql): Promise<Totals> {
   const row = await first(

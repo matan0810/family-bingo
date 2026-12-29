@@ -1,9 +1,12 @@
 import { displayName, SIGN_IN_BACK as BACK, SIGN_IN_SECRET } from '../../shared/account';
+import { isRecord } from '../../shared/check';
+import { base64url, newSecret } from '../../shared/ids';
 import type { Env } from './env';
+import { HttpError } from './http';
 import { hasPepper, keyed } from './pepper';
 import { address, limited } from './rate';
-import { base64url, fromBase64url } from './seal';
-import { giveCode, randomToken } from './session';
+import { fromBase64url } from './seal';
+import { giveCode } from './session';
 import { first } from './sql';
 
 // Sign-in with Google (the template's SERVER.md, "Sign-in"): the authorization-code flow with PKCE, run
@@ -56,9 +59,16 @@ export async function startSignIn(request: Request, env: Env): Promise<Response>
     return redirect(toSite(env, '/signed-in', { error: 'unavailable', back }));
   if (!SIGN_IN_SECRET.test(device))
     return redirect(toSite(env, '/signed-in', { error: 'expired', back }));
-  await limited(env, 'SIGN_IN_LIMITER', address(request), 'start');
-  const state = randomToken();
-  const verifier = randomToken();
+  try {
+    await limited(env, 'SIGN_IN_LIMITER', address(request), 'start');
+  } catch (error) {
+    // The browser is on its way here: an answer of ours would be the page the person sees.
+    if (error instanceof HttpError)
+      return redirect(toSite(env, '/signed-in', { error: 'busy', back }));
+    throw error;
+  }
+  const state = newSecret();
+  const verifier = newSecret();
   await env.DB.prepare(
     'INSERT INTO sign_ins (state_hash, verifier, back, created_at, device) VALUES (?1, ?2, ?3, ?4, ?5)',
   )
@@ -88,15 +98,30 @@ function readIdToken(token: unknown, clientId: string, nonce: string, now: numbe
   } catch {
     return undefined;
   }
-  if (typeof claims !== 'object' || claims === null) return undefined;
-  const get = (key: string): unknown => (key in claims ? Reflect.get(claims, key) : undefined);
-  const sub = get('sub');
-  const exp = get('exp');
+  if (!isRecord(claims)) return undefined;
+  const { sub, exp, iss, aud } = claims;
   if (typeof sub !== 'string' || !sub || sub.length > 255) return undefined;
-  if (!GOOGLE_ISSUERS.includes(String(get('iss'))) || get('aud') !== clientId) return undefined;
-  if (get('nonce') !== nonce) return undefined;
+  if (!GOOGLE_ISSUERS.includes(String(iss)) || aud !== clientId) return undefined;
+  if (claims.nonce !== nonce) return undefined;
   if (typeof exp !== 'number' || exp * 1000 < now) return undefined;
-  return { sub, name: displayName(get('given_name') ?? get('name')) };
+  return { sub, name: displayName(claims.given_name ?? claims.name) };
+}
+
+const GOOGLE_WAIT_MS = 10_000;
+/** What Google gives for the code; null when it refuses, or does not answer. */
+async function idTokenFor(form: Record<string, string>): Promise<unknown> {
+  try {
+    const answer = await fetch(GOOGLE_TOKEN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(form),
+      signal: AbortSignal.timeout(GOOGLE_WAIT_MS),
+    });
+    const body: unknown = answer.ok ? await answer.json() : null;
+    return isRecord(body) ? body.id_token : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -121,21 +146,14 @@ export async function finishSignIn(request: Request, env: Env): Promise<Response
   const code = params.get('code');
   if (!code || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET)
     return redirect(toSite(env, '/signed-in', { error: 'cancelled', back }));
-  const answer = await fetch(GOOGLE_TOKEN, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      code,
-      client_id: env.GOOGLE_CLIENT_ID,
-      client_secret: env.GOOGLE_CLIENT_SECRET,
-      redirect_uri: callbackUrl(request),
-      grant_type: 'authorization_code',
-      code_verifier: String(started.verifier),
-    }),
+  const idToken = await idTokenFor({
+    code,
+    client_id: env.GOOGLE_CLIENT_ID,
+    client_secret: env.GOOGLE_CLIENT_SECRET,
+    redirect_uri: callbackUrl(request),
+    grant_type: 'authorization_code',
+    code_verifier: String(started.verifier),
   });
-  const body: unknown = answer.ok ? await answer.json().catch(() => null) : null;
-  const idToken =
-    typeof body === 'object' && body !== null && 'id_token' in body ? body.id_token : undefined;
   const who = readIdToken(idToken, env.GOOGLE_CLIENT_ID, await nonceOf(env, state), now);
   if (!who) return redirect(toSite(env, '/signed-in', { error: 'failed', back }));
   const user = await keyed(env, `google:${who.sub}`);

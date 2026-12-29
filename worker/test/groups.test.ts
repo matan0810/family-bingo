@@ -3,7 +3,7 @@ import type { AuditEntry } from '../../shared/audit';
 import { newSecret, SECRET } from '../../shared/ids';
 import { LIMITS, PER_MINUTE } from '../../shared/limits';
 import { EMOJIS } from '../../shared/game/config';
-import type { GroupSummary } from '../../shared/view';
+import type { GroupSummary, GroupView } from '../../shared/view';
 import { EXTRA_PLAYER, NEW_PLAYER, TITLE, TITLE2 } from '../../tests/fixtures.mjs';
 import { IDLE_ACCOUNT_MS, cleanUp } from '../src/cleanup';
 import { account, call, env } from './client';
@@ -13,6 +13,7 @@ import {
   family,
   HOME,
   joinAs,
+  meanwhile,
   memberIn,
   predict,
   predictions,
@@ -54,6 +55,15 @@ describe('opening a group', () => {
       { title: 'x', name: 'x', role: 'owner' },
     ])
       expect(await refusal(await as(who, 'POST', '/groups', body))).toEqual([400, 'bad-request']);
+  });
+
+  it('takes a name as it is seen: nothing hidden in it, and never one with nothing to see', async () => {
+    const who = await account();
+    const open = (name: string) => as(who, 'POST', '/groups', { title: TITLE, name });
+    const { group } = await read<{ group: GroupView }>(await open(' a \u200b\u202e b\t'), 201);
+    expect(memberIn(group, group.me)?.name).toBe('a b');
+    for (const name of ['\u200d', '\u200b \ufe0f', '\u3164'])
+      expect(await refusal(await open(name)), JSON.stringify(name)).toEqual([400, 'bad-request']);
   });
 
   it(`stops at ${LIMITS.groupsPerDay} a day by everyone together`, async () => {
@@ -200,6 +210,24 @@ describe('joining', () => {
       await read(await post(f, f.owner, '/names', { name: `n${k}` }), 201);
     expect(await refusal(await joinAs(late, f, NEW_PLAYER))).toEqual([409, 'group-full']);
   });
+
+  it('is refused when the writing ended while the name was typed', async () => {
+    const f = await family(3);
+    const late = await account('late');
+    meanwhile(() => env.DB.raw.exec("UPDATE groups SET status = 'rate'"));
+    expect(await refusal(await joinAs(late, f, NEW_PLAYER))).toEqual([409, 'wrong-phase']);
+    expect((await view(f, f.owner)).members).toHaveLength(3);
+  });
+
+  it('of two who say a name is theirs at once, the first has it, and the log names one', async () => {
+    const f = await family(2);
+    await read(await post(f, f.owner, '/names', { name: EXTRA_PLAYER }), 201);
+    const [first, second] = [await account('first'), await account('second')];
+    meanwhile(() => joinAs(first, f, EXTRA_PLAYER, true));
+    expect(await refusal(await joinAs(second, f, EXTRA_PLAYER, true))).toEqual([409, 'name-taken']);
+    const log = await read<AuditEntry[]>(await as(f.owner, 'GET', `/groups/${f.id}/audit`));
+    expect(log.filter((e) => e.action === 'member.claim')).toHaveLength(1);
+  });
 });
 
 describe('the people', () => {
@@ -246,6 +274,22 @@ describe('the people', () => {
     expect(memberIn(group, f.owner.id)?.emoji).toBe('🦁');
     expect((await post(f, f.admin, '/emoji', { emoji: '🦁' })).status).toBe(409);
     expect((await post(f, f.admin, '/emoji', { emoji: 'x' })).status).toBe(400);
+  });
+
+  it('…not even one chosen at the same moment, nor one who comes back to the game', async () => {
+    const f = await family(4);
+    const [player, other] = f.players;
+    if (!player || !other) throw new Error('no players');
+    meanwhile(() => post(f, player, '/emoji', { emoji: '🦁' }));
+    expect(await refusal(await post(f, other, '/emoji', { emoji: '🦁' }))).toEqual([
+      409,
+      'name-taken',
+    ]);
+    await read(await as(f.owner, 'DELETE', `/groups/${f.id}/members/${player.id}`));
+    await read(await post(f, other, '/emoji', { emoji: '🦁' }));
+    const group = await read(await post(f, f.owner, '/names', { name: player.name }), 201);
+    expect(memberIn(group, player.id)?.emoji).toBeUndefined();
+    expect(memberIn(group, other.id)?.emoji).toBe('🦁');
   });
 
   it('a player leaves, and the owner cannot', async () => {

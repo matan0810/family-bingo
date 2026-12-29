@@ -14,9 +14,6 @@ export const USES = ['visit', 'account'] as const;
 export type Use = (typeof USES)[number];
 export const isUse = (value: unknown): value is Use => USES.some((use) => use === value);
 
-/** The day a use belongs to, the same on the device and on the server. */
-export const dayOfUse = (now: number): string => new Date(now).toISOString().slice(0, 10);
-
 export const USE_BODY_MAX = 1024;
 /**
  * From everyone together, which keeps the free plan's daily writes for what matters; from one

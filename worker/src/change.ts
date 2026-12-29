@@ -11,8 +11,9 @@ import {
 import { STAMPS, type StampDesign } from '../../shared/game/stamps';
 import { ID } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
+import { REFUSALS } from '../../shared/refusals';
 import type { Env } from './env';
-import { json, refuse } from './http';
+import { HttpError, json, refuse } from './http';
 import { notify } from './live';
 import { limited } from './rate';
 import { userOf } from './session';
@@ -104,6 +105,16 @@ export const audit = (
     .bind(groupId, LIMITS.auditEntries),
 ];
 
+/** Who changes a group, and the group as it was when they were checked. */
+type Actor = Pick<Who, 'id'> & { group: Pick<Who['group'], 'id' | 'status' | 'version'> };
+
+/** The group changed between the reading and the writing: what was worked out from it is old. */
+export class Outdated extends HttpError {
+  constructor() {
+    super(REFUSALS['wrong-phase'], 'wrong-phase', {}, 'wrong-phase');
+  }
+}
+
 interface Change {
   /** The phases this may happen in; all of them when left out. */
   during?: readonly Status[];
@@ -111,6 +122,8 @@ interface Change {
   to?: Status;
   /** What the log says of it. */
   log?: [action: AuditAction, subject?: string];
+  /** For what was worked out from the group as it was read: `Outdated` if it has changed since. */
+  unchanged?: boolean;
   /** Nothing the others wait to see: their devices are not told. */
   quiet?: boolean;
   /** A member who is out: their open connections are closed. */
@@ -120,31 +133,32 @@ interface Change {
 /**
  * Changes a group: all of it or nothing, in one transaction, which starts by checking that the
  * game is still in the phase the change is for. (A phase that has moved on makes the status
- * NULL, which the column refuses, and the whole transaction with it.) Then everyone's devices
- * are told.
+ * NULL, which the column refuses, and the whole transaction with it. A statement refuses what is
+ * taken in the same way, by its member's name.) Then everyone's devices are told.
  */
 export async function change(
   env: Env,
-  who: Who,
-  { during = STATUSES, to, log, quiet, drop }: Change,
+  who: Actor,
+  { during = STATUSES, to, log, unchanged = false, quiet, drop }: Change,
   statements: Statement[],
 ): Promise<void> {
-  const { id } = who.group;
+  const { id, version } = who.group;
   if (!during.includes(who.group.status)) throw refuse('wrong-phase');
   const phases = during.map((status) => `'${status}'`).join(', ');
   try {
     await env.DB.batch([
       env.DB.prepare(
-        `UPDATE groups SET version = version + 1,
-           status = CASE WHEN status IN (${phases}) THEN COALESCE(?2, status) END WHERE id = ?1`,
-      ).bind(id, to ?? null),
+        `UPDATE groups SET status = CASE WHEN status IN (${phases}) THEN COALESCE(?2, status) END,
+           version = CASE WHEN ?3 IS NULL OR version = ?3 THEN version + 1 END WHERE id = ?1`,
+      ).bind(id, to ?? null, unchanged ? version : null),
       ...statements,
       ...(log ? audit(env.DB, id, who.id, ...log) : []),
     ]);
   } catch (error) {
     const why = error instanceof Error ? error.message : '';
     if (why.includes('NOT NULL constraint failed: groups.status')) throw refuse('wrong-phase');
-    if (why.includes('UNIQUE constraint failed: members.')) throw refuse('name-taken');
+    if (why.includes('NOT NULL constraint failed: groups.version')) throw new Outdated();
+    if (why.includes('constraint failed: members.')) throw refuse('name-taken');
     throw error;
   }
   if (!quiet) await notify(env, id, drop);

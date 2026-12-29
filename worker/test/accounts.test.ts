@@ -175,6 +175,26 @@ describe('signing in with Google', () => {
     expect(params.get('back')).toBe('/settings');
   });
 
+  it('goes back to the site when Google does not answer, or too many begin at once', async () => {
+    const begin = async () => {
+      const started = await start('/join');
+      return new URL(started.headers.get('Location') ?? '').searchParams.get('state') ?? '';
+    };
+    for (const answer of [
+      () => Promise.reject(new TypeError('no network')),
+      async () => new Response('down', { status: 503 }),
+    ]) {
+      const state = await begin();
+      vi.stubGlobal('fetch', vi.fn(answer));
+      const params = siteParams(await call('GET', `/auth/google/callback?code=a&state=${state}`));
+      expect([params.get('error'), params.get('back')]).toEqual(['failed', '/join']);
+    }
+    let last = await start('/join');
+    for (let k = 0; k < PER_MINUTE.SIGN_IN_LIMITER; k++) last = await start('/join');
+    const params = siteParams(last);
+    expect([params.get('error'), params.get('back')]).toEqual(['busy', '/join']);
+  });
+
   it('lands only on a path of the site', async () => {
     expect((await session({}, '//evil.example')).back).toBe('/');
   });

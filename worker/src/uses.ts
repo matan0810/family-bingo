@@ -4,16 +4,14 @@ import {
   USES_PER_DAY,
   WEEK_DAYS,
   parseUses,
-  dayOfUse,
   USES,
   type AdminUse,
 } from '../../shared/usage';
+import { DAY_MS, utcDay } from '../../shared/time';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
 import { address, capped, limited } from './rate';
 import { int, rows } from './sql';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * POST /uses: what a device did today for the first time, added to the day's sums. Anonymous
@@ -22,15 +20,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export async function countUses(request: Request, env: Env): Promise<Response> {
   const now = Date.now();
   await limited(env, 'USE_LIMITER', address(request));
-  await capped(env, 'uses', USES_PER_DAY, now);
   const uses = parseUses(await readJson(request, USE_BODY_MAX));
   if (!uses) throw new HttpError(400, 'Not a use');
+  await capped(env, 'uses', USES_PER_DAY, now);
   await env.DB.batch(
     uses.map((event) =>
       env.DB.prepare(
         `INSERT INTO uses (day, event, devices) VALUES (?1, ?2, 1)
            ON CONFLICT (day, event) DO UPDATE SET devices = uses.devices + 1`,
-      ).bind(dayOfUse(now), event),
+      ).bind(utcDay(now), event),
     ),
   );
   return json({ ok: true }, 201);
@@ -38,7 +36,7 @@ export async function countUses(request: Request, env: Env): Promise<Response> {
 
 /** The last week's sums and the last month's, today in both. No page shows them: the site sends none. */
 export async function listUses(env: Env, now: number = Date.now()): Promise<AdminUse[]> {
-  const since = (days: number) => dayOfUse(now - (days - 1) * DAY_MS);
+  const since = (days: number) => utcDay(now - (days - 1) * DAY_MS);
   const found = await rows(
     env.DB.prepare(
       `SELECT event, SUM(CASE WHEN day >= ?1 THEN devices ELSE 0 END) AS week,

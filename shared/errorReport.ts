@@ -1,9 +1,8 @@
 import { bool, shape, str, type Read } from './check.ts';
 
 /**
- * An error the site met on a visitor's device: what the site sends and the Worker accepts
- *. Nothing about the visitor: no account, no
- * address, no words of theirs. The same checks run on both ends.
+ * An error the site met on a visitor's device, as the Worker accepts it (the site sends none yet).
+ * Nothing about the visitor: no account, no address, no words of theirs.
  */
 export interface ErrorReport {
   /** The error's kind and message, cleaned (`cleanMessage`). */
@@ -11,7 +10,7 @@ export interface ErrorReport {
   /** The site's own file it came from, and the line and column in it. */
   file: string;
   at: string;
-  /** The screen it met, as `errorScreen` (src/server/errorReport.ts) names it. */
+  /** The screen it met, by the first part of its address. */
   screen: string;
   version: string;
   /** The browser, its major version and the system: "Chrome 140 · Android". */
@@ -66,7 +65,7 @@ export function cleanMessage(raw: string): string {
 
 const FILE = /^[\w.-]{1,80}\.js$/;
 const AT = /^\d{1,7}:\d{1,7}$/;
-/** A screen's name: the address's first part and nothing else of it (`errorScreen`). */
+/** A screen's name: the address's first part and nothing else of it. */
 const SCREEN = /^[a-z][a-z-]{0,31}$/;
 const VERSION = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/;
 const BROWSER =

@@ -3,6 +3,7 @@
  * it is a handful of small XML files in a zip. Text is written as text, so a cell that begins like
  * a formula stays the words that were typed.
  */
+import { DAY_MS } from '../../shared/time';
 import { zip } from './zip';
 
 export type Cell = string | number | Date | null;
@@ -16,7 +17,6 @@ const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const PACKAGE = 'http://schemas.openxmlformats.org/package/2006';
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const ENTITIES: Readonly<Record<string, string>> = {
   '&': '&amp;',

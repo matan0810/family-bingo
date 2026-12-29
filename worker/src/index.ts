@@ -2,6 +2,7 @@ import { handle } from './app';
 import { cleanUp } from './cleanup';
 import type { Env } from './env';
 import { recordFailure } from './failures';
+import { kindOf } from './http';
 
 // The main file exports only the handlers and the live room's class: Cloudflare treats every
 // named export of it as an entry point, so anything else lives in another module.
@@ -14,7 +15,7 @@ export default {
     try {
       await cleanUp(env);
     } catch (error) {
-      await recordFailure(env.DB, 'clean-up', error instanceof Error ? error.name : typeof error);
+      await recordFailure(env.DB, 'clean-up', kindOf(error));
       throw error;
     }
   },

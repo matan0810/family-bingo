@@ -1,3 +1,4 @@
+import { STATUSES } from '../../shared/game/config';
 import { ID, newSecret, SECRET } from '../../shared/ids';
 import type { InviteView } from '../../shared/view';
 import { change, reader, writer } from './change';
@@ -6,7 +7,7 @@ import { json, refuse } from './http';
 import { keyed } from './pepper';
 import { address, limited } from './rate';
 import { seal, unseal } from './seal';
-import { first, int, maybe, rows, text } from './sql';
+import { first, int, known, maybe, rows, text } from './sql';
 
 // A group's invite: a secret in a link. Kept as a hash, to check one presented, and sealed, to
 // show it to the group's admins again.
@@ -31,19 +32,24 @@ export async function invited(request: Request, env: Env, groupId: string) {
   if (ID.test(groupId) && SECRET.test(secret)) {
     const hash = await hashOf(env, secret);
     const row = await first(
-      env.DB.prepare('SELECT name, status FROM groups WHERE id = ?1 AND invite_hash = ?2').bind(
-        groupId,
-        hash,
-      ),
+      env.DB.prepare(
+        'SELECT name, status, version FROM groups WHERE id = ?1 AND invite_hash = ?2',
+      ).bind(groupId, hash),
     );
-    if (row) return { title: text(row, 'name'), entry: row.status === 'entry', hash };
+    if (row)
+      return {
+        id: groupId,
+        title: text(row, 'name'),
+        status: known(row, 'status', STATUSES),
+        version: int(row, 'version'),
+      };
   }
   throw refuse('invite-wrong');
 }
 
 /** GET /groups/:id/invite: what an invited person sees before joining. */
 export async function readInvite(request: Request, env: Env, groupId: string): Promise<Response> {
-  const { title, entry } = await invited(request, env, groupId);
+  const { title, status } = await invited(request, env, groupId);
   const found = await rows(
     env.DB.prepare(
       `SELECT name, emoji, user IS NULL AS free FROM members WHERE group_id = ?1 AND active = 1
@@ -52,7 +58,7 @@ export async function readInvite(request: Request, env: Env, groupId: string): P
   );
   const invite: InviteView = {
     title,
-    open: entry,
+    open: status === 'entry',
     names: found.map((row) => ({
       name: text(row, 'name'),
       free: int(row, 'free') === 1,

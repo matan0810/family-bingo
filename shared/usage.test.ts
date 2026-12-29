@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayOfUse, parseUses, USES } from './usage';
+import { parseUses, USES } from './usage';
 
 describe('what a device counts', () => {
   it('reads each known thing once', () => {
@@ -19,6 +19,4 @@ describe('what a device counts', () => {
     ])
       expect(parseUses(bad), JSON.stringify(bad)).toBeUndefined();
   });
-
-  it('names a day', () => expect(dayOfUse(Date.UTC(2026, 11, 23, 23, 59))).toBe('2026-12-23'));
 });

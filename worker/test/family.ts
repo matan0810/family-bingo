@@ -113,5 +113,15 @@ export async function through(f: Family, ...phases: string[]) {
   }
 }
 
+/** Does this at the last moment: after the next request was checked, before it is written. */
+export function meanwhile(what: () => unknown) {
+  const batch = env.DB.batch;
+  env.DB.batch = async (statements) => {
+    env.DB.batch = batch;
+    await what();
+    return batch(statements);
+  };
+}
+
 export const count = (table: string): number =>
   Number(env.DB.raw.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()?.n);

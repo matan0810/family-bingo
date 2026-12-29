@@ -25,11 +25,18 @@ const BASE_HEADERS: Record<string, string> = {
   'Referrer-Policy': 'no-referrer',
 };
 
-/** CORS headers for an allowed origin (the site's own); none at all for any other. */
-export function corsHeaders(request: Request, env: Env): Record<string, string> {
+/** The origin that asks, when it is one that may (the site's own). */
+export function allowedOrigin(request: Request, env: Env): string | undefined {
   const origin = request.headers.get('Origin');
-  const allowed = env.ALLOWED_ORIGINS.split(',').map((entry) => entry.trim());
-  if (!origin || !allowed.includes(origin)) return {};
+  return env.ALLOWED_ORIGINS.split(',')
+    .map((one) => one.trim())
+    .find((one) => one === origin);
+}
+
+/** CORS headers for an allowed origin; none at all for any other. */
+export function corsHeaders(request: Request, env: Env): Record<string, string> {
+  const origin = allowedOrigin(request, env);
+  if (origin === undefined) return {};
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',

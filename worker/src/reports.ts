@@ -1,7 +1,7 @@
 import { LIMITS } from '../../shared/limits';
 import { ADMIN_REPORTS_MAX, REPORT_SCREENS, type AdminReport } from '../../shared/reports';
 import { readReport } from '../../shared/requests';
-import { dayOfUse } from '../../shared/usage';
+import { utcDay } from '../../shared/time';
 import type { Env } from './env';
 import { json, readBody } from './http';
 import { keyed } from './pepper';
@@ -24,7 +24,7 @@ export async function createReport(request: Request, env: Env): Promise<Response
   await capped(env, await counterOf(env, user), LIMITS.reportsPerDay, now);
   await capped(env, 'reports', LIMITS.reportsPerDayInAll, now);
   await env.DB.prepare('INSERT INTO reports (day, words, screen, version) VALUES (?1, ?2, ?3, ?4)')
-    .bind(dayOfUse(now), report.words, report.screen, report.version)
+    .bind(utcDay(now), report.words, report.screen, report.version)
     .run();
   return json({ ok: true }, 201);
 }

@@ -1,15 +1,14 @@
 import { FAILURE_KEEP_DAYS, REFUSAL_KEEP_DAYS } from '../../shared/admin';
 import { ERROR_KEEP_DAYS } from '../../shared/errorReport';
-import { USE_KEEP_DAYS, dayOfUse } from '../../shared/usage';
 import { LIMITS } from '../../shared/limits';
+import { DAY_MS, utcDay } from '../../shared/time';
+import { USE_KEEP_DAYS } from '../../shared/usage';
 import { isAdmin } from './admins';
 import { SIGN_IN_MS } from './auth';
 import type { Env } from './env';
 import { forgetMembers, forgetUsers } from './me';
 import { CODE_MS } from './session';
 import { rows, text } from './sql';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** An account nobody used for this long is deleted, with all it holds. Leap years are not cut short. */
 export const IDLE_ACCOUNT_MS = LIMITS.idleYears * 365.25 * DAY_MS;
@@ -43,13 +42,13 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
     sql.prepare('DELETE FROM failures WHERE last_at < ?1').bind(now - FAILURE_KEEP_DAYS * DAY_MS),
     sql
       .prepare('DELETE FROM refusals WHERE day < ?1')
-      .bind(dayOfUse(now - REFUSAL_KEEP_DAYS * DAY_MS)),
+      .bind(utcDay(now - REFUSAL_KEEP_DAYS * DAY_MS)),
     // The day alone is kept, so one goes with the day that began this long ago.
     sql
       .prepare('DELETE FROM reports WHERE day <= ?1')
-      .bind(dayOfUse(now - LIMITS.reportDays * DAY_MS)),
+      .bind(utcDay(now - LIMITS.reportDays * DAY_MS)),
     sql.prepare('DELETE FROM site_message WHERE until < ?1').bind(now),
-    sql.prepare('DELETE FROM uses WHERE day < ?1').bind(dayOfUse(now - USE_KEEP_DAYS * DAY_MS)),
+    sql.prepare('DELETE FROM uses WHERE day < ?1').bind(utcDay(now - USE_KEEP_DAYS * DAY_MS)),
     sql.prepare('DELETE FROM counters WHERE until < ?1').bind(now),
     sql.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(now),
     sql.prepare('DELETE FROM sign_ins WHERE created_at < ?1').bind(now - SIGN_IN_MS),

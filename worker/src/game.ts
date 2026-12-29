@@ -5,7 +5,7 @@ import { STAMPS } from '../../shared/game/stamps';
 import type { Item } from '../../shared/game/types';
 import { ID, newId } from '../../shared/ids';
 import { readCeremony, readMark, readMove, type Move } from '../../shared/requests';
-import { answer, change, writer, type Who } from './change';
+import { answer, change, memberOf, Outdated, writer, type Who } from './change';
 import type { Env } from './env';
 import { confirmed } from './groups';
 import { readBody, refuse } from './http';
@@ -23,6 +23,9 @@ const NEXT: Readonly<Record<Status, readonly Status[]>> = {
   ended: [],
 };
 
+/** How often the results are counted again when a cell is marked meanwhile. */
+const MOST_TRIES = 5;
+
 /** POST /groups/:id/phase: the admin moves the game on, or back. */
 export async function movePhase(request: Request, env: Env, groupId: string): Promise<Response> {
   const who = await writer(request, env, groupId, 'game.run');
@@ -30,14 +33,24 @@ export async function movePhase(request: Request, env: Env, groupId: string): Pr
   if (from !== who.group.status) throw refuse('wrong-phase');
   if (!NEXT[from].includes(to) || (to === 'play') !== (deal !== undefined))
     throw refuse('bad-request');
-  await change(env, who, { during: [from], to, log: [`phase.${to}`] }, [
-    // Suggested wordings live only while rating.
-    env.DB.prepare(
-      'DELETE FROM suggestions WHERE prediction IN (SELECT id FROM predictions WHERE group_id = ?1)',
-    ).bind(groupId),
-    ...(await steps(env, who, to, deal)),
-  ]);
-  return answer(env, who);
+  const move = async (now: Who) =>
+    change(env, now, { during: [from], to, log: [`phase.${to}`], unchanged: to === 'ended' }, [
+      // Suggested wordings live only while rating.
+      env.DB.prepare(
+        'DELETE FROM suggestions WHERE prediction IN (SELECT id FROM predictions WHERE group_id = ?1)',
+      ).bind(groupId),
+      ...(await steps(env, now, to, deal)),
+    ]);
+  let now = who;
+  for (let tries = 1; ; tries++)
+    try {
+      await move(now);
+      return await answer(env, now);
+    } catch (error) {
+      // A cell was marked while the results were counted: they are counted again.
+      if (!(error instanceof Outdated) || tries === MOST_TRIES) throw error;
+      now = await memberOf(env, who.user, groupId);
+    }
 }
 
 function steps(env: Env, who: Who, to: Status, deal: Move['deal']) {
