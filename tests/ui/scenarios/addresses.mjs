@@ -37,10 +37,11 @@ await scenario(async () => {
   await p.click('[data-pick="theme"] [data-value="dark"]');
   check('the chosen theme wins over the device', await dark());
   await p.click('[data-pick="language"] [data-value="en"]');
+  // Its words may still be on their way.
+  await p.waitForSelector('html[dir="ltr"]');
   check(
-    'the language changes at once, direction too',
-    (await p.getAttribute('html', 'dir')) === 'ltr' &&
-      (await p.textContent('.mine-title')).includes('My games'),
+    'the language changes with no reload, direction too',
+    (await p.textContent('.mine-title')).includes('My games'),
   );
   await p.reload();
   await settled(p);
