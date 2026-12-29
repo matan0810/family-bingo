@@ -8,6 +8,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-29
+
 ### Added
 
 - The card on the first screen can be played: a tap marks a cell, three in a line are a bingo with confetti, and
