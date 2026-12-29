@@ -14,6 +14,7 @@ import { deleteAccount, signOut } from './account';
 import { saveFirstLook, useFirstLook } from './firstLook';
 import { Passport } from './Passport';
 import { PrivacyLink } from './PrivacyLink';
+import { ReportForm } from './ReportForm';
 import { useAccount } from './session';
 import { useMe } from './siteAdmin';
 
@@ -47,6 +48,19 @@ export function AccountDialog({
         title={t.admin.title}
       >
         <AdminPage props={{ me }} waiting={<p className="muted">{t.loading}</p>} />
+      </Dialog>
+    );
+  if (page === 'report')
+    return (
+      <Dialog
+        id="accountDlg"
+        className="sheet"
+        open={open}
+        onClose={close}
+        onBack={() => back('account')}
+        title={t.pages.report}
+      >
+        <ReportForm screen="home" menu="account" />
       </Dialog>
     );
   if (page === 'emoji')
@@ -113,6 +127,7 @@ export function AccountDialog({
           value={emoji ?? t.firstLookNone}
         />
         <GoLine to="account/how" icon="❓" color="#ff4d6d" label={t.howPlain} />
+        <GoLine to="account/report" icon="🐞" color="#f97316" label={t.pages.report} />
         {canInstall && (
           <ButtonLine
             name="install"

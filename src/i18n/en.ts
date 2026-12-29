@@ -65,6 +65,11 @@ export const en: Strings = {
     until: (when) => `Goes by itself: ${when}`,
     messageUp: '📣 The message is up',
     messageDown: 'The message is down',
+    reports: 'Problem reports',
+    reportsNone: 'No reports are waiting.',
+    reportDone: 'Done',
+    reportDoneAsk: 'The report will be deleted. It cannot be brought back.',
+    reportDoneYes: 'Delete the report',
     health: 'The server',
     siteVersion: 'Site version',
     serverVersion: 'Server version',
@@ -81,6 +86,7 @@ export const en: Strings = {
       'message.set': 'A message to everyone was put up',
       'message.clear': 'The message was taken down',
       'person.delete': 'A person was deleted on request',
+      'report.done': 'A problem report was dealt with',
     },
     findTitle: '🗑️ Delete a person on request',
     note: 'Type the name of the game and the nickname in it exactly as the request gives them.',
@@ -283,7 +289,15 @@ export const en: Strings = {
     reveal: 'Uncovering the results',
     log: 'Log',
     download: 'Download the data',
+    report: 'Report a problem',
     danger: 'Dangerous actions',
+  },
+  report: {
+    what: 'What went wrong?',
+    note: "Please don't include personal details. Reports are not linked to your account, so we can't reply.",
+    send: 'Send the report',
+    sent: 'Report sent. Thank you!',
+    many: (n) => `Up to ${n} reports a day. Try again tomorrow.`,
   },
   downloadNote:
     "Everything open to you now is downloaded. Everyone's cards and predictions open when the game ends.",
@@ -321,7 +335,6 @@ export const en: Strings = {
     when: 'When',
   },
 
-  stages: { entry: 'Predict', rate: 'Rate', play: 'Play', ended: 'End' },
   wins: { full: '🏆 Full card', line: '🎉 First line' },
   winNote: {
     full: 'The first to fill the whole card wins. A bingo (a line) is a bonus on the way. Good for a long trip.',

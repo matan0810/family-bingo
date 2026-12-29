@@ -4,7 +4,7 @@ import {
   type SiteAction,
   type SiteLogEntry,
 } from '../../shared/admin';
-import { int, rows, type Sql, type Statement } from './sql';
+import { int, rows, type Sql, type Statement, type Value } from './sql';
 
 /**
  * The line of something the admin does: only the act and its time, never a name or an id. It goes
@@ -15,7 +15,7 @@ export function siteLog(
   sql: Sql,
   action: SiteAction,
   something = 'SELECT 1',
-  ...value: string[]
+  ...value: Value[]
 ): Statement {
   return sql
     .prepare(`INSERT INTO site_log (at, action) SELECT ?1, ?2 WHERE EXISTS (${something})`)

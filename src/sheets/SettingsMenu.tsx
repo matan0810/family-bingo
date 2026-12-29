@@ -18,6 +18,7 @@ const LOOK: Readonly<Record<Page, readonly [icon: string, color: string]>> = {
   reveal: ['🥁', '#ff4d6d'],
   log: ['📜', '#8b80f9'],
   download: ['📥', '#22c55e'],
+  report: ['🐞', '#f97316'],
   danger: ['⚠️', '#e5484d'],
 };
 
@@ -52,8 +53,9 @@ export function SettingsMenu({ pages, runs }: { pages: readonly Page[]; runs: bo
       />
     );
   };
-  // The cards are the next step's own page; what deletes stands apart.
-  const common = pages.filter((page) => page !== 'cards' && page !== 'danger');
+  // The cards are the next step's own page, a problem is told of from the help (HowDialog), and what
+  // deletes stands apart.
+  const common = pages.filter((page) => !['cards', 'report', 'danger'].includes(page));
   return (
     <div id="menu">
       {runs && <NextStep />}

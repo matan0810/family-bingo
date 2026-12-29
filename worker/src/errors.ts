@@ -63,7 +63,7 @@ const errorOf = (row: Row): AdminError => ({
   lastAt: int(row, 'last_at'),
 });
 
-/** The errors for `GET /admin`, the last met first. */
+/** The errors, the last met first. No page shows them yet: the site does not send any. */
 export const listErrors = async (env: Env): Promise<AdminError[]> =>
   (
     await rows(

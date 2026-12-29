@@ -1,4 +1,4 @@
-import { bool, DataError, list, num, shape, str, type Read } from './check.ts';
+import { bool, DataError, list, num, oneOf, shape, str, type Read } from './check.ts';
 import {
   CEREMONIES,
   COLORS,
@@ -12,18 +12,10 @@ import {
 import { MAX_SYMBOLS, SYMBOLS } from './game/symbols.ts';
 import { ID } from './ids.ts';
 import { LIMITS } from './limits.ts';
+import { reportFields, type Report } from './reports.ts';
 import { MESSAGE_DAYS } from './site.ts';
 
 /** What the site sends the Worker, one reader a request: an unknown field or value is refused. */
-
-/** One of a closed list. */
-export const oneOf =
-  <T>(values: readonly T[]): Read<T> =>
-  (value, path) => {
-    const found = values.find((one) => one === value);
-    if (found === undefined) throw new DataError(path, 'not one of the list');
-    return found;
-  };
 
 /** Text as a person typed it: no control or direction marks, single spaces, never empty. */
 const typed =
@@ -70,6 +62,8 @@ export const readNewMessage = shape<{
   en?: string;
   days: (typeof MESSAGE_DAYS)[number];
 }>({ he: line, days: oneOf(MESSAGE_DAYS) }, { en: line });
+/** A problem, in the words of whoever met it. */
+export const readReport = shape<Report>({ ...reportFields, words: typed(LIMITS.report) }, {});
 export const readRole = shape<{ role: 'admin' | 'member' }>(
   { role: oneOf(['admin', 'member']) },
   {},

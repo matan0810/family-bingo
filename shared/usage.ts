@@ -1,4 +1,4 @@
-import { list, num, shape, type Read, DataError } from './check.ts';
+import { list, shape, type Read, DataError } from './check.ts';
 
 /**
  * What the site counts of its use: how many devices opened it on a day, and what they did. A
@@ -50,9 +50,3 @@ export interface AdminUse {
 }
 export const WEEK_DAYS = 7;
 export const MONTH_DAYS = 30;
-
-const whole = num({ min: 0, max: Number.MAX_SAFE_INTEGER, int: true });
-export const readAdminUse: Read<AdminUse> = shape<AdminUse>(
-  { event: use, week: whole, month: whole },
-  {},
-);

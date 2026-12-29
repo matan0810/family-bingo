@@ -1,5 +1,10 @@
 /** What the site's admin does, each told how it went. */
-import { parseAdminOverview, type AdminOverview, type FoundPerson } from '../../../shared/admin';
+import {
+  parseAdminOverview,
+  readFoundPeople,
+  type AdminOverview,
+  type FoundPerson,
+} from '../../../shared/admin';
 import type { MESSAGE_DAYS } from '../../../shared/site';
 import { strings } from '../../i18n/current';
 import { ask } from '../../ui/ask';
@@ -7,9 +12,12 @@ import { toast } from '../../ui/toast';
 import { call, type Answer } from '../api';
 import { refusalText } from '../group';
 import { showNews } from '../news';
-import { readPeople } from '../read';
+import { safely } from '../read';
 
 const refused = (answer: Answer) => toast(refusalText(answer.ok ? 'failed' : answer.why));
+
+/** Read here and not in read.ts, so that nobody else downloads the admin's readers. */
+const readPeople = safely(readFoundPeople);
 
 /** What the server answers with, shown at the top of the site too; undefined when it did not. */
 function take(answer: Answer): AdminOverview | undefined {
@@ -35,6 +43,13 @@ export async function takeDownMessage() {
   const site = take(await call('DELETE', '/admin/message'));
   if (site) toast(strings().admin.messageDown);
   return site;
+}
+
+/** A problem that was handled is deleted for good. */
+export async function finishReport(id: number) {
+  const { admin } = strings();
+  if (!(await ask({ text: admin.reportDoneAsk, yes: admin.reportDoneYes, danger: true }))) return;
+  return take(await call('DELETE', `/admin/reports/${id}`));
 }
 
 /** Undefined when there was no answer, and then it said why. */

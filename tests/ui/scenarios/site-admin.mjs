@@ -140,6 +140,47 @@ await scenario(async () => {
   await done(later);
   await done(p);
 });
+// A problem told of from a game reaches the admin, with nothing of whose it is.
+await scenario(async () => {
+  const admin = await person('site-admin');
+  await makeAdmin(admin);
+  const g = await game({ status: 'play' });
+  const who = g.who[ROLE.player];
+  const p = await visit({ who, group: g, path: 'settings' });
+  await p.click('[data-go="settings/how"]');
+  await p.click('[data-go="settings/report"]');
+  check(
+    'the note is told with the field',
+    (await p.getAttribute('#reportWords', 'aria-describedby')) === 'reportNote' &&
+      (await p.isVisible('#reportNote')),
+  );
+  check('nothing written is not sent', await p.isDisabled('#report [type="submit"]'));
+  await p.fill('#reportWords', NEWS.en);
+  await p.click('#report [type="submit"]');
+  await p.waitForSelector('#menu');
+  const kept = row('SELECT * FROM reports');
+  check(
+    'a report holds the words, the phase, the version and the day, and no more',
+    kept.words === NEWS.en &&
+      kept.screen === 'play' &&
+      same(Object.keys(kept).sort(), ['day', 'id', 'screen', 'version', 'words']),
+    kept,
+  );
+  await done(p);
+
+  const site = await visit({ who: admin, path: 'account/admin' });
+  await site.waitForSelector('#reports li');
+  const told = await site.innerText('#reports');
+  check('the admin reads it', told.includes(NEWS.en) && !told.includes(ROLE.player), told);
+  site.refuse = true;
+  await site.click('[data-report]');
+  await settled(site);
+  check('…and asked first, may keep it', Boolean(row('SELECT 1 FROM reports')));
+  await site.click('[data-report]');
+  await site.waitForSelector('#reports', { state: 'detached' });
+  check('…or delete it, once handled', !row('SELECT 1 FROM reports'));
+  await done(site);
+});
 // The network drops while the page's code is on its way.
 await scenario(async () => {
   const admin = await person('site-admin');

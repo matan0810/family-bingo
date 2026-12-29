@@ -74,6 +74,11 @@ export const he = {
     until: (when: string) => `יורדת מעצמה: ${when}`,
     messageUp: '📣 ההודעה באתר',
     messageDown: 'ההודעה ירדה',
+    reports: 'דיווחים על תקלות',
+    reportsNone: 'אין דיווחים שמחכים.',
+    reportDone: 'טופל',
+    reportDoneAsk: 'הדיווח יימחק. אי אפשר לשחזר אותו.',
+    reportDoneYes: 'מחיקת הדיווח',
     health: 'מצב השרת',
     siteVersion: 'גרסת האתר',
     serverVersion: 'גרסת השרת',
@@ -90,6 +95,7 @@ export const he = {
       'message.set': 'פורסמה הודעה לכולם',
       'message.clear': 'ההודעה הורדה',
       'person.delete': 'נמחק אדם לפי בקשה',
+      'report.done': 'דיווח על תקלה סומן כטופל',
     } satisfies Record<SiteAction, string>,
     findTitle: '🗑️ מחיקת אדם לפי בקשה',
     note: 'כותבים את שם המשחק ואת הכינוי במשחק בדיוק כפי שנמסרו בבקשה.',
@@ -299,8 +305,18 @@ export const he = {
     reveal: 'גילוי התוצאות',
     log: 'יומן',
     download: 'הורדת נתונים',
+    report: 'דיווח על תקלה',
     danger: 'פעולות מסוכנות',
   } satisfies Record<Page, string>,
+
+  // A problem, in a person's own words
+  report: {
+    what: 'מה השתבש?',
+    note: 'נא לא לכתוב פרטים אישיים. הדיווח נשלח בלי קישור לחשבון שלכם, ולכן לא נוכל לחזור אליכם.',
+    send: 'שליחת הדיווח',
+    sent: 'הדיווח נשלח. תודה!',
+    many: (n: number) => `אפשר לשלוח עד ${n} דיווחים ביום. נסו שוב מחר.`,
+  },
 
   // Taking the game home: one shape, as a spreadsheet or as JSON
   downloadNote: 'יורד כל מה שפתוח בפניך עכשיו. הכרטיסים והניחושים של כולם נפתחים בסוף המשחק.',
@@ -339,12 +355,6 @@ export const he = {
   },
 
   // Running the game
-  stages: {
-    entry: 'ניחושים',
-    rate: 'דירוג',
-    play: 'משחק',
-    ended: 'סיום',
-  } satisfies Record<Status, string>,
   wins: { full: '🏆 כרטיס מלא', line: '🎉 שורה ראשונה' } satisfies Record<Win, string>,
   winNote: {
     full: 'מי שממלא ראשון את כל הכרטיס מנצח. בינגו (שורה) הוא בונוס בדרך. מתאים לטיול ארוך.',

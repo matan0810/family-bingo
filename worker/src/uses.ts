@@ -36,7 +36,7 @@ export async function countUses(request: Request, env: Env): Promise<Response> {
   return json({ ok: true }, 201);
 }
 
-/** The sums for `GET /admin`: the last week and the last month, today in both. */
+/** The last week's sums and the last month's, today in both. No page shows them: the site sends none. */
 export async function listUses(env: Env, now: number = Date.now()): Promise<AdminUse[]> {
   const since = (days: number) => dayOfUse(now - (days - 1) * DAY_MS);
   const found = await rows(

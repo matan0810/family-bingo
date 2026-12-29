@@ -40,6 +40,7 @@ describe('the admin addresses', () => {
     ['POST', '/admin/message', { he: 'x', days: 1 }],
     ['DELETE', '/admin/message'],
     ['DELETE', '/admin/errors/1'],
+    ['DELETE', '/admin/reports/1'],
   ])(
     '%s %s refuses a guest and an account that is not an admin',
     async (method, path, body?: object) => {

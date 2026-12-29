@@ -47,7 +47,7 @@ The admin can move backwards with a confirmation each time: rate → entry, entr
 ## 4. Addresses
 
 `#/` is the home screen: my games, or a welcome when there are none. Over it open `#/new` (a new
-game), `#/account` (my passport, the look, the language, installing, the account; over it `#/account/how`, `#/account/emoji` and `#/account/admin`) and `#/game`, the game last
+game), `#/account` (my passport, the look, the language, installing, the account; over it `#/account/how`, `#/account/emoji`, `#/account/report` and `#/account/admin`) and `#/game`, the game last
 entered. Over the game open `#/how` (how to play), `#/me` (my emoji and leaving) and `#/settings`, with a page for each thing under it (`PAGES`,
 `router/route.ts`) and `#/settings/how`. The
 phone's back button goes one step up; ✕ closes the whole window. A cell, an emoji or a wording is
@@ -139,6 +139,10 @@ line of the account that only the admin sees. To anybody else it gives their acc
 
 - **The site in numbers:** games, those on the road now, trips that ended, accounts, and those used in the
   last 30 days. Sums alone: no game's or player's name, and nothing anyone wrote.
+- **Problems people told of,** newest first, each until it is marked as handled, which deletes it. Anyone signed in
+  tells of one in `#/account/report`, or in a game from the end of how to play (`#/settings/report`; the
+  settings' menu has no room for one more line on a phone). A note beside the field asks for nothing
+  personal and says that nobody can be answered.
 - **A message to everyone:** one line at the top of every screen, for whoever is signed in, in Hebrew and if wanted
   in English, for 1, 3, 7 or 30 days. It goes by itself, or is taken down sooner. The site asks for it when
   it opens, and on coming back to it after five minutes.
@@ -146,7 +150,7 @@ line of the account that only the admin sees. To anybody else it gives their acc
   free database is used, and its own failures of the last 90 days: which address, what kind and how often,
   never who met them. New ones are also told once a day in a GitHub issue, by how many alone.
 - **The log:** what the admin did here and when, newest first, for a year, folded: a message put up or taken
-  down, a person deleted. Never whom, nor which game: whoever asked to be deleted is not kept in it either.
+  down, a person deleted, a problem handled. Never whom, nor which game: whoever asked to be deleted is not kept in it either.
 - **Deleting one person** for good at once, for a request that came by email, folded away. Both the game's
   name and the person's are typed in full; the answer is when each such game was opened and how many play
   it, never a list of games, nor what anyone wrote. Anyone but the owner of the game can be deleted, in any

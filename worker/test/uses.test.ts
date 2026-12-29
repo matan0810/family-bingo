@@ -1,17 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { parseAdminOverview } from '../../shared/admin';
 import { dayOfUse } from '../../shared/usage';
 import { listUses } from '../src/uses';
-import { admin, call, env } from './client';
+import { call, env } from './client';
 
 const send = (uses: unknown, from?: string) => call('POST', '/uses', { body: { uses }, from });
 
 describe('counting use', () => {
-  it('adds each device to the sums, and the admin reads them', async () => {
+  it('adds each device to the sums', async () => {
     expect((await send(['visit'])).status).toBe(201);
     await send(['visit', 'account'], '10.0.0.2');
-    const answer = await call('GET', '/admin', { token: await admin() });
-    expect(parseAdminOverview(await answer.json())?.uses).toEqual([
+    expect(await listUses(env)).toEqual([
       { event: 'visit', week: 2, month: 2 },
       { event: 'account', week: 1, month: 1 },
     ]);

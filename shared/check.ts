@@ -89,3 +89,12 @@ export const shape =
     // Every field was read by the reader its type names: the object is a T.
     return out as T;
   };
+
+/** One of a closed list. */
+export const oneOf =
+  <T>(values: readonly T[]): Read<T> =>
+  (value, path) => {
+    const found = values.find((one) => one === value);
+    if (found === undefined) throw new DataError(path, 'not one of the list');
+    return found;
+  };

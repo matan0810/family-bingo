@@ -7,6 +7,7 @@ import type { Me } from '../read';
 import { fetchSite } from './actions';
 import { FindPerson } from './FindPerson';
 import { MessageForm } from './MessageForm';
+import { Reports } from './Reports';
 import { SiteHealth } from './SiteHealth';
 import { SiteLog } from './SiteLog';
 import { SiteNumbers } from './SiteNumbers';
@@ -58,6 +59,7 @@ function Site() {
       {typeof site === 'object' && (
         <>
           <SiteNumbers totals={site.totals} />
+          <Reports reports={site.reports} onChange={setSite} />
           <MessageForm now={site.message} onChange={setSite} />
           <SiteHealth health={site.health} />
           <SiteLog log={site.log} />

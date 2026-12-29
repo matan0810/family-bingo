@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { parseAdminOverview } from '../../shared/admin';
 import { ERROR_BROWSERS_MAX, ERRORS_PER_DAY } from '../../shared/errorReport';
 import { PER_MINUTE } from '../../shared/limits';
+import { listErrors } from '../src/errors';
 import { admin, call, env } from './client';
 
 const error = {
@@ -15,11 +15,7 @@ const error = {
 };
 const send = (more: object = {}, from?: string) =>
   call('POST', '/errors', { body: { ...error, ...more }, from });
-const overview = async () => {
-  const token = await admin();
-  const answer = await call('GET', '/admin', { token });
-  return { token, errors: parseAdminOverview(await answer.json())?.errors ?? [] };
-};
+const overview = async () => ({ token: await admin(), errors: await listErrors(env) });
 
 describe('errors from devices', () => {
   it('counts the same error in one row, with every browser it was met in', async () => {

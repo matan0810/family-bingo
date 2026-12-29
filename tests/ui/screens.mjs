@@ -98,6 +98,7 @@ const GAME = [
     ['new-card', 'play'],
     ['reveal', 'ended'],
     ['download', 'ended'],
+    ['report', 'play'],
     ['danger', 'play'],
   ].map(([page, status, then]) => [`settings-${page}`, status, { path: `settings/${page}` }, then]),
 ];

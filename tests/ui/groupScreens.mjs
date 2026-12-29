@@ -46,6 +46,9 @@ const told = (options, then) => async (ctx) => {
   await add(/:\d+\/admin$/, (site) => ({
     ...site,
     message,
+    reports: [
+      { id: 1, day: '2026-12-27', words: NEWS.he.repeat(5), screen: 'play', version: '1.2.3' },
+    ],
     log: SITE_ACTIONS.map((action) => ({ at: Date.now(), action })),
     health: { version: '1.2.3', deployedAt: Date.now(), bytes: 1_234_567, failures },
   }));
@@ -80,6 +83,7 @@ export const GROUP_SCREENS = [
   ['home', at({ who: owner })],
   ['account', at({ who: owner, path: 'account' })],
   ['account-emoji', at({ who: owner, path: 'account/emoji' })],
+  ['account-report', at({ who: owner, path: 'account/report' })],
   ['account-admin-line', at({ who: siteAdmin, path: 'account' })],
   ['admin-code', at({ who: stranger, path: 'account/admin' })],
   [

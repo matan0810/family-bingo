@@ -1,4 +1,4 @@
-import { bool, num, shape, str, type Read } from './check.ts';
+import { bool, shape, str, type Read } from './check.ts';
 
 /**
  * An error the site met on a visitor's device: what the site sends and the Worker accepts
@@ -95,17 +95,3 @@ export function parseErrorReport(value: unknown): ErrorReport | undefined {
     return undefined;
   }
 }
-
-const whole = num({ min: 0, max: Number.MAX_SAFE_INTEGER, int: true });
-
-/** An error in the Worker's answer to the admin. */
-export const readAdminError: Read<AdminError> = shape<AdminError>(
-  {
-    ...fields,
-    id: whole,
-    browsers: str({ max: ERROR_BROWSERS_MAX + 60 }),
-    devices: whole,
-    lastAt: whole,
-  },
-  {},
-);

@@ -8,6 +8,7 @@ import { useView } from '../server/group';
 import { LogPage } from '../server/LogPage';
 import { NamePage } from '../server/NamePage';
 import { PeoplePage } from '../server/PeoplePage';
+import { ReportForm } from '../server/ReportForm';
 import { useGame } from '../store/store';
 import { CardsPage } from './CardsPage';
 import { DangerPage } from './DangerPage';
@@ -28,6 +29,7 @@ const NEEDS: Readonly<Record<Page, readonly [Action, readonly Status[]]>> = {
   reveal: ['game.run', ['rate', 'play', 'ended']],
   log: ['audit.read', ANY],
   download: ['group.read', ANY],
+  report: ['group.read', ANY],
   danger: ['group.delete', ANY],
 };
 const has = (page: Page, role: Role, status: Status) => {
@@ -37,7 +39,7 @@ const has = (page: Page, role: Role, status: Status) => {
   return can(role, action) && when.includes(status);
 };
 
-const CONTENT: Readonly<Record<Page, () => ReactNode>> = {
+const CONTENT: Readonly<Record<Page, (status: Status) => ReactNode>> = {
   people: () => <PeoplePage />,
   name: () => <NamePage />,
   pool: () => <PoolPage />,
@@ -46,6 +48,7 @@ const CONTENT: Readonly<Record<Page, () => ReactNode>> = {
   reveal: () => <RevealPage />,
   log: () => <LogPage />,
   download: () => <DownloadPage />,
+  report: (status) => <ReportForm screen={status} menu="settings" />,
   danger: () => <DangerPage />,
 };
 
@@ -69,7 +72,7 @@ export function SettingsSheet({ open }: { open: boolean }) {
     >
       {page ? (
         <div id={`page-${page}`} key={page}>
-          {CONTENT[page]()}
+          {CONTENT[page](game.status)}
         </div>
       ) : (
         <SettingsMenu pages={pages} runs={can(role, 'game.run')} />

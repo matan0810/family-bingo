@@ -1,13 +1,11 @@
 import { ACCOUNT_CODE } from '../../shared/account';
-import { readFoundPeople } from '../../shared/admin';
 /** The server's answers, checked field by field like anything else from outside. */
 import { isAudit, type AuditEntry } from '../../shared/audit';
 import { ROLES } from '../../shared/capabilities';
-import { bool, isRecord, list, num, shape, str, type Read } from '../../shared/check';
+import { bool, isRecord, list, num, shape, str, type Read, oneOf } from '../../shared/check';
 import { CEREMONIES, STATUSES, WINS } from '../../shared/game/config';
 import { MAX_SYMBOLS } from '../../shared/game/symbols';
 import { ID } from '../../shared/ids';
-import { oneOf } from '../../shared/requests';
 import type {
   GroupSummary,
   GroupView,
@@ -192,7 +190,7 @@ export interface Me {
 const me = shape<Me>({ code: str({ pattern: ACCOUNT_CODE }), admin: bool }, {}, OPEN);
 
 /** What `read` makes of a value, or undefined when it is not that. */
-const safely =
+export const safely =
   <T>(read: Read<T>) =>
   (value: unknown): T | undefined => {
     try {
@@ -206,7 +204,6 @@ export const readGroup = safely(group);
 export const readGroups = safely(list(summary));
 export const readInviteView = safely(invite);
 export const readMe = safely(me);
-export const readPeople = safely(readFoundPeople);
 /** Without what this version of the site has no words for. */
 export const readLog = (value: unknown): AuditEntry[] | undefined =>
   safely(list(logged))(value)?.flatMap(({ action, ...entry }) =>

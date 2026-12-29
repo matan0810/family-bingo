@@ -10,6 +10,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ### Added
 
+- A problem can be told of from the account, or from how to play in a game's settings, in up to 300 characters.
+  It is not linked to whoever wrote it, and the site's admin reads it and deletes it once handled.
 - A daily check of the server: new failures, and coming close to what is free, told in a GitHub issue
   by numbers alone.
 - The site admin's page has a log of what was done there and when, never of whom.

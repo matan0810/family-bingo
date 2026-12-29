@@ -14,6 +14,13 @@ export const LIMITS = {
   text: MAX_LENGTH.text,
   /** The site's message to everyone: read at a glance, on a phone. */
   message: 120,
+  /** A problem told of: enough to say what happened, and too short for a story. */
+  report: 300,
+  /** From one account, and from everyone together. */
+  reportsPerDay: 5,
+  reportsPerDayInAll: 100,
+  /** One is deleted once handled, and in any case within this many days. */
+  reportDays: 90,
   /** Keeps dealing the cards within a request's 10 ms of the free plan. */
   predictionsPerMember: 50,
   groupsPerAccount: 10,

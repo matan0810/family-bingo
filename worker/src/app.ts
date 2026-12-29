@@ -1,11 +1,12 @@
 import type { Env } from './env';
 import { corsHeaders, guard, HttpError } from './http';
 import { createError, deleteError } from './errors';
+import { createReport } from './reports';
 import { countUses } from './uses';
 import { finishSignIn, startSignIn } from './auth';
 import { signOut, startSession } from './session';
 import { deleteAccount, readMe } from './me';
-import { clearMessage, readAdmin, setMessage } from './admin';
+import { clearMessage, finishReport, readAdmin, setMessage } from './admin';
 import { recordFailure } from './failures';
 import { readSite } from './message';
 import { deletePerson, findPeople } from './people';
@@ -43,6 +44,7 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/health', health],
   ['POST', '/errors', createError],
   ['POST', '/uses', countUses],
+  ['POST', '/reports', createReport],
   ['GET', '/site', readSite],
   ['GET', '/auth/google', startSignIn],
   ['GET', '/auth/google/callback', finishSignIn],
@@ -54,6 +56,7 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['POST', '/admin/message', setMessage],
   ['DELETE', '/admin/message', clearMessage],
   ['DELETE', '/admin/errors/:id', deleteError],
+  ['DELETE', '/admin/reports/:id', finishReport],
   ['POST', '/admin/people', findPeople],
   ['DELETE', '/admin/people/:id', deletePerson],
 

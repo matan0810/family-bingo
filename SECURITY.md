@@ -47,6 +47,10 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
   from the tables when asked for.
   How many errors, uses and new games came from everyone together is counted until the day ends, and how many
   requests passed a limit on each day, for 30 days.
+- **Of a problem someone told of:** up to 300 characters of their own words, the screen out of a closed list
+  (home, or a game's phase; never which game), the version and the day. Nothing leads to who wrote it, so deleting an
+  account leaves it. Deleted once handled, and in any case within 90 days. How many an account sent today is counted apart, by a
+  keyed hash of its own, until the day ends or the account is deleted.
 - **Deleted on time** every ten minutes (`worker/src/cleanup.ts`); with an account, `DESIGN.md`,
   section 6. The key of the hashes, `ACCOUNT_PEPPER`, is made by the deploy and lives in Cloudflare.
 
@@ -63,6 +67,7 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
 | The admin's deletion misused                 | Checked first on every request; both names in full, no list and no words of anyone's; the name typed again                                                                                                            | `people.test.ts`, `app.test.ts`, browser test (`site-admin`)              |
 | The admin's page telling who plays           | Sums alone; the server answers its address to the accounts of `ADMIN_USERS` only                                                                                                                                      | `admin.test.ts`, `app.test.ts`                                            |
 | Flooding                                     | Cloudflare's rate limiters on every write, by account or by address; what anyone can send, and new games, have a daily cap for everyone together. A limiter that fails lets requests through, and the caps still hold | `rate.test.ts`, `groups.test.ts`, `limits.test.ts`, `npm run worker:test` |
+| A report traced to who wrote it              | No account and no game beside it, the day alone, its count under a hash of its own until the day ends                                                                                                                 | `reports.test.ts`, browser test (`site-admin`)                            |
 | Addresses gathered by the limits             | The database holds none, in no form                                                                                                                                                                                   | `rate.test.ts`                                                            |
 | Details in a public issue or log             | An alert is made of fixed words and numbers alone: no address, no id, no text of an error                                                                                                                             | `daily.test.ts`, `uptime.test.ts`                                         |
 

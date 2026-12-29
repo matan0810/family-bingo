@@ -1,8 +1,7 @@
 import { bool, list, num, shape, str, type Read } from './check.ts';
-import { ADMIN_ERRORS_MAX, readAdminError, type AdminError } from './errorReport.ts';
 import { ID } from './ids.ts';
+import { ADMIN_REPORTS_MAX, readAdminReport, type AdminReport } from './reports.ts';
 import { orNull, readMessage, type SiteMessage } from './site.ts';
-import { readAdminUse, USES, type AdminUse } from './usage.ts';
 
 /** The site in numbers: sums alone, never a name, nor who is in which game. */
 export interface Totals {
@@ -39,7 +38,12 @@ export interface Health {
 }
 
 /** What the admin does, as the log keeps it: the act and its time, never of whom. */
-export const SITE_ACTIONS = ['message.set', 'message.clear', 'person.delete'] as const;
+export const SITE_ACTIONS = [
+  'message.set',
+  'message.clear',
+  'person.delete',
+  'report.done',
+] as const;
 export type SiteAction = (typeof SITE_ACTIONS)[number];
 export const isSiteAction = (value: unknown): value is SiteAction =>
   SITE_ACTIONS.some((action) => action === value);
@@ -56,8 +60,7 @@ export interface AdminOverview {
   health: Health;
   /** Newest first. */
   log: SiteLogEntry[];
-  errors: AdminError[];
-  uses: AdminUse[];
+  reports: AdminReport[];
 }
 
 /** Someone the admin looked for by name (`POST /admin/people`): only what tells namesakes apart. */
@@ -120,8 +123,7 @@ const read = shape<AdminOverview>(
       { open: true },
     ),
     log: readLog,
-    errors: list(readAdminError, { max: ADMIN_ERRORS_MAX }),
-    uses: list(readAdminUse, { max: USES.length }),
+    reports: list(readAdminReport, { max: ADMIN_REPORTS_MAX }),
   },
   {},
   { open: true },

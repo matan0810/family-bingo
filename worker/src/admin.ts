@@ -4,13 +4,12 @@ import { readNewMessage } from '../../shared/requests';
 import { MONTH_DAYS } from '../../shared/usage';
 import { adminOf } from './admins';
 import type { Env } from './env';
-import { listErrors } from './errors';
 import { listFailures } from './failures';
 import { json, readBody } from './http';
 import { messageNow } from './message';
+import { listReports } from './reports';
 import { listSiteLog, siteLog } from './siteLog';
-import { int, first, type Sql } from './sql';
-import { listUses } from './uses';
+import { int, first, rowId, type Sql } from './sql';
 
 // The site as a whole, for its admin: sums with no names, a line to everyone, and how the server
 // is. Every handler asks who is calling before anything else.
@@ -49,14 +48,13 @@ async function sizeOf(sql: Sql): Promise<number | null> {
 /** All of the page, which each change answers with too. */
 async function overview(env: Env): Promise<Response> {
   const sql = env.DB;
-  const [totals, message, bytes, failures, log, errors, uses] = await Promise.all([
+  const [totals, message, bytes, failures, log, reports] = await Promise.all([
     totalsOf(sql),
     messageNow(sql),
     sizeOf(sql),
     listFailures(sql),
     listSiteLog(sql),
-    listErrors(env),
-    listUses(env),
+    listReports(sql),
   ]);
   const health = {
     version: env.VERSION ?? null,
@@ -64,7 +62,7 @@ async function overview(env: Env): Promise<Response> {
     bytes,
     failures,
   };
-  return json({ totals, message, health, log, errors, uses } satisfies AdminOverview);
+  return json({ totals, message, health, log, reports } satisfies AdminOverview);
 }
 
 /** GET /admin: what the admin's page shows. */
@@ -93,6 +91,17 @@ export async function clearMessage(request: Request, env: Env): Promise<Response
   await env.DB.batch([
     siteLog(env.DB, 'message.clear', 'SELECT 1 FROM site_message'),
     env.DB.prepare('DELETE FROM site_message'),
+  ]);
+  return overview(env);
+}
+
+/** DELETE /admin/reports/<id>: a problem that was handled. */
+export async function finishReport(request: Request, env: Env, id: string): Promise<Response> {
+  await adminOf(request, env);
+  const found = rowId(id);
+  await env.DB.batch([
+    siteLog(env.DB, 'report.done', 'SELECT 1 FROM reports WHERE id = ?3', found),
+    env.DB.prepare('DELETE FROM reports WHERE id = ?1').bind(found),
   ]);
   return overview(env);
 }

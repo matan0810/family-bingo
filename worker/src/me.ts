@@ -2,6 +2,7 @@ import { accountCode } from '../../shared/account';
 import { isAdmin } from './admins';
 import type { Env } from './env';
 import { done, json, refuse } from './http';
+import { forgetReporter } from './reports';
 import { userOf } from './session';
 import { first, type Sql, type Statement, type Value } from './sql';
 
@@ -24,7 +25,7 @@ export async function deleteAccount(request: Request, env: Env): Promise<Respons
     ).bind(user),
   );
   if (owned) throw refuse('owner-stays');
-  await env.DB.batch(forgetUsers(env.DB, 'id = ?1', user));
+  await env.DB.batch([await forgetReporter(env, user), ...forgetUsers(env.DB, 'id = ?1', user)]);
   return done();
 }
 

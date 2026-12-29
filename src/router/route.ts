@@ -12,6 +12,7 @@ export const PAGES = [
   'reveal',
   'log',
   'download',
+  'report',
   'danger',
 ] as const;
 export type Page = (typeof PAGES)[number];
@@ -30,6 +31,7 @@ export type Path =
   | 'account/how'
   | 'account/emoji'
   | 'account/admin'
+  | 'account/report'
   | 'join';
 const addressOf = (path: Path) => `#/${path}`;
 /** What the address on screen was opened over, the last one last; kept with the history's entry. */
