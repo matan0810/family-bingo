@@ -1,24 +1,12 @@
 /** The questions asked of the state: pure functions of it. */
-import {
-  CEREMONIES,
-  COLORS,
-  DEFAULT_SIZE,
-  GENERAL,
-  NO_COLOR,
-  TUNE,
-} from '../../shared/game/config';
-import {
-  autoEmoji,
-  averageStars,
-  cardStats,
-  endStats,
-  involves,
-  isActive,
-  makeCards,
-  bingoCells,
-  scoreRows,
-  weightOf,
-} from '../../shared/game/logic';
+import { CEREMONIES, COLORS, DEFAULT_SIZE, GENERAL, NO_COLOR } from '../../shared/game/config';
+import { bingoCells } from '../../shared/game/board';
+import { makeCards, rulesFor } from '../../shared/game/cards';
+import { emojiFor } from '../../shared/game/emojis';
+import { endStats } from '../../shared/game/ending';
+import { scoreRows } from '../../shared/game/places';
+import { involves, isActive, mayRate } from '../../shared/game/predictions';
+import { cardStats } from '../../shared/game/preview';
 import type { Item, Rating } from '../../shared/game/types';
 import type { Strings } from '../i18n/strings';
 import { UNTOLD, type State } from './store';
@@ -31,12 +19,7 @@ export const isAdmin = (s: State, p: string | null) =>
 export const ratersOf = (s: State) => s.config.players.filter((p) => isAdmin(s, p));
 export const titleOf = (s: State, t: Strings) => s.config.title || t.brand;
 
-export function emojiOf(s: State, p: string) {
-  const chosen = s.looks[p];
-  return chosen !== undefined && COLORS.has(chosen)
-    ? chosen
-    : autoEmoji(p, s.config.players, s.looks);
-}
+export const emojiOf = (s: State, p: string) => emojiFor(p, s.config.players, s.looks);
 export const colorOf = (s: State, p: string) => COLORS.get(emojiOf(s, p)) ?? NO_COLOR;
 /** Emoji and name, inline. */
 export const who = (s: State, p: string) => `${emojiOf(s, p)} ${p}`;
@@ -44,7 +27,7 @@ export const whoAll = (s: State, players: readonly string[]) =>
   players.map((p) => who(s, p)).join(', ');
 
 // ---- predictions ----
-export const itemsById = (s: State): ReadonlyMap<string, Item> =>
+export const itemsById = (s: Pick<State, 'items'>): ReadonlyMap<string, Item> =>
   new Map(s.items.map((i) => [i.id, i]));
 /** The words, when this player may read them. */
 export const textOf = (i: Item) => i.text ?? null;
@@ -62,28 +45,17 @@ export const whoColor = (s: State, i: Item) =>
   i.about[0] === undefined ? GENERAL.color : colorOf(s, i.about[0]);
 
 /** Of a prediction whose author this player may not know, one in the game all the same. */
-export const activeItems = (s: State) =>
+export const activeItems = (s: Pick<State, 'items' | 'config'>) =>
   s.items.filter((i) => i.author === UNTOLD || isActive(i, s.config.players));
 /** What may go on a player's card. */
-export const poolFor = (s: State, p: string) => activeItems(s).filter((i) => !involves(i, p));
-/** Nobody rates what is about them or by them. */
-export const rateable = (s: State, p: string) => poolFor(s, p).filter((i) => i.author !== p);
+export const poolFor = (s: Pick<State, 'items' | 'config'>, p: string) =>
+  activeItems(s).filter((i) => !involves(i, p));
+export const rateable = (s: State, p: string) => activeItems(s).filter((i) => mayRate(i, p));
 export const starsBy = (ratings: readonly Rating[], p: string | null) =>
   new Map(ratings.filter((r) => r.player === p).map((r) => [r.item, r.stars]));
 
-/** How far a rater has come. A rating outlives its prediction, so only what is there counts. */
-export function progressOf(s: State, p: string) {
-  const told = s.hidden?.progress[p];
-  if (told) return told;
-  const given = starsBy(s.ratings, p);
-  const all = rateable(s, p);
-  return { done: all.filter((i) => given.has(i.id)).length, total: all.length };
-}
-
-function weightIn(s: State) {
-  const stars = s.hidden?.averages ?? averageStars(s.ratings);
-  return (i: Item) => weightOf(i, stars, TUNE.stars[s.pick.tune.stars]);
-}
+/** How far a rater has come. */
+export const progressOf = (s: State, p: string) => s.hidden.progress[p] ?? { done: 0, total: 0 };
 
 // ---- the game ----
 export const cardOf = (s: State, p: string | null) => (p === null ? [] : (s.game.cards[p] ?? []));
@@ -130,26 +102,19 @@ export function resultsOf(s: State) {
 export type Result = ReturnType<typeof resultsOf>[number];
 
 /** What the next cards are made with. */
-export const nextSize = (s: State) => s.pick.size ?? s.game.size ?? DEFAULT_SIZE;
+export const nextSize = (s: Pick<State, 'pick' | 'game'>) =>
+  s.pick.size ?? s.game.size ?? DEFAULT_SIZE;
 export const nextWin = (s: State) => s.pick.win ?? winOf(s);
-
-/** What cards of N cells are drawn by. */
-const rulesOf = (s: State, N: number) => ({
-  items: activeItems(s),
-  N,
-  shared: TUNE.shared[s.pick.tune.shared],
-  mix: TUNE.mix[s.pick.tune.mix],
-  weight: weightIn(s),
-});
 
 const DRY_RUNS = 12;
 /** What the tuning gives, averaged over a few dry runs; null while a card cannot be filled. */
-export function tunePreview(s: State) {
-  const N = nextSize(s) ** 2;
+export function tunePreview(s: Pick<State, 'config' | 'game' | 'hidden' | 'items' | 'pick'>) {
+  const size = nextSize(s);
   const { players } = s.config;
-  if (players.some((p) => poolFor(s, p).length < N)) return null;
+  if (players.some((p) => poolFor(s, p).length < size ** 2)) return null;
+  const rules = rulesFor(activeItems(s), size, s.pick.tune, s.hidden.averages);
   const deals = Array.from({ length: DRY_RUNS }, () =>
-    Object.values(makeCards({ players, ...rulesOf(s, N) })),
+    Object.values(makeCards({ ...rules, players })),
   );
   return cardStats(deals, itemsById(s));
 }

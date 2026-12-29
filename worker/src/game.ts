@@ -1,16 +1,19 @@
-import { MIN_PLAYERS, TUNE, type Status, type Tuning } from '../../shared/game/config';
-import { anotherCard, endStats, makeCards, scoreRows, weightOf } from '../../shared/game/logic';
+import { MIN_PLAYERS, type Status, type Tuning } from '../../shared/game/config';
+import { anotherCard, makeCards, rulesFor } from '../../shared/game/cards';
+import { endStats } from '../../shared/game/ending';
+import { scoreRows } from '../../shared/game/places';
+import { involves } from '../../shared/game/predictions';
 import { marksOf } from '../../shared/game/marks';
 import { STAMPS } from '../../shared/game/stamps';
 import type { Item } from '../../shared/game/types';
-import { ID, newId } from '../../shared/ids';
+import { newId } from '../../shared/ids';
 import { readCeremony, readMark, readMove, type Move } from '../../shared/requests';
 import { answer, change, memberOf, Outdated, writer, type Who } from './change';
 import type { Env } from './env';
 import { confirmed } from './groups';
 import { readBody, refuse } from './http';
-import { first, type Statement } from './sql';
-import { averageOf, cardsIn, membersIn, predictionsIn, ratingsIn } from './view';
+import { named, type Statement } from './sql';
+import { averageOf, cardsIn, membersIn, predictionsIn, ratingsIn, type Stored } from './stored';
 
 // The game: its phases, the cards, the marks and how it ends.
 
@@ -78,6 +81,9 @@ const insertCards = (env: Env, cards: Record<string, readonly string[]>) =>
     ),
   );
 
+/** A prediction as the game's rules know it. */
+const asItem = (p: Stored): Item => ({ ...p, weight: 1, at: null });
+
 /** What the cards are drawn by, and who draws. */
 async function drawing(env: Env, who: Who, size: number, tune: Tuning) {
   const { id } = who.group;
@@ -86,20 +92,12 @@ async function drawing(env: Env, who: Who, size: number, tune: Tuning) {
     predictionsIn(env.DB, id),
     ratingsIn(env.DB, id),
   ]);
-  const stars = averageOf(ratings);
-  const items = predictions.map((p): Item => ({ ...p, weight: 1, at: null }));
-  const N = size ** 2;
+  const rules = rulesFor(predictions.map(asItem), size, tune, averageOf(ratings));
   return {
     players: members.filter((m) => !m.away).map((m) => m.id),
     /** Whether there is a full card for a player. */
-    enoughFor: (p: string) => items.filter((i) => !i.about.includes(p)).length >= N,
-    rules: {
-      items,
-      N,
-      shared: TUNE.shared[tune.shared],
-      mix: TUNE.mix[tune.mix],
-      weight: (i: Item) => weightOf(i, stars, TUNE.stars[tune.stars]),
-    },
+    enoughFor: (p: string) => rules.items.filter((i) => !involves(i, p)).length >= rules.N,
+    rules,
   };
 }
 
@@ -132,7 +130,7 @@ async function ending(env: Env, who: Who): Promise<Statement[]> {
   );
   const { prophets } = endStats({
     players,
-    byId: new Map(predictions.map((p) => [p.id, { ...p, weight: 1, at: null }])),
+    byId: new Map(predictions.map((p) => [p.id, asItem(p)])),
     cards: Object.fromEntries(
       [...cards].map(([member, card]) => [member, card.flatMap((c) => c.prediction ?? [])]),
     ),
@@ -175,13 +173,13 @@ export async function mark(
 ): Promise<Response> {
   const who = await writer(request, env, groupId, 'card.mark');
   const { on } = await readBody(request, readMark);
-  const cell = await first(
+  await named(
+    id,
     env.DB.prepare('SELECT 1 AS n FROM cards WHERE member = ?1 AND prediction = ?2').bind(
       who.id,
       id,
     ),
   );
-  if (!cell) throw refuse('not-found');
   await change(env, who, { during: ['play'] }, [
     // The time is the server's, and a second tap does not move it.
     env.DB.prepare(
@@ -213,7 +211,7 @@ export async function giveNewCard(
 ): Promise<Response> {
   const who = await writer(request, env, groupId, 'settings.write');
   if (who.group.status !== 'play') throw refuse('wrong-phase');
-  const old = ID.test(memberId) && (await cardsIn(env.DB, groupId)).get(memberId);
+  const old = (await cardsIn(env.DB, groupId)).get(memberId);
   if (!old) throw refuse('not-found');
   const { enoughFor, rules } = await drawing(env, who, who.group.size ?? 0, EVEN);
   if (!enoughFor(memberId)) throw refuse('not-enough');

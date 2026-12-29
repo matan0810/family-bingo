@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MAX_LENGTH } from '../../shared/game/config';
-import { without } from '../../shared/game/logic';
+import { without } from '../../shared/lists';
 import { PlayerChip } from '../components/PlayerChip';
 import { useI18n } from '../i18n/context';
 import { useGame } from '../store/store';

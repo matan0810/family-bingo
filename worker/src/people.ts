@@ -1,6 +1,5 @@
 import { readFind, readName } from '../../shared/requests';
 import { ADMIN_FOUND_MAX, type FoundPerson } from '../../shared/admin';
-import { ID } from '../../shared/ids';
 import { adminOf } from './admins';
 import type { Env } from './env';
 import { done, json, readBody, refuse } from './http';
@@ -8,7 +7,7 @@ import { notify } from './live';
 import { forgetMembers } from './me';
 import { limited } from './rate';
 import { siteLog } from './siteLog';
-import { first, int, rows, text } from './sql';
+import { first, int, named, rows, text } from './sql';
 
 // Deleting one person for good, for a request that came by email. The admin has to know the
 // game's name and the person's: nothing here lists games or people, or shows what they wrote.
@@ -51,14 +50,10 @@ export async function findPeople(request: Request, env: Env): Promise<Response> 
 export async function deletePerson(request: Request, env: Env, id: string): Promise<Response> {
   await admin(request, env);
   const { name } = await readBody(request, readName);
-  const read = () =>
-    first(
-      env.DB.prepare(
-        "SELECT group_id, name = ?2 AS same, role = 'owner' AS owner FROM members WHERE id = ?1",
-      ).bind(id, name),
-    );
-  const person = ID.test(id) ? await read() : undefined;
-  if (!person) throw refuse('not-found');
+  const theirs = env.DB.prepare(
+    "SELECT group_id, name = ?2 AS same, role = 'owner' AS owner FROM members WHERE id = ?1",
+  ).bind(id, name);
+  const person = await named(id, theirs);
   if (int(person, 'owner')) throw refuse('owner-stays');
   if (!int(person, 'same')) throw refuse('confirm-wrong');
   const groupId = text(person, 'group_id');
@@ -68,7 +63,7 @@ export async function deletePerson(request: Request, env: Env, id: string): Prom
     ...forgetMembers(env.DB, "id = ?1 AND role <> 'owner'", id),
   ]);
   // They became the owner at that very moment.
-  if (await read()) throw refuse('owner-stays');
+  if (await first(theirs)) throw refuse('owner-stays');
   await notify(env, groupId, id);
   return done();
 }

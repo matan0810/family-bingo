@@ -26,9 +26,9 @@ describe('what the marks come to', () => {
     expect([ms(full.bingoAt), ms(full.blackoutAt)]).toEqual([7000, 12_000]);
   });
 
-  it('takes a cell whose prediction was deleted as free, and never counts it', () => {
+  it('takes a cell whose prediction was deleted as marked, and asks nothing of it', () => {
     const marks = marksOf(card(5000, 'gone', null, null), 2);
-    expect(marks.marked).toEqual(['p0']);
+    expect(marks.marked).toHaveLength(2);
     expect(ms(marks.bingoAt)).toBe(5000);
     expect(marksOf(card('gone', 'gone', null, null), 2).bingo).toBe(false);
   });

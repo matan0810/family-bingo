@@ -1,5 +1,5 @@
 /** The results as a picture for sharing, drawn by hand in the site's own colours and typefaces. */
-import { winnersOf } from '../../shared/game/logic';
+import { winnersOf } from '../../shared/game/places';
 import type { Result } from '../store/select';
 import { alpha, mix } from './colors';
 

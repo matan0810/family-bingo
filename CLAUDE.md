@@ -365,7 +365,8 @@ nor built, unless the owner asks:
   ids, stand-ins for what is only counted), `group.ts` reads and sends (in order, the last answer
   wins), `live.ts` follows. A new field of an answer goes in `shared/view.ts` and `read.ts` both.
 - **What comes from outside** is parsed: answers and what is saved in `server/read.ts`.
-- **The game's logic** goes in `game/logic.ts`, pure, with a unit test; randomness comes in.
+- **The game's logic** goes in `shared/game/`, a module for each topic, pure, with a unit test; randomness
+  comes in.
 - **`router/route.ts`**: what opens over the game has an address (`DESIGN.md`, section 4) and closes
   with `close()`.
 - **Dialogs:** `components/Dialog.tsx`, a native `<dialog>` with its title and ✕ always in sight; a

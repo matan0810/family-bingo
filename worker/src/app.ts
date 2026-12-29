@@ -17,13 +17,13 @@ import {
   deleteGroup,
   readAudit,
   readGroup,
-  readGroups,
   setTitle,
   setSymbols,
   setStamp,
 } from './groups';
 import { readInvite, readLink, rotateInvite } from './invites';
 import { connectLive, openLive } from './live';
+import { readGroups } from './myGames';
 import { addName, join, leave, releaseName, removeMember, setEmoji, setRole } from './members';
 import {
   acceptSuggestion,

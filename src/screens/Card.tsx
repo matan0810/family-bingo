@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react';
-import { bingoCells, isBlackout } from '../../shared/game/logic';
+import { bingoCells, isBlackout } from '../../shared/game/board';
 import { useI18n } from '../i18n/context';
 import { cardOf, itemsById, marksOf, sizeOf } from '../store/select';
 import { useGame } from '../store/store';

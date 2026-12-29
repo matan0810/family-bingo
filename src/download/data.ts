@@ -4,7 +4,7 @@
  */
 import type { AuditEntry } from '../../shared/audit';
 import type { Status } from '../../shared/game/config';
-import { averageStars } from '../../shared/game/logic';
+import { averageStars } from '../../shared/game/stars';
 import type { MaybeStamp } from '../../shared/game/types';
 import { cardOf, itemsById, marksOf, ranking, sizeOf } from '../store/select';
 import { UNTOLD, type State } from '../store/store';

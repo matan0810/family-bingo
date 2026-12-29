@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { winnersOf } from '../../../shared/game/logic';
+import { winnersOf } from '../../../shared/game/places';
 import { SmallCard } from '../../components/SmallCard';
 import { useI18n } from '../../i18n/context';
 import type { CeremonyProps } from './Ceremony';

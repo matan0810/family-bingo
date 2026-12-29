@@ -1,12 +1,14 @@
-import { ID, newId } from '../../shared/ids';
+import { newId } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
+import { mayRate } from '../../shared/game/predictions';
 import { readPrediction, readStars, readText } from '../../shared/requests';
 import { answer, change, memberOf, writer, type Who } from './change';
 import type { Env } from './env';
 import { json, readBody, refuse } from './http';
 import { notify } from './live';
-import { first, int, text } from './sql';
-import { mayRate, predictionsIn, viewOf } from './view';
+import { first, int, named, text } from './sql';
+import { predictionsIn } from './stored';
+import { viewOf } from './view';
 
 // Predictions: writing, wording and rating them. The game's rules are in DESIGN.md.
 
@@ -41,7 +43,7 @@ export async function addPrediction(
 
 /** A prediction in the game, or a 404 that tells nothing of one that is only hidden. */
 async function prediction(env: Env, who: Who, id: string) {
-  const found = ID.test(id) && (await predictionsIn(env.DB, who.group.id)).find((p) => p.id === id);
+  const found = (await predictionsIn(env.DB, who.group.id)).find((p) => p.id === id);
   if (!found) throw refuse('not-found');
   return found;
 }
@@ -130,15 +132,13 @@ export async function suggest(
 
 /** A suggestion for one of my predictions. */
 async function received(env: Env, who: Who, id: string) {
-  const row = ID.test(id)
-    ? await first(
-        env.DB.prepare(
-          `SELECT s.prediction, s.text FROM suggestions s JOIN predictions p ON p.id = s.prediction
-            WHERE s.id = ?1 AND p.author = ?2`,
-        ).bind(id, who.id),
-      )
-    : undefined;
-  if (!row) throw refuse('not-found');
+  const row = await named(
+    id,
+    env.DB.prepare(
+      `SELECT s.prediction, s.text FROM suggestions s JOIN predictions p ON p.id = s.prediction
+        WHERE s.id = ?1 AND p.author = ?2`,
+    ).bind(id, who.id),
+  );
   return { prediction: text(row, 'prediction'), text: text(row, 'text') };
 }
 

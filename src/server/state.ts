@@ -3,7 +3,7 @@
  * by ids and leaves out what this player may not know; the screens go by names, which are unique
  * in a group, and count. So what is only counted gets a stand-in: an id nothing else has, no text.
  */
-import { freeCell } from '../../shared/game/logic';
+import { freeCell } from '../../shared/game/board';
 import type { Item, Marks, MarkEvent, PastGame, Rating, Stamp } from '../../shared/game/types';
 import type { GroupView } from '../../shared/view';
 import { UNTOLD, type State } from '../store/store';

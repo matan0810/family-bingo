@@ -1,5 +1,7 @@
 import { GENERAL } from '../../shared/game/config';
-import { byTime, subjectOf, without } from '../../shared/game/logic';
+import { subjectOf } from '../../shared/game/predictions';
+import { byTime } from '../../shared/game/times';
+import { without } from '../../shared/lists';
 import { useI18n } from '../i18n/context';
 import { colorOf, emojiOf } from '../store/select';
 import { useGame } from '../store/store';

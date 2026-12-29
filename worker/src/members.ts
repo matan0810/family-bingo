@@ -1,17 +1,17 @@
 import { ROLES } from '../../shared/capabilities';
 import { LIMITS } from '../../shared/limits';
-import { ID, newId } from '../../shared/ids';
+import { newId } from '../../shared/ids';
 import { readEmoji, readJoin, readName, readRole } from '../../shared/requests';
 import { answer, change, memberOf, writer, type Who } from './change';
 import type { Env } from './env';
 import { done, readBody, refuse } from './http';
 import { invited } from './invites';
 import { userOf } from './session';
-import { first, int, known, maybe, text, type Statement } from './sql';
+import { first, int, known, maybe, named, text, type Statement } from './sql';
 
 // The people of a group: joining, the names, the roles.
 
-const named = (env: Env, groupId: string, name: string) =>
+const whoHas = (env: Env, groupId: string, name: string) =>
   first(
     env.DB.prepare('SELECT id, user, active FROM members WHERE group_id = ?1 AND name = ?2').bind(
       groupId,
@@ -23,15 +23,19 @@ const named = (env: Env, groupId: string, name: string) =>
 const EMOJIS_IN = `SELECT o.emoji FROM members o
   WHERE o.group_id = ?2 AND o.active = 1 AND o.emoji IS NOT NULL AND o.id <> ?1`;
 
-/** Refuses a name more than the game or the group can hold. */
-async function roomFor(env: Env, groupId: string) {
+/** Refuses one more player than the game can hold, or a new name more than the group can. */
+async function roomFor(env: Env, groupId: string, isNew: boolean) {
   const count = await first(
     env.DB.prepare(
       'SELECT COUNT(*) AS n, COALESCE(SUM(active), 0) AS playing FROM members WHERE group_id = ?1',
     ).bind(groupId),
   );
-  if (!count || int(count, 'playing') >= LIMITS.playersPerGroup) throw refuse('group-full');
-  if (int(count, 'n') >= LIMITS.membersPerGroup) throw refuse('group-full');
+  if (
+    !count ||
+    int(count, 'playing') >= LIMITS.playersPerGroup ||
+    (isNew && int(count, 'n') >= LIMITS.membersPerGroup)
+  )
+    throw refuse('group-full');
 }
 
 /**
@@ -48,13 +52,13 @@ export async function join(request: Request, env: Env, groupId: string): Promise
   // In already: joining again is reading the group.
   if (mine) return answer(env, await memberOf(env, user, groupId));
 
-  const held = await named(env, groupId, name);
+  const held = await whoHas(env, groupId, name);
   if (held && (!claim || held.user !== null || int(held, 'active') === 0))
     throw refuse('name-taken');
   const id = held ? text(held, 'id') : newId();
   if (!held) {
     if (group.status !== 'entry') throw refuse('wrong-phase');
-    await roomFor(env, groupId);
+    await roomFor(env, groupId, true);
   }
   await change(
     env,
@@ -80,16 +84,9 @@ export async function join(request: Request, env: Env, groupId: string): Promise
 export async function addName(request: Request, env: Env, groupId: string): Promise<Response> {
   const who = await writer(request, env, groupId, 'settings.write');
   const { name } = await readBody(request, readName);
-  const held = await named(env, groupId, name);
+  const held = await whoHas(env, groupId, name);
   if (held && int(held, 'active') === 1) throw refuse('name-taken');
-  if (held) {
-    const playing = await first(
-      env.DB.prepare('SELECT COUNT(*) AS n FROM members WHERE group_id = ?1 AND active = 1').bind(
-        groupId,
-      ),
-    );
-    if (!playing || int(playing, 'n') >= LIMITS.playersPerGroup) throw refuse('group-full');
-  } else await roomFor(env, groupId);
+  await roomFor(env, groupId, !held);
   const id = held ? text(held, 'id') : newId();
   await change(env, who, { during: ['entry'], log: ['member.add', id] }, [
     held
@@ -106,14 +103,12 @@ export async function addName(request: Request, env: Env, groupId: string): Prom
 }
 
 async function target(env: Env, who: Who, memberId: string) {
-  const row = ID.test(memberId)
-    ? await first(
-        env.DB.prepare(
-          'SELECT id, role, user FROM members WHERE id = ?1 AND group_id = ?2 AND active = 1',
-        ).bind(memberId, who.group.id),
-      )
-    : undefined;
-  if (!row) throw refuse('not-found');
+  const row = await named(
+    memberId,
+    env.DB.prepare(
+      'SELECT id, role, user FROM members WHERE id = ?1 AND group_id = ?2 AND active = 1',
+    ).bind(memberId, who.group.id),
+  );
   const member = { id: memberId, role: known(row, 'role', ROLES), user: maybe(row, 'user', text) };
   // Nobody changes the owner.
   if (member.role === 'owner') throw refuse('owner-stays');
@@ -178,10 +173,9 @@ export async function setRole(
   // A role is a person's, not a name's: one who has yet to join could be anyone.
   if (role === 'admin' && member.user === null) throw refuse('not-found');
   await change(env, who, { log: [`role.${role}`, member.id] }, [
-    env.DB.prepare("UPDATE members SET role = ?1 WHERE id = ?2 AND role <> 'owner'").bind(
-      role,
-      member.id,
-    ),
+    env.DB.prepare(
+      "UPDATE members SET role = ?1 WHERE id = ?2 AND role <> 'owner'",
+    ).bind(role, member.id),
   ]);
   return answer(env, who);
 }

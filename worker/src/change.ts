@@ -9,7 +9,6 @@ import {
   type Win,
 } from '../../shared/game/config';
 import { STAMPS, type StampDesign } from '../../shared/game/stamps';
-import { ID } from '../../shared/ids';
 import { LIMITS } from '../../shared/limits';
 import { REFUSALS } from '../../shared/refusals';
 import type { Env } from './env';
@@ -17,7 +16,7 @@ import { HttpError, json, refuse } from './http';
 import { notify } from './live';
 import { limited } from './rate';
 import { userOf } from './session';
-import { first, int, known, maybe, text, type Sql, type Statement, symbolsIn } from './sql';
+import { int, known, maybe, named, symbolsIn, text, type Sql, type Statement } from './sql';
 import { viewOf } from './view';
 
 // Who asks, whether they may, and the one way a group is changed.
@@ -42,17 +41,15 @@ export interface Who {
 
 /** The member a user is in a group. A group they are not in is not there at all: 404. */
 export async function memberOf(env: Env, user: string, groupId: string): Promise<Who> {
-  const row = ID.test(groupId)
-    ? await first(
-        env.DB.prepare(
-          `SELECT m.id, m.role, g.name, g.version, g.status, g.size, g.win, g.ceremony, g.symbols,
-                  g.stamp, g.started_at
-             FROM members m JOIN groups g ON g.id = m.group_id
-            WHERE m.group_id = ?1 AND m.user = ?2`,
-        ).bind(groupId, user),
-      )
-    : undefined;
-  if (!row) throw refuse('not-found');
+  const row = await named(
+    groupId,
+    env.DB.prepare(
+      `SELECT m.id, m.role, g.name, g.version, g.status, g.size, g.win, g.ceremony, g.symbols,
+              g.stamp, g.started_at
+         FROM members m JOIN groups g ON g.id = m.group_id
+        WHERE m.group_id = ?1 AND m.user = ?2`,
+    ).bind(groupId, user),
+  );
   return {
     user,
     id: text(row, 'id'),

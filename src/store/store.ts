@@ -61,7 +61,7 @@ export interface State {
   hidden: {
     progress: Record<string, { done: number; total: number }>;
     averages: ReadonlyMap<string, number>;
-  } | null;
+  };
 
   // The screen
   dialog: OpenDialog | null;
@@ -92,7 +92,7 @@ export const START: State = {
   claims: {},
   suggestionsIn: [],
   suggestionsOut: [],
-  hidden: null,
+  hidden: { progress: {}, averages: new Map() },
   dialog: null,
   replaying: false,
   nudges: [],

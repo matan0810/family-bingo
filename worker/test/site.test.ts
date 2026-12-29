@@ -3,9 +3,19 @@ import { activeItems, cardOf, marksOf, poolFor, progressOf, ranking } from '../.
 import { START, type State } from '../../src/store/store';
 import { readGroup, readGroups, readInviteView, readLog } from '../../src/server/read';
 import { stateOf } from '../../src/server/state';
-import type { GroupView } from '../../shared/view';
+import type { GroupSummary, GroupView } from '../../shared/view';
 import { call, env } from './client';
-import { as, DEAL, family, predictions, through, view, type Family, type Person } from './family';
+import {
+  as,
+  DEAL,
+  family,
+  predictions,
+  read,
+  through,
+  view,
+  type Family,
+  type Person,
+} from './family';
 
 // What the site makes of the Worker's own answers.
 
@@ -33,10 +43,10 @@ describe("the Worker's answers", () => {
         expect(readGroup(answer)).toEqual(answer);
       }
     }
-    const read = async (path: string) => (await as(f.owner, 'GET', path)).json();
-    expect(readGroups(await read('/groups'))).toEqual(await read('/groups'));
-    expect(readLog(await read(`/groups/${f.id}/audit`))).toEqual(
-      await read(`/groups/${f.id}/audit`),
+    const told = async (path: string) => (await as(f.owner, 'GET', path)).json();
+    expect(readGroups(await told('/groups'))).toEqual(await told('/groups'));
+    expect(readLog(await told(`/groups/${f.id}/audit`))).toEqual(
+      await told(`/groups/${f.id}/audit`),
     );
     const invite = await call('GET', `/groups/${f.id}/invite`, {
       headers: { 'X-Invite': f.invite },
@@ -129,6 +139,29 @@ describe('the state made of a group', () => {
       expect(cardOf(s, me.name)).toHaveLength(CELLS);
       expect(ranking(s).find((r) => r.p === me.name)?.n).toBe(1);
     }
+  });
+
+  it('places everyone alike on the screen, in the history and in the list of games', async () => {
+    const f = await family();
+    await predictions(f);
+    await through(f, 'rate', 'play');
+    const me = player(f);
+    // Two free cells and no mark are more than the owner's one mark.
+    env.DB.raw
+      .prepare('UPDATE cards SET prediction = NULL WHERE member = ? AND place < 2')
+      .run(me.id);
+    const { s: owners } = await seen(f, f.owner);
+    const id = cardOf(owners, f.owner.name)[0] ?? '';
+    await as(f.owner, 'POST', `/groups/${f.id}/predictions/${id}/mark`, { on: true });
+    await through(f, 'ended');
+
+    const { s } = await seen(f, f.owner);
+    const places = (rows: { p: string; place: number; n: number }[]) =>
+      rows.map(({ p, place, n }) => ({ p, place, n }));
+    expect(places(ranking(s))[0]).toEqual({ p: me.name, place: 1, n: 2 });
+    expect(places(s.pastGames[0]?.results ?? [])).toEqual(places(ranking(s)));
+    const [mine] = await read<GroupSummary[]>(await as(f.owner, 'GET', '/groups'));
+    expect(mine?.first).toEqual([me.name]);
   });
 
   it('at the end shows every card, mark and rating', async () => {

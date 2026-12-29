@@ -37,6 +37,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 - With slow reception, what is saved late no longer closes, empties or reopens another window: a prediction being typed
   stays, and closing a settings page while it saves leaves it closed.
 - Moving to another game while a change in the last one is on its way no longer sticks on "loading".
+- When someone was deleted in the middle of a game, the winner is the same on the results screen, in the history, in the
+  list of games and on the stamp: a cell whose prediction went counts as marked in all of them.
 - Two quick taps on a game, with the car on its way to it, go in once, so one step back is home.
 - My games are read again on coming back to the site, or into reception.
 - A sign-in cut off by bad reception says that there is none, and an invite waits for the next try.

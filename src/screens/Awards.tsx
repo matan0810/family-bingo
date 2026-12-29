@@ -1,4 +1,5 @@
-import { winnersOf, type endStats } from '../../shared/game/logic';
+import type { endStats } from '../../shared/game/ending';
+import { winnersOf } from '../../shared/game/places';
 import type { Item } from '../../shared/game/types';
 import { Avatar } from '../components/Avatar';
 import { useI18n } from '../i18n/context';

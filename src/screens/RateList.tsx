@@ -1,6 +1,6 @@
 import { Fold } from '../components/Fold';
 import { PredictionRow } from '../components/PredictionRow';
-import { byTime } from '../../shared/game/logic';
+import { byTime } from '../../shared/game/times';
 import { useI18n } from '../i18n/context';
 import { progressOf, rateable, starsBy } from '../store/select';
 import { useGame } from '../store/store';

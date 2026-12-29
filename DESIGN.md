@@ -83,7 +83,7 @@ coming back to the site or into reception; with none it lists them as last seen.
 - **Questions** are asked in the site's own window (`ui/ask.ts`), never the browser's: the question, what will happen, a button named after the act, and _Cancel_, which has the focus. If the game moved on while a question stood, its answer does nothing.
 - **Destructive actions** take a typed word, and their button is red and off until then: back to rating from play and reset take "מחיקה" ("delete" in English); a wipe, or deleting the group, its name.
 - **Freeing a name** is for someone who lost the account they joined with: behind ⋯ by the name, in the players' page. An admin's name is freed by the owner alone.
-- `EMOJIS`: 30 avatars, each with a fixed color. A player without a chosen one gets `autoEmoji(p)`: the emoji at their position in the player list, skipping ones already taken.
+- `EMOJIS`: 30 avatars, each with a fixed color. A player without a chosen one gets the emoji at their position in the player list, skipping ones already taken (`emojiFor`).
 
 ## 6. The server
 
@@ -142,7 +142,8 @@ when all are given: a reading costs the database about ten rows a prediction.
 those about them, are put aside and come back with them within a year (`LIMITS.removedDays`), without their emoji if another took it; then
 the clean-up deletes them for good. One who leaves later leaves a name that waits, in sight, for as
 long as the group does. Deleting an account deletes its name, what it wrote and what was written about it; past games
-keep its places, with no name. In the middle of a game, a cell whose prediction went is free. An
+keep its places, with no name. In the middle of a game, a cell whose prediction went is free: it counts as marked, on the screen, in the
+results and in the list of games alike. An
 owner of a group others are in deletes it first. An account unused for eight years
 (`LIMITS.idleYears`; never the site's admin's) is deleted the same, and the account's window says so. A
 group it owned passes to the admin who has been in it longest, or with none to another with an account,

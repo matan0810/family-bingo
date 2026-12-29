@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { winnersOf } from '../../shared/game/logic';
+import { winnersOf } from '../../shared/game/places';
 import { ActLine, GoLine } from '../components/Line';
 import { useI18n } from '../i18n/context';
 import { close, type Page } from '../router/route';

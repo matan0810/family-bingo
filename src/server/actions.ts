@@ -1,5 +1,5 @@
 /** What the players do, as requests to the server, which checks every one. */
-import { bingoCells, isBlackout } from '../../shared/game/logic';
+import { bingoCells, isBlackout } from '../../shared/game/board';
 import type { Ceremony, Status, Win } from '../../shared/game/config';
 import type { Item, Marks, Suggestion } from '../../shared/game/types';
 import { strings } from '../i18n/current';
@@ -23,12 +23,11 @@ export function rate(id: string, stars: number) {
   const { me, ratings, hidden } = getState();
   if (me === null) return Promise.resolve(false);
   const others = ratings.filter((r) => r.item !== id || r.player !== me);
-  const mine = hidden?.progress[me];
+  const mine = hidden.progress[me];
   const first = others.length === ratings.length;
   update({
     ratings: [...others, { item: id, player: me, stars }],
-    ...(hidden &&
-      mine &&
+    ...(mine &&
       first && {
         hidden: {
           ...hidden,

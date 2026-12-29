@@ -1,4 +1,5 @@
-import { HttpError } from './http';
+import { ID } from '../../shared/ids';
+import { HttpError, refuse } from './http';
 
 /**
  * The few calls of a SQL database the Worker makes: Cloudflare's D1 has exactly this shape,
@@ -23,6 +24,9 @@ export interface Sql {
 
 /** A row read back is checked like any outside data: a bad one is a server error. */
 export type Row = Record<string, unknown>;
+const bad = (): never => {
+  throw new HttpError(500, 'Bad stored data');
+};
 
 function asRow(value: unknown): Row | undefined {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -32,9 +36,7 @@ function asRow(value: unknown): Row | undefined {
 
 export function int(row: Row, key: string): number {
   const value = row[key];
-  if (typeof value !== 'number' || !Number.isInteger(value))
-    throw new HttpError(500, 'Bad stored data');
-  return value;
+  return typeof value === 'number' && Number.isInteger(value) ? value : bad();
 }
 
 /** A column that may hold nothing. */
@@ -42,16 +44,12 @@ export const maybe = <T>(row: Row, key: string, read: (row: Row, key: string) =>
   row[key] === null ? null : read(row, key);
 
 /** A column whose values are a closed list. */
-export function known<T>(row: Row, key: string, values: readonly T[]): T {
-  const found = values.find((value) => value === row[key]);
-  if (found === undefined) throw new HttpError(500, 'Bad stored data');
-  return found;
-}
+export const known = <T>(row: Row, key: string, values: readonly T[]): T =>
+  values.find((value) => value === row[key]) ?? bad();
 
 export function text(row: Row, key: string): string {
   const value = row[key];
-  if (typeof value !== 'string') throw new HttpError(500, 'Bad stored data');
-  return value;
+  return typeof value === 'string' ? value : bad();
 }
 
 /** A row's number from the last segment of an address; a 404 for anything else. */
@@ -67,12 +65,15 @@ export async function first(statement: Statement): Promise<Row | undefined> {
 /** Every row of a query, each checked to be a row. */
 export async function rows(statement: Statement): Promise<Row[]> {
   const { results } = await statement.all();
-  return results.map((value) => asRow(value) ?? fail());
+  return results.map((value) => asRow(value) ?? bad());
 }
 
-const fail = (): never => {
-  throw new HttpError(500, 'Bad stored data');
-};
+/** The one row that an id from outside names; a 404 for what is no id, or names nothing. */
+export async function named(id: string, statement: Statement): Promise<Row> {
+  const row = ID.test(id) ? await first(statement) : undefined;
+  if (!row) throw refuse('not-found');
+  return row;
+}
 
 /** A trip's symbols, as they are stored: with a space between them. */
 export const symbolsIn = (row: Row): string[] => text(row, 'symbols').split(' ').filter(Boolean);
