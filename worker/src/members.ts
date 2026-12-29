@@ -173,8 +173,10 @@ export async function setRole(
   // A role is a person's, not a name's: one who has yet to join could be anyone.
   if (role === 'admin' && member.user === null) throw refuse('not-found');
   await change(env, who, { log: [`role.${role}`, member.id] }, [
+    // They may have left at that very moment, and the name waits for anyone.
     env.DB.prepare(
-      "UPDATE members SET role = ?1 WHERE id = ?2 AND role <> 'owner'",
+      `UPDATE members SET role = ?1
+        WHERE id = ?2 AND role <> 'owner' AND (?1 = 'member' OR user IS NOT NULL)`,
     ).bind(role, member.id),
   ]);
   return answer(env, who);

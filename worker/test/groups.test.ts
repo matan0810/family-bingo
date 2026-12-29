@@ -231,6 +231,15 @@ describe('joining', () => {
 });
 
 describe('the people', () => {
+  it('nobody is made an admin who leaves at that very moment', async () => {
+    const f = await family(3);
+    const player = one(f);
+    meanwhile(() => as(player, 'DELETE', `/groups/${f.id}/members/me`));
+    await post(f, f.owner, `/members/${player.id}/role`, { role: 'admin' });
+    const role = env.DB.raw.prepare('SELECT role FROM members WHERE id = ?').get(player.id)?.role;
+    expect(role).toBe('member');
+  });
+
   it('a freed name keeps its predictions, loses its role, and shuts its person out', async () => {
     const f = await family(3);
     await predict(f, f.admin, [f.owner], 'kept');
