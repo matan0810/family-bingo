@@ -90,6 +90,7 @@ export async function ready(page) {
     [
       ['gear', 'setDlg'],
       ['account', 'accountDlg'],
+      ['myPassport', 'passportDlg'],
     ].every(([button, id]) => !document.getElementById(button) || document.getElementById(id)),
   );
   await settled(page);

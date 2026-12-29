@@ -22,7 +22,6 @@ export function Passport({ groups }: { groups: readonly GroupSummary[] }) {
   ] as const;
   return (
     <section className="passport" id="passport">
-      <h3>{t.passport.title}</h3>
       <dl>
         {counts.map(([n, label]) => (
           <div key={label}>

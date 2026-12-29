@@ -16,9 +16,10 @@ it('knows what each address closes back to', () => {
     'settings/how',
     'account/how',
     'account',
+    'passport',
     'game',
     'new',
   ].map((path) => under(readRoute(`#/${path}`).parts));
-  expect(back).toEqual(['game', 'game', 'game', '', '', '', '']);
+  expect(back).toEqual(['game', 'game', 'game', '', '', '', '', '']);
   expect(isGame(['account', 'how'])).toBe(false);
 });

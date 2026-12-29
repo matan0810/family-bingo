@@ -10,6 +10,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ### Changed
 
+- At home, my passport (🧳) and the settings (⚙️) are two buttons, each with a window of its own, in place of
+  "My account".
 - The first visit opens faster on a slow connection: the settings, the account and the other language are
   downloaded after the first screen, and so is the typeface. They are kept for use with no reception.
 

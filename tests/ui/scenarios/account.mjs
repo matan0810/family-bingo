@@ -8,7 +8,7 @@ const sums = (p) => p.locator('#passport dd').allTextContents();
 
 console.log('— the account');
 await scenario(async () => {
-  const p = await open('play', { path: 'account', past: true });
+  const p = await open('play', { path: 'passport', past: true });
   const mine = HISTORY.map((past) => past.results.find((r) => r.p === ME)).filter(Boolean);
   const marks = marksFor(SIZE)[ME].length + mine.reduce((n, r) => n + r.n, 0);
   const wins = mine.filter((r) => r.place === 1).length;
@@ -31,6 +31,9 @@ await scenario(async () => {
   const year = String(new Date(HISTORY[0].at * 1000).getFullYear());
   const ring = await p.locator('.stamps li:first-child text').allTextContents();
   check('…and its day round it', ring.join('').includes(year), ring.join(''));
+  await p.click('#passportDlg .dlg-head .x');
+  await p.click('#account');
+  check('the settings are apart from it', !(await p.locator('#accountDlg #passport').count()));
   await p.click('[data-go="account/how"]');
   check('how to play opens from here', await isOpen(p, 'howDlg'));
   await p.click('#howDlg .dlg-head .x');
@@ -43,21 +46,21 @@ await scenario(async () => {
   const winner = P.find((x) => P.every((y) => count(x) >= count(y)));
   const g = await game({ status: 'play' });
   await as(g.owner, 'POST', `/groups/${g.id}/phase`, { from: 'play', to: 'ended' });
-  const p = await visit({ who: g.who[winner], group: g, path: 'account' });
+  const p = await visit({ who: g.who[winner], group: g, path: 'passport' });
   const stamp = () => p.getAttribute('.stamps li', 'data-place');
   check('a trip not uncovered yet does not tell', (await stamp()) === '', await stamp());
   check('…nor in the wins', (await sums(p))[2] === '0', await sums(p));
-  await p.click('#accountDlg .x');
+  await p.click('#passportDlg .x');
   await p.click('.game button');
   await p.click('[data-act="skip"]');
   await p.click('#home');
-  await p.click('#account');
+  await p.click('#myPassport');
   check('…and once uncovered it does', (await stamp()) === '1', await stamp());
   check('a win has a stamp of its own', (await p.locator('.stamps .won').count()) === 1);
   await done(p);
 });
 await scenario(async () => {
-  const p = await open('ended', { path: 'account', past: LONG_HISTORY });
+  const p = await open('ended', { path: 'passport', past: LONG_HISTORY });
   const stamps = p.locator('.stamps li');
   const inks = () => stamps.evaluateAll((all) => all.map((li) => getComputedStyle(li).color));
   const first = await inks();

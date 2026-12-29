@@ -1,14 +1,10 @@
-/* my trips, and a stamp for each that ended; loaded with the account */
+/* my trips, and a stamp for each that ended; loaded with its window */
 .passport {
   margin: 4px 0 14px;
   padding: 14px 16px;
   border-radius: 22px;
   background: linear-gradient(135deg, #ffd166, #ff9f6b);
   color: #1c1836;
-}
-.passport h3 {
-  margin: 0;
-  font: 400 21px var(--display);
 }
 .passport p {
   margin: 8px 0 0;

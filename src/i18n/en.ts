@@ -462,7 +462,7 @@ export const en: Strings = {
     createWhat: 'A trip, a holiday or a family dinner',
     createIt: 'Open the game',
     title: "The game's name",
-    account: 'My account',
+    account: 'Settings',
 
     invite: 'Invite the family',
     inviteNote: 'Whoever gets the link picks a nickname and is in.',

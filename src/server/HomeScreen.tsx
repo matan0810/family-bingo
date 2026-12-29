@@ -12,6 +12,8 @@ import { NoGroups } from './NoGroups';
 
 const account = again(() => import('./AccountDialog'), 'AccountDialog');
 const AccountDialog = lateDialog(async () => (await account()).AccountDialog);
+const passport = again(() => import('./PassportDialog'), 'PassportDialog');
+const PassportDialog = lateDialog(async () => (await passport()).PassportDialog);
 
 /** My games, and opening a new one. */
 export function HomeScreen() {
@@ -61,7 +63,8 @@ export function HomeScreen() {
         </>
       )}
       {groups?.length === 0 && <NoGroups />}
-      <AccountDialog open={screen === 'account' && over !== 'how'} groups={groups ?? []} />
+      <AccountDialog open={screen === 'account' && over !== 'how'} />
+      <PassportDialog open={screen === 'passport'} groups={groups ?? []} />
     </>
   );
 }

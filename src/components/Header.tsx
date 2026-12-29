@@ -1,6 +1,6 @@
 import { useI18n } from '../i18n/context';
 import { close, open } from '../router/route';
-import { AccountButton } from '../server/AccountButton';
+import { HomeCorner } from '../server/HomeCorner';
 import { emojiOf, titleOf, who } from '../store/select';
 import { useGame } from '../store/store';
 
@@ -10,7 +10,7 @@ interface Props {
   making: boolean;
 }
 
-/** At home, the site's name and my account; in a game, the way home, its name and its settings. */
+/** At home, the site's name, my passport and the settings; in a game, the way home, its name and its settings. */
 export function Header({ home, making }: Props) {
   const s = useGame();
   const { t } = useI18n();
@@ -27,7 +27,7 @@ export function Header({ home, making }: Props) {
           <img className="ball" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" />
           <span className="word">{t.brand}</span>
         </h1>
-        <AccountButton />
+        <HomeCorner />
       </header>
     );
   return (

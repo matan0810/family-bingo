@@ -27,6 +27,7 @@ export type Path =
   | `settings/${Page}`
   | 'settings/how'
   | 'new'
+  | 'passport'
   | 'account'
   | 'account/how'
   | 'account/emoji'

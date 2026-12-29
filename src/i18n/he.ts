@@ -483,7 +483,7 @@ export const he = {
     createWhat: 'טיול, חופשה או ארוחת שישי',
     createIt: 'פתיחת המשחק',
     title: 'שם המשחק',
-    account: 'החשבון שלי',
+    account: 'הגדרות',
 
     invite: 'הזמנה למשפחה',
     inviteNote: 'מי שמקבל את הקישור בוחר כינוי ונכנס.',

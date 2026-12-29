@@ -1,5 +1,4 @@
 import { LIMITS } from '../../shared/limits';
-import type { GroupSummary } from '../../shared/view';
 import { Dialog } from '../components/Dialog';
 import { EmojiForm } from '../components/EmojiForm';
 import { ActLine, ButtonLine, GoLine, PickLine } from '../components/Line';
@@ -12,27 +11,18 @@ import { useTheme } from '../theme/theme';
 import { install, useCanInstall } from '../ui/install';
 import { deleteAccount, signOut } from './account';
 import { saveFirstLook, useFirstLook } from './firstLook';
-import { Passport } from './Passport';
 import { PrivacyLink } from './PrivacyLink';
 import { ReportForm } from './ReportForm';
-import { useAccount } from './session';
 import { useMe } from './siteAdmin';
 
 /** Of the site's admin alone, so nobody else downloads it. */
 const admin = again(() => import('./admin/AdminPage'), 'AdminPage');
 const AdminPage = later(async () => (await admin()).AdminPage);
 
-/** What is mine in every game: my trips, the look, the language, the app, and the account. */
-export function AccountDialog({
-  open,
-  groups,
-}: {
-  open: boolean;
-  groups: readonly GroupSummary[];
-}) {
+/** What is mine in every game: the look, the language, the app, and the account. */
+export function AccountDialog({ open }: { open: boolean }) {
   const { t, language, setLanguage } = useI18n();
   const { choice, choose } = useTheme();
-  const account = useAccount();
   const canInstall = useCanInstall();
   const emoji = useFirstLook();
   const page = useRoute().parts[1];
@@ -86,14 +76,7 @@ export function AccountDialog({
       </Dialog>
     );
   return (
-    <Dialog
-      id="accountDlg"
-      className="sheet"
-      open={open}
-      onClose={close}
-      title={account?.name || t.group.account}
-    >
-      <Passport groups={groups} />
+    <Dialog id="accountDlg" className="sheet" open={open} onClose={close} title={t.group.account}>
       <div className="lines">
         <PickLine
           name="theme"
