@@ -8,6 +8,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-30
+
 ### Changed
 
 - The passport turns more smoothly: a page follows the finger, a tap on the page turns it (by the binding, back), and quick
