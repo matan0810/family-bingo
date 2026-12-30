@@ -15,6 +15,8 @@ export default tseslint.config(
     languageOptions: {
       globals: globals.browser,
     },
+    // The site asks in a window of its own (CLAUDE.md, section 5).
+    rules: { 'no-alert': 'error' },
   },
   {
     files: ['scripts/**', 'tests/**', 'worker/test/**', '*.config.*'],

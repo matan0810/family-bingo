@@ -21,6 +21,9 @@ This file is binding. Follow it on every task, in every session.
   and numbers in `DESIGN.md`, what is stored and which hosts are used in `SECURITY.md`. Never
   copy one into another. Shared values in code (a constant, a shape, a colour) are defined once
   and imported.
+- **An exemption is written down** (the owner, 2026-12-25). A project that does not follow a rule of
+  this standard says so in section 13, under "Exemptions from the standard": the rule, why, who
+  decided and when. A rule neither followed nor listed there is a gap to close, not a choice.
 - Keep it simple. A new feature earns a control only if it cannot be a default.
 - **No cost unless the owner agrees.** No paid service or API without the owner's yes.
 - `master` is production. **Nothing reaches `master` until the owner says to release**
@@ -93,6 +96,8 @@ If `master` has commits that `dev` lacks, stop and tell the owner.
    - Any UI change is checked in a real browser: `npm run build && npm run e2e` (extend the
      smoke test for new screens and flows), and screenshots are looked at: desktop 1280×800
      and a 390px phone, every language, no page errors, no sideways scroll.
+   - The smallest phones too, 320px and 360px wide (the owner, 2026-12-26): no sideways scroll, and in the
+     bar nothing is cut and nothing covers anything else. The browser test checks it.
    - Speed is measured, not assumed: a change made for speed, or one that may cost it, is
      measured before and after on a slow connection. An "optimisation" that splits files can
      easily make the first screen slower.
@@ -148,12 +153,44 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - Accessible by default: real `<button>`s and `<a>`s, a visible label or an `aria-label`,
   every screen has its own address. The browser test runs axe-core on every screen, in both
   themes; a new screen is added to its list (`tests/e2e/steps/screens.mjs`).
+- **What can be pressed looks it and answers** (the owner, 2026-12-25): with a mouse and with a
+  finger alike, at once, and quietly. One way of showing it across the whole site, light movement
+  where it fits the site and none for those who ask their device for less, and nothing that can be done or
+  learned only with a mouse. How it looks in this project is in `DESIGN.md`, section 2.
+- **Warnings before trouble, in every site with a server** (the owner, 2026-12-26): once a day a workflow
+  looks for new failures and for how close the site is to what is free, and opens one issue for what was
+  not told before; with nothing new it is silent. An alert holds fixed words and numbers only: the
+  repository is public. The code is `.github/workflows/daily.yml`; the lines are in `SERVER.md`, part 1.
+- **A picture that answers a drag is not dragged away** (the owner, 2026-12-25), and only such a one:
+  something the visitor turns, swipes, moves or draws on. The browser's own drag of a picture or a
+  link carries out a ghost of it instead, so both the picture and any link around it get
+  `draggable={false}`, and a browser test drags it, also while it is still moving. Every other picture and
+  link keeps the browser's own ways: saving, copying, dragging to another tab.
 - A screen that fails says so and offers a way back (`ErrorBoundary`), never a blank page.
 - No new runtime dependency without a reason in the commit body.
-- **A first-visit guide is optional,** built only when the owner wants one. Where there is
-  one: a few steps, only what a new user would not find alone, each pointing at the real
+- **About, in every project** (the owner, 2026-12-25; `src/pages/About.tsx`, `#/about`): what the
+  site is in one sentence, its version, privacy, and credit to whoever's pictures, sounds or data it
+  uses. No list of what is new and no contact row. It opens to anyone, signed in or
+  not. It speaks for the owner, so its words are approved before they ship (section 2).
+- **How to play, or how to use: a decision to take in every project** (the owner, 2026-12-25). Ask
+  once the main screens stand, with a recommendation: a page of its own, or nothing. A page is worth
+  it when there are rules, stages or words a new person cannot learn from the screens. Then it is
+  `#/how-to-play` (or `#/how-to-use`): up to five short steps, each leading to its screen, then the rules, then
+  questions that open on a tap; every fact in it checked against the code, and linked from the menu,
+  just above the settings. Record the answer, a "no" too, in `DESIGN.md`, section 3.
+- **A first-visit guide is optional,** a separate thing from that page: it points at the controls
+  themselves, and is built only when the owner wants one. Where there is one: a few steps, only what a new user would not find alone, each pointing at the real
   control; skippable, shown once, reopened from the settings, with its own address. A big
   feature that is not obvious gets a step when it ships; small ones never do.
+- **The site asks in its own window** (the owner, 2026-12-26), never in the browser's `alert`, `confirm`
+  or `prompt` (the linter refuses them): the question, a button that says what it does and not "OK", and
+  _Cancel_, which has the focus. What cannot be undone is red, and what deletes other people's things
+  waits for a typed word. The working example is `src/ui/AskProvider.tsx` in
+  `matan0810/douze`.
+- **What is personal is under the person's circle** (the owner, 2026-12-26), in one order in every site
+  with sign-in: how to play or use, the settings, about, the admin's page for an admin, and
+  signing out, last and apart. The language is not there but in the settings, each by its own name (the
+  owner, 2026-12-27). The working example is `src/layout/AccountMenu.tsx` in `matan0810/douze`.
 - **Taking the data home, in every project that keeps people's data** (the owner, 2026-12-25): a
   visible "Download the data" offers two files, a spreadsheet (`.xlsx`: a table on each sheet, headings
   that stay in sight, right to left in Hebrew) and JSON (the same data, for a backup or another
@@ -188,7 +225,7 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - **Sign-in is one method on every site** (the owner, 2026-12-20): Google through the site's
   own Worker, as `SERVER.md`, part 2, "Sign-in" sets out: the code flow with PKCE, a one-time
   code home (never a token in an address), every hash keyed by the Worker's pepper, no name or
-  email kept, deletion on time and on request, a privacy page. A site with no accounts has no
+  email kept, deletion on time and on request, a link to the shared privacy page (a large site has its own). A site with no accounts has no
   sign-in; none invents another.
 - **What is hidden has an end** (the owner, 2026-12-26). A record that is hidden and not deleted (a soft
   delete, such as someone removed from a group) keeps the time it was hidden (`removed_at`) in its own
@@ -207,32 +244,25 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - `SECURITY.md` keeps the threat model: each threat, its answer and the test that proves it,
   plus the known limits that were accepted.
 
-### Privacy guardrails
+### Privacy protocol
 
-The shared privacy policy (`matan0810.github.io/privacy.html`, covering all Mey Apps except Pastpaper and OnAir) already covers:
+You are NOT a privacy advisor. Never give legal opinions, never decide whether a change "needs to be mentioned" in the privacy policy, and never draft privacy policy wording or edit `privacy.html` on your own.
 
-- General server data: keyed Google ID hash, hashed session token, created/last-used timestamps, normal user-created app/game content, 1-day keyed-hash IP, 7-day IP-free request logs, deletion of unused accounts, 30-day Cloudflare backups.
-- Unused accounts: the standard is 8 years (the template's `SERVER.md`, "Sign-in"; the owner, 2026-12-26). The page's general part says 24 months, and changes only when Douze, Family bingo and Pantheon all keep 8.
-- The page's text comes from the owner and goes in word for word. A sentence that does not match the code is reported with the code's facts, not rewritten.
-- Local device storage: UI preferences (language, theme, mute), sign-in state, local drafts/stats, offline cache.
-- Non-signed-in apps: live game state in server memory only while active.
+The shared policy (`matan0810.github.io/privacy.html`) already covers general server data (keyed Google ID hash, hashed session token, created/last-used dates, normal user-created app content, ≤1-day hashed IP, ≤7-day IP-free logs, deletion of unused accounts within up to 8 years, automatic technical error reports kept ≤90 days with no link to an account, aggregate visit counts, 30-day Cloudflare backups) and local device storage (UI preferences, sign-in state, drafts, offline cache). Its text comes from the owner and goes in word for word; a sentence that does not match the code is reported with the code's facts, not rewritten.
 
-**Do NOT ask me or edit the privacy policy for:**
+**Unused accounts:** the standard is 8 years (`SERVER.md`, "Sign-in"; the owner, 2026-12-26). The page's general part says "within up to 8 years" (the owner, 2026-12-26).
 
-- New `localStorage`/`sessionStorage` UI preferences, drafts, or offline cache.
-- Aggregate counters with no user/IP link (e.g., total claps per player without storing who clapped).
-- New stats/views computed from data already collected and visible to the same group.
-- Normal non-sensitive user-created game/app fields (like trip icons/emojis).
-- Shortening retention or removing fields.
+**Ignore (do not flag):** new `localStorage`/`sessionStorage` UI preferences/drafts/cache, anonymous aggregate counters (no user/IP link), new views/stats over data already visible to the same group, normal non-sensitive user-created game fields, or shorter retention.
 
-**STOP and ask me before implementing any change that:**
+**Stop and surface a factual brief (no opinions/wording) before implementing or releasing any change that:**
 
-1. **Collects new personal data categories or extends retention:** e.g., storing raw email (like email reminders), phone, real name, profile photos/file uploads (EXIF/faces), push subscription tokens (Web Push), browser error reports with device/session details, raw IP, or extending stated retention periods (e.g., 1 year → 3 years).
-2. **Sends user data to or loads runtime assets from a new third-party service:** e.g., AI APIs (OpenAI/Gemini), Google Analytics, error trackers (Sentry), email/push providers, external fonts/CDNs, or changing hosting/DB providers.
-3. **Changes visibility or adds non-users:** e.g., exposing private/group data publicly (global leaderboard with names), adding an admin UI to inspect private group contents, or storing data about people who didn't sign up (by name or email without TTL).
-4. **Crosses legal thresholds:** adding tracking cookies/non-essential storage, monetization/ads/payments, sensitive data (health, precise location, financial, political/religious, biometric), targeting children under 13, or active EU marketing.
+1. Stores a new category of personal data (email, phone, real name, photos/uploads, push tokens, device/error reports, raw IP) or extends retention.
+2. Changes what is kept, anonymized, or deleted on account deletion, or changes links/placement of the privacy policy near sign-in or home footer.
+3. Sends user data to or loads runtime assets from a new third party (analytics, error tracker, AI API, email/push, external font/CDN, new host/DB).
+4. Changes visibility (private/group → public, admin inspection UI) or stores data about people who didn't sign up, beyond a nickname a group's manager adds (approved as the standard by the owner, 2026-12-26; a site's part of the page has to say so before it ships).
+5. Adds tracking cookies/storage, ads/payments, sensitive data, or features aimed at children under 13.
 
-If I approve a change that alters what's stored, how long it's kept, or who receives it, remind me to update the shared `privacy.html` (and check whether existing users need notice or opt-in, not just a date update).
+**Format when flagging:** list only facts from code — (a) exact data/fields touched, (b) retention/TTL, (c) who can see it, (d) what happens on account deletion, (e) open questions for privacy review.
 
 ## 7. What CI runs
 
@@ -242,7 +272,7 @@ production can never drift apart. A new check belongs there.
 
 | Job                                    | What it proves                                                                                                                                           |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Types, lint, format, audit, unit tests | `npm audit --omit=dev --audit-level=high`, `npm run check`, `npm run worker:build`                                                                       |
+| Types, lint, format, audit, unit tests | `npm audit --omit=dev --audit-level=high`, `npm run check`, `npm run worker:build`, `npm run worker:test`                                                |
 | Browser smoke test                     | `npm run size`: the first download stays within its budget; `npm run e2e`: every screen on desktop and phone, every language, both themes, accessibility |
 
 ## 8. Versions
@@ -345,7 +375,7 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 - **The home page** of the owner's sites (`matan0810.github.io`) shows `icons/icon-192.png` from
   this site: the file keeps its address.
 
-### Exceptions
+### Exemptions from the standard
 
 What the template asks for and this project leaves out, approved by the owner. Not to be raised again,
 nor built, unless the owner asks:
@@ -357,6 +387,10 @@ nor built, unless the owner asks:
   plain link only. The link keeps the page's full address, for a new tab and for Google's review, and the
   window reads the shared page itself, so its text stays in one place (`src/privacy/`).
 - **No line in the settings about unused accounts** (the owner, 2026-12-30): the privacy page says it.
+- **No daily counts of use** (`SERVER.md`, "Errors and use"; the owner, 2026-12-30): the site sends none. The server's
+  part (`worker/src/uses.ts`) stays until the owner decides.
+- **What is personal is behind ⚙️ and 🧳 on the home screen** (the owner, 2026-12-29), not under a circle of the
+  person's. The order within is the standard's.
 
 ### The app's code (`src/`)
 
