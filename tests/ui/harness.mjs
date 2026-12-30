@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 import { chromium, devices } from 'playwright';
-import { NEW_ITEMS, ROLE } from '../fixtures.mjs';
+import { NEW_ITEMS, PRIVACY, ROLE } from '../fixtures.mjs';
 import { HOMEPAGE } from '../source.mjs';
 
 const CHROMIUM = ['/opt/pw-browsers/chromium', process.env.CHROMIUM_PATH].find(
@@ -32,6 +32,9 @@ export async function serve(dir, change = (text) => text) {
   if (!existsSync(join(root, 'index.html'))) throw new Error(`${dir}/ is not built`);
   const server = createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
+    // The owner's sites share it: beside this one, not in it.
+    if (pathname === '/privacy.html')
+      return res.writeHead(200, { 'content-type': 'text/html' }).end(PRIVACY.html);
     const file = join(root, normalize(pathname.slice(BASE.length) || 'index.html'));
     if (!pathname.startsWith(BASE) || !file.startsWith(root) || !existsSync(file))
       return res.writeHead(404).end();

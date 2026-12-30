@@ -14,8 +14,6 @@ interface Props {
   blank: (bound: 'start' | 'end') => ReactNode;
   /** The leather, seen round the pages. */
   leather: string;
-  /** Beside the arrows. */
-  children?: ReactNode;
 }
 /** A page: drawn once, and not again when leaves move or are still. */
 const Drawn = memo(function Drawn({
@@ -31,7 +29,7 @@ const Drawn = memo(function Drawn({
  * A book whose leaves turn under the finger, by a tap on the page and by the arrows: a page at a time
  * on a phone, two side by side where there is room.
  */
-export function Book({ pages, first, blank, leather, children }: Props) {
+export function Book({ pages, first, blank, leather }: Props) {
   const { t } = useI18n();
   const wide = useWide();
   const [place, setPlace] = useState(first);
@@ -118,7 +116,6 @@ export function Book({ pages, first, blank, leather, children }: Props) {
         ) : (
           <Turns at={heading} of={last + 1} go={go} />
         )}
-        {children}
       </div>
     </>
   );

@@ -1,0 +1,22 @@
+/* The shared privacy page, in a window of the site. */
+.written {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.written h3 {
+  margin: 22px 0 4px;
+  font-size: 17px;
+}
+.written :is(p, ul) {
+  margin: 0 0 10px;
+}
+.written ul {
+  padding-inline-start: 20px;
+}
+.written li {
+  margin-bottom: 8px;
+}
+.written a {
+  color: inherit;
+  overflow-wrap: anywhere;
+}

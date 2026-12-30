@@ -5,7 +5,7 @@ import type { Strings } from '../i18n/strings';
 import { replace, useRoute } from '../router/route';
 import { useJoining } from './invites';
 import { backOf, finishSignIn, type SignInError } from './signIn';
-import { PrivacyLink } from './PrivacyLink';
+import { PrivacyLink } from '../privacy/PrivacyLink';
 import { SignInButton } from './SignInButton';
 
 function why(error: string | null, { group }: Strings): string {

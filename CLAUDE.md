@@ -353,6 +353,10 @@ nor built, unless the owner asks:
 - **No switches that stop new groups or sign-in** on the admin's page (`SERVER.md`, "The admin's page", 6;
   the owner, 2026-12-27). It is a family's site, and opening games and joining are limited already
   (`shared/limits.ts`).
+- **The privacy page opens in a window of the site** (the owner, 2026-12-30), where `SERVER.md` asks for a
+  plain link only. The link keeps the page's full address, for a new tab and for Google's review, and the
+  window reads the shared page itself, so its text stays in one place (`src/privacy/`).
+- **No line in the settings about unused accounts** (the owner, 2026-12-30): the privacy page says it.
 
 ### The app's code (`src/`)
 

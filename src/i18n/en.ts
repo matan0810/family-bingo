@@ -518,6 +518,8 @@ export const en: Strings = {
   },
   offline: '📵 No reception',
   privacy: 'Privacy',
+  privacyTitle: 'Privacy policy',
+  privacyPage: 'Read it on its own page',
   group: {
     signIn: 'Sign in with Google',
     signInFailed: 'You were not signed in',
@@ -623,7 +625,6 @@ export const en: Strings = {
     deleteAccountAsk:
       'Delete your account?\nYour nickname leaves every game, and predictions by you and about you are deleted.\nA game with nobody else who has an account is deleted whole.\nIn the results of past games your place stays, without the nickname.\nBug reports you sent remain: they are not linked to your account and are deleted within 90 days.\nThis cannot be undone.',
     deleteAccountOwner: 'You own a game with others in it. Delete it first.',
-    idleNote: (years) => `An account not used for ${years} years is deleted.`,
     accountDeleted: '🗑️ The account was deleted',
 
     refused: {

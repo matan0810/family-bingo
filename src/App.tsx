@@ -6,7 +6,7 @@ import { NudgeBar } from './components/NudgeBar';
 import { SiteMessage } from './components/SiteMessage';
 import { Toast } from './components/Toast';
 import { useI18n } from './i18n/context';
-import { useRoute } from './router/route';
+import { usePrivacyOpen, useRoute } from './router/route';
 import { Screen } from './screens/Screen';
 import { EntryScreen } from './server/EntryScreen';
 import { entryStage } from './server/stage';
@@ -25,6 +25,9 @@ import { useGame } from './store/store';
 const settings = again(() => import('./sheets/SettingsSheet'), 'SettingsSheet');
 const SettingsSheet = lateDialog(async () => (await settings()).SettingsSheet);
 
+const privacyPage = again(() => import('./privacy/PrivacyDialog'), 'PrivacyDialog');
+const PrivacyDialog = lateDialog(async () => (await privacyPage()).PrivacyDialog);
+
 /** The screens with a title of their own, big, in place of the header. */
 const BARE = new Set<string>(['signin', 'signed', 'join']);
 
@@ -33,6 +36,7 @@ export function App() {
   const s = useGame();
   const { t } = useI18n();
   const { parts } = useRoute();
+  const privacy = usePrivacyOpen();
   const member = useView()?.me ?? '';
   const [screen] = parts;
   const how =
@@ -77,6 +81,7 @@ export function App() {
         </>
       )}
       <HowDialog open={how} />
+      <PrivacyDialog open={privacy} />
       <AskDialog />
       <Confetti />
     </>

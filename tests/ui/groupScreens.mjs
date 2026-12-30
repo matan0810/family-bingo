@@ -82,6 +82,13 @@ export const GROUP_SCREENS = [
   ['join-wrong', at({ path: 'join' })],
   ['home', at({ who: owner })],
   ['account', at({ who: owner, path: 'account' })],
+  [
+    'privacy',
+    at({ who: owner, path: 'account' }, async (p) => {
+      await p.click('#accountDlg a[href*="/privacy.html"]');
+      await p.waitForSelector('.written');
+    }),
+  ],
   ['account-emoji', at({ who: owner, path: 'account/emoji' })],
   ['account-report', at({ who: owner, path: 'account/report' })],
   ['account-admin-line', at({ who: siteAdmin, path: 'account' })],

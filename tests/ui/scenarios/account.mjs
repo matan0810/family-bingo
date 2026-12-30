@@ -79,6 +79,11 @@ await scenario(async () => {
   await p.click('#passportDlg .dlg-head .x');
   await p.click('#account');
   check('the settings are apart from it', !(await p.locator('#accountDlg #passport').count()));
+  await p.click('#accountDlg a[href*="/privacy.html"]');
+  await p.waitForSelector('.written');
+  await p.click('#privacyDlg .x');
+  await settled(p);
+  check('the privacy page closes back to here', await isOpen(p, 'accountDlg'));
   await p.click('[data-go="account/how"]');
   check('how to play opens from here', await isOpen(p, 'howDlg'));
   await p.click('#howDlg .dlg-head .x');

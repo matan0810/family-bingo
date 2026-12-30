@@ -130,3 +130,24 @@ export const NEWS = {
   he: 'מחר בערב האתר לא יעבוד במשך שעה, ואחר כך הכול חוזר כרגיל',
   en: 'Tomorrow evening the site will be down for an hour',
 };
+
+/** A privacy page built as the one the owner's sites share, in words of its own. */
+const privacyPart = (words, id) => `
+  <h1>${words[0]}</h1>
+  <p>${words[1]} <a href="#${id}">${words[2]}</a></p>
+  <h2>${words[3]}</h2>
+  <p>${words[1]} <a href="https://example.com/policy" lang="en">Example</a></p>
+  <h2 id="${id}">${words[2]}</h2>
+  <ul>${`<li><strong>${words[3]}:</strong> ${words[1]}</li>`.repeat(30)}</ul>
+  <p><a href="mailto:someone@example.com" dir="ltr">someone@example.com</a></p>`;
+const PRIVACY_WORDS = {
+  he: ['כותרת', 'פסקה לדוגמה.', 'החלק של המשחק', 'מה נשמר'],
+  en: ['Heading', 'A sample paragraph.', 'The part of the game', 'What is kept'],
+};
+export const PRIVACY = {
+  words: PRIVACY_WORDS,
+  html: `<!doctype html><html lang="he" dir="rtl"><body><main>
+  <p><a href="/">Sites</a></p>${privacyPart(PRIVACY_WORDS.he, 'bingo')}
+  <div class="language" lang="en" dir="ltr">${privacyPart(PRIVACY_WORDS.en, 'bingo-en')}</div>
+  </main></body></html>`,
+};

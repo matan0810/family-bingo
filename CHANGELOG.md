@@ -8,6 +8,15 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Changed
+
+- The privacy page opens in a window over the screen, in the site's own look, and no longer leaves the site.
+- The button that designs my passport is at the top, beside the ✕; under the book are only the arrows.
+
+### Removed
+
+- The line about unused accounts at the end of the settings: the privacy page says it.
+
 ## [0.12.1] - 2026-12-30
 
 ### Changed

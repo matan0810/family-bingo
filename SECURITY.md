@@ -86,6 +86,10 @@ React renders every value as text; there is no `dangerouslySetInnerHTML` and no 
 Everything read from the server, the address or the device is parsed and checked
 (`src/server/read.ts`), never cast.
 
+The privacy page the owner's sites share is on the site's own origin, and is read from there when it is opened. It is parsed
+into a document of its own, where nothing runs, and drawn again from its words and a closed list of elements
+(`src/privacy/Written.tsx`), never as HTML.
+
 ## Threats and what answers them
 
 | Threat                      | Answer                                                                                                                                                                              | Checked by                                                              |

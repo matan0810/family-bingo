@@ -1,4 +1,3 @@
-import { LIMITS } from '../../shared/limits';
 import { ActLine, ButtonLine, GoLine, PickLine } from '../components/Line';
 import { useI18n } from '../i18n/context';
 import { LANGUAGE_NAMES, LANGUAGES } from '../i18n/strings';
@@ -6,7 +5,7 @@ import { useTheme } from '../theme/theme';
 import { install, useCanInstall } from '../ui/install';
 import { deleteAccount, signOut } from './account';
 import { useFirstLook } from './firstLook';
-import { PrivacyLink } from './PrivacyLink';
+import { PrivacyLink } from '../privacy/PrivacyLink';
 
 /** The look, the language, the app, and the account. */
 export function AccountMenu({ admin }: { admin: boolean }) {
@@ -78,7 +77,6 @@ export function AccountMenu({ admin }: { admin: boolean }) {
           v{__APP_VERSION__}
         </span>
       </div>
-      <p className="foot">{t.group.idleNote(LIMITS.idleYears)}</p>
     </>
   );
 }

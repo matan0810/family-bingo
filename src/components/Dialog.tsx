@@ -12,12 +12,14 @@ interface Props {
   onBack?: (() => void) | undefined;
   /** No ✕: its own buttons close it. */
   plain?: boolean;
+  /** A button of its own, beside the ✕. */
+  tool?: ReactNode;
   children: ReactNode;
 }
 
 /** A dialog with its title and ✕ always in sight. It closes only when its owner says so. */
 export function Dialog(props: Props) {
-  const { id, title, open, onClose, onBack, plain, className, children } = props;
+  const { id, title, open, onClose, onBack, plain, tool, className, children } = props;
   const { t } = useI18n();
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -58,6 +60,7 @@ export function Dialog(props: Props) {
               <button type="button" className="ghost back" aria-label={t.back} onClick={onBack} />
             )}
             <h2 id={titleId}>{title}</h2>
+            {tool}
             {!plain && (
               <button type="button" className="ghost x" aria-label={t.close} onClick={onClose}>
                 ✕

@@ -1,6 +1,6 @@
 // Signing in with Google, opening a group, and joining one by its invite: the whole way, on the
 // real Worker.
-import { NEW_PLAYER, PLAYERS, TITLE, UNKNOWN } from '../../fixtures.mjs';
+import { NEW_PLAYER, PLAYERS, PRIVACY, TITLE, UNKNOWN } from '../../fixtures.mjs';
 import { check, done, isOpen, scenario, settled } from '../harness.mjs';
 import { as, checkStage, db, group, inviteTo, SITE, visit } from '../server.mjs';
 
@@ -19,6 +19,31 @@ const signIn = async (p, name) => {
 };
 
 console.log('— signing in, groups, the invite');
+await scenario(async () => {
+  const p = await visit();
+  const shown = () => p.textContent('.written');
+  const [title, , part, kept] = PRIVACY.words.he;
+  await p.route('**/privacy.html', (route) => route.abort());
+  await p.click('a[href*="/privacy.html"]');
+  await p.waitForSelector('#privacyDlg [data-act="again"]');
+  check('unread, it is a link', await p.isVisible('#privacyDlg a[href*="/privacy.html"]'));
+  await p.unroute('**/privacy.html');
+  await p.click('#privacyDlg [data-act="again"]');
+  await p.waitForSelector('#privacyDlg .written');
+  check(
+    'the privacy page opens over the screen, in this language alone',
+    (await shown()).includes(kept) && !(await shown()).includes(PRIVACY.words.en[3]),
+  );
+  check('…without its title twice', !(await shown()).includes(title));
+  const top = () => p.evaluate(() => document.querySelector('#privacyDlg .dlg').scrollTop);
+  await p.click(`.written a:has-text("${part}")`);
+  check('…a link within it goes to its part', (await top()) > 0, await top());
+  check('…and stays here', p.url().endsWith('#/privacy'), p.url());
+  await p.goBack();
+  await settled(p);
+  check('…and the back button closes it', !(await isOpen(p, 'privacyDlg')));
+  await done(p);
+});
 await scenario(async () => {
   const p = await visit();
   await checkStage('a new visitor is asked to sign in', p, 'signin');

@@ -11,7 +11,7 @@ import { parseInvite, saveJoining, useJoining, type Invite } from './invites';
 import { NameChoice } from './NameChoice';
 import { refusalText } from './refused';
 import { useAccount } from './session';
-import { PrivacyLink } from './PrivacyLink';
+import { PrivacyLink } from '../privacy/PrivacyLink';
 import { SignInButton } from './SignInButton';
 
 /** An invite, off the address at once: it would stay in the history, and be copied with it. */

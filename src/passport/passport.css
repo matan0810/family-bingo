@@ -26,6 +26,13 @@
 .whole .dlg-head {
   padding-top: calc(14px + env(safe-area-inset-top, 0px));
 }
+.whole .dlg-head .styled {
+  width: auto;
+  padding: 0 16px;
+  border-radius: 99px;
+  box-shadow: none;
+  font-size: 15px;
+}
 .whole > .dlg {
   display: flex;
   flex: 1;
@@ -484,14 +491,10 @@
   background: linear-gradient(135deg, #ff5470, #ff9f43);
   color: #1c1836;
 }
-/* chosen beside what leads on */
-.under .styled {
-  box-shadow: none;
-}
 .turns {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 26px;
 }
 .turns button {
   width: 48px;

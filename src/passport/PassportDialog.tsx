@@ -56,6 +56,19 @@ export function PassportDialog({ open, groups }: Props) {
       open={open}
       onClose={close}
       onBack={designing ? () => back('passport') : undefined}
+      tool={
+        design &&
+        !designing && (
+          <button
+            type="button"
+            className="styled"
+            data-go="passport/design"
+            onClick={() => openPath('passport/design')}
+          >
+            🎨 {t.passport.design.open}
+          </button>
+        )
+      }
       title={designing ? t.passport.design.title : t.passport.title}
     >
       {!design ? (
@@ -76,16 +89,7 @@ export function PassportDialog({ open, groups }: Props) {
               <StampsPage stamps={stamps} along={(k + 1) / sheets.length} bound={bound} {...look} />
             )),
           ]}
-        >
-          <button
-            type="button"
-            className="styled"
-            data-go="passport/design"
-            onClick={() => openPath('passport/design')}
-          >
-            🎨 {t.passport.design.open}
-          </button>
-        </Book>
+        />
       )}
     </Dialog>
   );

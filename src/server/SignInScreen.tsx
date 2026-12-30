@@ -1,7 +1,7 @@
 import { useI18n } from '../i18n/context';
 import { open } from '../router/route';
 import { LiveCard } from './LiveCard';
-import { PrivacyLink } from './PrivacyLink';
+import { PrivacyLink } from '../privacy/PrivacyLink';
 import { SignInButton } from './SignInButton';
 
 /** The first thing a new visitor sees. */
