@@ -22,6 +22,22 @@ console.log('— signing in, groups, the invite');
 await scenario(async () => {
   const p = await visit();
   await checkStage('a new visitor is asked to sign in', p, 'signin');
+  const phone = p.viewportSize();
+  const over = [];
+  for (const [width, height] of [
+    [320, 568],
+    [375, 553],
+    [430, 740],
+    [844, 390],
+    [1024, 600],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await settled(p);
+    if (await p.evaluate(() => document.documentElement.scrollHeight > window.innerHeight))
+      over.push(`${width}x${height}`);
+  }
+  check('the first screen fits every window, with nothing to scroll', !over.length, over);
+  await p.setViewportSize(phone);
   const cell = (k) => p.locator('.live button').nth(k);
   const middle = () => p.evaluate(() => document.querySelectorAll('.live button')[4].offsetTop);
   const beckoning = await middle();

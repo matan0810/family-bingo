@@ -1,6 +1,8 @@
 /* welcome screen */
 .welcome {
+  /* what is in sight while the browser's bars are, so that nothing scrolls by a little */
   min-height: calc(100vh - 60px);
+  min-height: calc(100svh - 60px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -67,7 +69,7 @@
 }
 /* the same card, to play with */
 .live {
-  --cell: clamp(62px, min(19vw, 10.5vh), 84px);
+  --cell: clamp(44px, min(19vw, (100svh - 370px) / 4.4), 84px);
   display: grid;
   justify-items: center;
 }
@@ -248,5 +250,59 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+/* a short window: the same, closer together */
+@media (max-height: 800px) and (max-width: 899px) {
+  main:has(.live) {
+    padding-bottom: 8px;
+  }
+  .welcome:has(.live) {
+    padding: 4px 0;
+  }
+  .live .mini {
+    margin-top: 12px;
+  }
+  .live ~ .wsub {
+    margin-bottom: 10px;
+  }
+  .live ~ .howto {
+    margin-top: 10px;
+  }
+}
+@media (max-height: 600px) and (max-width: 899px) {
+  .live .mini {
+    gap: 6px;
+    padding: 9px;
+  }
+  .live ~ .howto {
+    margin-top: 4px;
+  }
+}
+/* a phone on its side: the card beside the words */
+@media (max-height: 500px) and (min-width: 560px) and (max-width: 899px) {
+  .welcome:has(.live) {
+    display: grid;
+    grid-template: 1fr repeat(5, auto) 1fr / 1fr 1fr;
+    justify-items: center;
+    column-gap: 20px;
+  }
+  .welcome:has(.live)::before {
+    content: '';
+  }
+  .welcome:has(.live) > * {
+    grid-column: 1;
+  }
+  .welcome > .live {
+    --cell: clamp(44px, (100svh - 150px) / 3.3, 84px);
+
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+  }
+  .live ~ .wtitle {
+    font-size: 40px;
+  }
+  .live ~ .wsub {
+    font-size: 16px;
   }
 }

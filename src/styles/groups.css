@@ -278,6 +278,7 @@ h2.mine-title {
 /* under the header, which stays */
 header + main .welcome {
   min-height: calc(100vh - 170px);
+  min-height: calc(100svh - 170px);
 }
 .invited {
   margin-top: 18px;
