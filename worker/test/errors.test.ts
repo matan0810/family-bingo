@@ -15,7 +15,7 @@ const error = {
 };
 const send = (more: object = {}, from?: string) =>
   call('POST', '/errors', { body: { ...error, ...more }, from });
-const overview = async () => ({ token: await admin(), errors: await listErrors(env) });
+const overview = async () => ({ token: await admin(), errors: await listErrors(env.DB) });
 
 describe('errors from devices', () => {
   it('counts the same error in one row, with every browser it was met in', async () => {
@@ -75,7 +75,8 @@ describe('errors from devices', () => {
     await send();
     const { token, errors } = await overview();
     const path = `/admin/errors/${errors[0]?.id}`;
-    expect((await call('DELETE', path, { token })).status).toBe(204);
+    expect((await call('DELETE', path, { token })).status).toBe(200);
+    expect((await overview()).errors).toEqual([]);
     expect((await call('DELETE', '/admin/errors/x', { token })).status).toBe(404);
     await send();
     expect(env.DB.raw.prepare('SELECT devices FROM errors').all()).toEqual([{ devices: 1 }]);

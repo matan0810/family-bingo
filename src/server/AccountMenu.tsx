@@ -7,7 +7,7 @@ import { deleteAccount, signOut } from './account';
 import { useFirstLook } from './firstLook';
 import { PrivacyLink } from '../privacy/PrivacyLink';
 
-/** The look, the language, the app, and the account. */
+/** How to play, the settings, about, and signing out: the order of every site of the owner's. */
 export function AccountMenu({ admin }: { admin: boolean }) {
   const { t, language, setLanguage } = useI18n();
   const { choice, choose } = useTheme();
@@ -16,6 +16,7 @@ export function AccountMenu({ admin }: { admin: boolean }) {
   return (
     <>
       <div className="lines">
+        <GoLine to="account/how" icon="❓" color="#ff4d6d" label={t.howPlain} />
         <PickLine
           name="theme"
           icon="🌗"
@@ -38,8 +39,6 @@ export function AccountMenu({ admin }: { admin: boolean }) {
           onChoose={setLanguage}
           options={LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l], lang: l }))}
         />
-      </div>
-      <div className="lines">
         <GoLine
           to="account/emoji"
           icon="🎨"
@@ -47,8 +46,6 @@ export function AccountMenu({ admin }: { admin: boolean }) {
           label={t.firstLook}
           value={emoji ?? t.firstLookNone}
         />
-        <GoLine to="account/how" icon="❓" color="#ff4d6d" label={t.howPlain} />
-        <GoLine to="account/report" icon="🐞" color="#f97316" label={t.pages.report} />
         {canInstall && (
           <ButtonLine
             name="install"
@@ -59,7 +56,13 @@ export function AccountMenu({ admin }: { admin: boolean }) {
             run={() => void install()}
           />
         )}
+      </div>
+      <div className="lines">
+        <GoLine to="account/report" icon="🐞" color="#f97316" label={t.pages.report} />
+        <GoLine to="about" icon="ℹ️" color="#38bdf8" label={t.about.title} />
         {admin && <GoLine to="account/admin" icon="🛡️" color="#94a3b8" label={t.admin.title} />}
+      </div>
+      <div className="lines">
         <ActLine
           name="logout"
           icon="🚪"
@@ -73,9 +76,6 @@ export function AccountMenu({ admin }: { admin: boolean }) {
         <button type="button" data-set="delete-account" onClick={() => void deleteAccount()}>
           {t.group.deleteAccount}
         </button>
-        <span id="version" dir="ltr">
-          v{__APP_VERSION__}
-        </span>
       </div>
     </>
   );

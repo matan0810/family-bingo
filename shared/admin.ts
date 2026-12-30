@@ -1,4 +1,5 @@
 import { bool, list, num, orNull, shape, str, type Read } from './check.ts';
+import { ADMIN_ERRORS_MAX, readAdminError, type AdminError } from './errorReport.ts';
 import { ID } from './ids.ts';
 import { ADMIN_REPORTS_MAX, readAdminReport, type AdminReport } from './reports.ts';
 import { readMessage, type SiteMessage } from './site.ts';
@@ -43,6 +44,7 @@ export const SITE_ACTIONS = [
   'message.clear',
   'person.delete',
   'report.done',
+  'error.done',
 ] as const;
 export type SiteAction = (typeof SITE_ACTIONS)[number];
 export const isSiteAction = (value: unknown): value is SiteAction =>
@@ -61,6 +63,8 @@ export interface AdminOverview {
   /** Newest first. */
   log: SiteLogEntry[];
   reports: AdminReport[];
+  /** On visitors' devices, the last met first. */
+  errors: AdminError[];
 }
 
 /** Someone the admin looked for by name (`POST /admin/people`): only what tells namesakes apart. */
@@ -124,6 +128,7 @@ const read = shape<AdminOverview>(
     ),
     log: readLog,
     reports: list(readAdminReport, { max: ADMIN_REPORTS_MAX }),
+    errors: list(readAdminError, { max: ADMIN_ERRORS_MAX }),
   },
   {},
   { open: true },

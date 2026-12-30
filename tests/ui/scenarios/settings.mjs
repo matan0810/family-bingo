@@ -46,11 +46,27 @@ await scenario(async () => {
   await checkStage('the back button leads home too', p, 'home');
   await p.click('#account');
   check(
-    'the account has the look, the language and the version',
+    'the account has the look and the language',
     (await isOpen(p, 'accountDlg')) &&
       (await p.isVisible('[data-pick="theme"]')) &&
-      (await p.textContent('#version')) === `v${VERSION}`,
+      (await p.isVisible('[data-pick="language"]')),
   );
+  const lines = p.locator('#accountDlg .ln');
+  check(
+    '…how to play first, and signing out last',
+    (await lines.first().getAttribute('data-go')) === 'account/how' &&
+      (await lines.last().getAttribute('data-set')) === 'logout',
+  );
+  await p.click('[data-go="about"]');
+  check('about tells the version', (await p.textContent('#version')) === `v${VERSION}`);
+  await p.click('#aboutDlg a[href*="/privacy.html"]');
+  await p.waitForSelector('.written');
+  await p.click('#privacyDlg .x');
+  await settled(p);
+  check('…and the privacy page closes back to it', await isOpen(p, 'aboutDlg'));
+  await p.click('#aboutDlg .x');
+  await settled(p);
+  check('…and it, back to the settings', await isOpen(p, 'accountDlg'));
   await done(p);
 });
 // one menu: a line for each thing, and only what the role may set

@@ -37,7 +37,9 @@ export type Path =
   | 'account/admin'
   | 'account/report'
   | 'join'
-  | 'privacy';
+  | (typeof ANYWHERE)[number];
+/** Read over any screen, which stays as it was under them. */
+const ANYWHERE = ['about', 'privacy'] as const;
 const addressOf = (path: Path) => `#/${path}`;
 /** What the address on screen was opened over, the last one last; kept with the history's entry. */
 const beneath = (): string[] => {
@@ -48,10 +50,9 @@ const beneath = (): string[] => {
 const screenOf = (hash: string) => readRoute(hash).parts[0];
 
 const shown = createValue(window.location.hash);
-/** Read over any screen, which stays as it was under it. */
-const PRIVACY = addressOf('privacy');
+const anywhere = (hash: string) => ANYWHERE.find((path) => hash === addressOf(path)) ?? null;
 // Opened by its address, or after a refresh, it is over the first screen.
-if (shown.get() === PRIVACY) window.history.replaceState(null, '');
+if (anywhere(shown.get())) window.history.replaceState(null, '');
 /** Going back: until the browser has, nothing else may be opened. */
 let leaving = false;
 let afterLeaving: Path | null = null;
@@ -129,6 +130,10 @@ export function backFromHere(path: Menu) {
 /** The address of the screen, in the hash, because GitHub Pages serves one page. */
 export function useRoute(): Route {
   const hash = shown.useValue();
-  return useMemo(() => readRoute(hash === PRIVACY ? (beneath().at(-1) ?? '') : hash), [hash]);
+  return useMemo(
+    () => readRoute([...beneath(), hash].findLast((one) => !anywhere(one)) ?? ''),
+    [hash],
+  );
 }
-export const usePrivacyOpen = () => shown.useValue() === PRIVACY;
+/** What is read over it, if anything. */
+export const useAnywhere = () => anywhere(shown.useValue());

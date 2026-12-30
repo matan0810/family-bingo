@@ -28,6 +28,8 @@ export const SAVED = {
   passport: saved('passport'),
   /** An invite that was opened here and not answered yet. */
   joining: saved('joining'),
+  /** The errors this device told of, of this version. */
+  errorsSent: saved('errors-sent'),
   /** Predictions typed and not saved (sheets/drafts.ts): in the tab alone, by who wrote them. */
   draft: saved('draft'),
 };

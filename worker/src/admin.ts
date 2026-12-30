@@ -5,6 +5,7 @@ import { DAY_MS } from '../../shared/time';
 import { MONTH_DAYS } from '../../shared/usage';
 import { adminOf } from './admins';
 import type { Env } from './env';
+import { listErrors } from './errors';
 import { listFailures } from './failures';
 import { json, readBody } from './http';
 import { messageNow } from './message';
@@ -47,13 +48,14 @@ async function sizeOf(sql: Sql): Promise<number | null> {
 /** All of the page, which each change answers with too. */
 async function overview(env: Env): Promise<Response> {
   const sql = env.DB;
-  const [totals, message, bytes, failures, log, reports] = await Promise.all([
+  const [totals, message, bytes, failures, log, reports, errors] = await Promise.all([
     totalsOf(sql),
     messageNow(sql),
     sizeOf(sql),
     listFailures(sql),
     listSiteLog(sql),
     listReports(sql),
+    listErrors(sql),
   ]);
   const health = {
     version: env.VERSION ?? null,
@@ -61,7 +63,7 @@ async function overview(env: Env): Promise<Response> {
     bytes,
     failures,
   };
-  return json({ totals, message, health, log, reports } satisfies AdminOverview);
+  return json({ totals, message, health, log, reports, errors } satisfies AdminOverview);
 }
 
 /** GET /admin: what the admin's page shows. */
@@ -94,13 +96,26 @@ export async function clearMessage(request: Request, env: Env): Promise<Response
   return overview(env);
 }
 
-/** DELETE /admin/reports/<id>: a problem that was handled. */
-export async function finishReport(request: Request, env: Env, id: string): Promise<Response> {
+/** Deletes one row the admin handled, and notes that it was, if it was there. */
+async function finish(
+  request: Request,
+  env: Env,
+  id: string,
+  [action, table]: ['report.done', 'reports'] | ['error.done', 'errors'],
+): Promise<Response> {
   await adminOf(request, env);
   const found = rowId(id);
   await env.DB.batch([
-    siteLog(env.DB, 'report.done', 'SELECT 1 FROM reports WHERE id = ?3', found),
-    env.DB.prepare('DELETE FROM reports WHERE id = ?1').bind(found),
+    siteLog(env.DB, action, `SELECT 1 FROM ${table} WHERE id = ?3`, found),
+    env.DB.prepare(`DELETE FROM ${table} WHERE id = ?1`).bind(found),
   ]);
   return overview(env);
 }
+
+/** DELETE /admin/reports/<id>: a problem that was handled. */
+export const finishReport = (request: Request, env: Env, id: string) =>
+  finish(request, env, id, ['report.done', 'reports']);
+
+/** DELETE /admin/errors/<id>: an error that was handled; met again, it comes back. */
+export const finishError = (request: Request, env: Env, id: string) =>
+  finish(request, env, id, ['error.done', 'errors']);

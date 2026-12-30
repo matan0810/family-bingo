@@ -6,11 +6,10 @@ import {
   parseErrorReport,
   type AdminError,
 } from '../../shared/errorReport';
-import { adminOf } from './admins';
 import type { Env } from './env';
-import { HttpError, done, json, readJson } from './http';
+import { HttpError, json, readJson } from './http';
 import { address, capped, limited } from './rate';
-import { int, rowId, rows, text, type Row } from './sql';
+import { int, rows, text, type Row, type Sql } from './sql';
 
 /**
  * POST /errors: an error a visitor's device met. The same error in the same version is one
@@ -63,19 +62,12 @@ const errorOf = (row: Row): AdminError => ({
   lastAt: int(row, 'last_at'),
 });
 
-/** The errors, the last met first. No page shows them yet: the site does not send any. */
-export const listErrors = async (env: Env): Promise<AdminError[]> =>
+/** The errors, the last met first. */
+export const listErrors = async (sql: Sql): Promise<AdminError[]> =>
   (
     await rows(
-      env.DB.prepare('SELECT * FROM errors ORDER BY last_at DESC, id DESC LIMIT ?1').bind(
-        ADMIN_ERRORS_MAX,
-      ),
+      sql
+        .prepare('SELECT * FROM errors ORDER BY last_at DESC, id DESC LIMIT ?1')
+        .bind(ADMIN_ERRORS_MAX),
     )
   ).map(errorOf);
-
-/** DELETE /admin/errors/<id>: an error dealt with; met again, it comes back. */
-export async function deleteError(request: Request, env: Env, id: string): Promise<Response> {
-  await adminOf(request, env);
-  await env.DB.prepare('DELETE FROM errors WHERE id = ?1').bind(rowId(id)).run();
-  return done();
-}

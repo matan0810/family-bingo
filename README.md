@@ -53,6 +53,7 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 | `src/game/`                                             | How times and places are written                                                        |
 | `src/store/`                                            | The state, its selectors, what the players do                                           |
 | `src/server/`                                           | What keeps the game: the account, the groups, the talk with the server                  |
+| `src/about/`                                            | What the site is, its version and credits                                               |
 | `src/privacy/`                                          | The shared privacy page, read into a window of the site                                 |
 | `src/passport/`                                         | The passport and its stamps: how they are drawn and designed                            |
 | `src/load/`                                             | What is downloaded after the first screen, and asked for again if it did not come       |

@@ -6,6 +6,7 @@ import { useI18n } from '../../i18n/context';
 import type { Me } from '../read';
 import { Refused } from '../Refused';
 import { fetchSite } from './actions';
+import { DeviceErrors } from './DeviceErrors';
 import { FindPerson } from './FindPerson';
 import { MessageForm } from './MessageForm';
 import { Reports } from './Reports';
@@ -50,6 +51,7 @@ function Site() {
           <Reports reports={site.reports} onChange={set} />
           <MessageForm now={site.message} onChange={set} />
           <SiteHealth health={site.health} />
+          <DeviceErrors errors={site.errors} onChange={set} />
           <SiteLog log={site.log} />
         </>
       )}

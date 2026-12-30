@@ -151,3 +151,17 @@ export const PRIVACY = {
   <div class="language" lang="en" dir="ltr">${privacyPart(PRIVACY_WORDS.en, 'bingo-en')}</div>
   </main></body></html>`,
 };
+
+/** An error of a visitor's device, as the admin reads it. */
+export const DEVICE_ERROR = {
+  id: 1,
+  version: '1.2.3',
+  message: "TypeError: Cannot read properties of undefined (reading 'title')",
+  file: 'PassportDialog-A1b2C3d4.js',
+  at: '12:3456',
+  screen: 'passport',
+  browsers: 'Chrome 140 · Android, Safari 18 · iOS',
+  crash: true,
+  devices: 2,
+  lastAt: Date.UTC(2026, 11, 27),
+};

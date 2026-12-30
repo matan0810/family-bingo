@@ -328,3 +328,23 @@ button.ghost.warn {
 [dir='ltr'] .fold[open] > summary::after {
   transform: rotate(90deg);
 }
+/* the rules of the game, under how to play */
+.rules {
+  margin: 0 0 14px;
+  padding-inline-start: 20px;
+}
+.rules li {
+  display: list-item;
+  margin-bottom: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+.questions {
+  margin-bottom: 14px;
+}
+.questions p {
+  margin: 0;
+}

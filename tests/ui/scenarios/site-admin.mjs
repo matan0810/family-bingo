@@ -181,6 +181,41 @@ await scenario(async () => {
   check('…or delete it, once handled', !row('SELECT 1 FROM reports'));
   await done(site);
 });
+// A screen that falls says so, and the admin learns of it, with nothing of who met it.
+await scenario(async () => {
+  const admin = await person('site-admin');
+  await makeAdmin(admin);
+  const p = await visit({ who: await person('someone') });
+  await p.evaluate(() => {
+    // Drawing the choice of a theme now throws.
+    const { map } = Array.prototype;
+    Array.prototype.map = function (...args) {
+      if (this.some((item) => item?.value === 'dark')) throw new TypeError('the test fell');
+      return map.apply(this, args);
+    };
+  });
+  const [sent] = await Promise.all([
+    p.waitForRequest(/\/errors$/),
+    p.waitForSelector('main.failed'),
+    p.click('#account'),
+  ]);
+  check('an error is sent with no account', !sent.headers().authorization, sent.headers());
+  await sent.response();
+  const kept = row('SELECT * FROM errors');
+  check(
+    '…as what fell, and the screen',
+    kept.message === 'TypeError: the test fell' && kept.screen === 'account' && kept.crash === 1,
+    kept,
+  );
+  p.errors.length = 0;
+  await done(p);
+  const site = await visit({ who: admin, path: 'account/admin' });
+  await site.waitForSelector('#errors li');
+  await site.click('[data-error]');
+  await site.waitForSelector('#errors', { state: 'detached' });
+  check('the admin reads it, and it goes once handled', !row('SELECT 1 FROM errors'));
+  await done(site);
+});
 // The network drops while the page's code is on its way.
 await scenario(async () => {
   const admin = await person('site-admin');

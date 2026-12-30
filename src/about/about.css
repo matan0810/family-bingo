@@ -1,0 +1,19 @@
+/* What the site is: a row for each fact. */
+.about-site {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 18px;
+  margin: 18px 0 8px;
+}
+.about-site dt {
+  color: var(--muted);
+}
+.about-site dd {
+  margin: 0;
+}
+.about-site dd[dir='ltr'] {
+  justify-self: start;
+}
+.about-site a {
+  color: inherit;
+}

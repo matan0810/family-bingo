@@ -12,6 +12,8 @@ type Method = 'GET' | 'POST' | 'DELETE';
 interface Options {
   body?: unknown;
   headers?: Record<string, string>;
+  /** Without saying who asks; the visitor may leave meanwhile, and it goes on. */
+  nameless?: boolean;
 }
 
 const isRefusal = (code: unknown): code is Refusal => typeof code === 'string' && code in REFUSALS;
@@ -20,9 +22,9 @@ const isRefusal = (code: unknown): code is Refusal => typeof code === 'string' &
 export async function call(
   method: Method,
   path: string,
-  { body, headers }: Options = {},
+  { body, headers, nameless = false }: Options = {},
 ): Promise<Answer> {
-  const token = readAccount()?.token;
+  const token = nameless ? undefined : readAccount()?.token;
   let answer: Response;
   try {
     answer = await fetch(`${__API_ORIGIN__}${path}`, {
@@ -33,6 +35,7 @@ export async function call(
         ...headers,
       },
       ...(body !== undefined && { body: JSON.stringify(body) }),
+      keepalive: nameless,
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
       signal: AbortSignal.timeout(15_000),

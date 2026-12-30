@@ -8,7 +8,15 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Added
+
+- About: what the site is, its version, privacy and credits, from the settings and from the first screen.
+- How to play has the rules, and questions that open on a tap.
+- An error on someone's device reaches the site's admin by itself, with nothing of whose it is.
+
 ### Changed
+
+- The settings begin with how to play, and signing out is last and apart.
 
 - The privacy page opens in a window over the screen, in the site's own look, and no longer leaves the site.
 - The button that designs my passport is at the top, beside the ✕; under the book are only the arrows.
@@ -16,6 +24,10 @@ Everything before 0.1.0 was published without a version; its history is in git.
 ### Removed
 
 - The line about unused accounts at the end of the settings: the privacy page says it.
+
+### Fixed
+
+- The rating list and the results no longer slide sideways on the smallest phones (320 pixels wide).
 
 ## [0.12.1] - 2026-12-30
 

@@ -108,6 +108,12 @@
   box-shadow: 0 0.16em 0 color-mix(in srgb, var(--hot) 48%, #000);
   rotate: -13deg;
 }
+/* no wider than the smallest phones */
+@media (max-width: 339px) {
+  .shout {
+    left: 0;
+  }
+}
 .podium .wtitle {
   margin: 28px 0 18px;
 }

@@ -49,6 +49,9 @@ export async function finishReport(id: number) {
   return changed('DELETE', `/admin/reports/${id}`);
 }
 
+/** An error that was handled goes; met again, it comes back. */
+export const finishError = (id: number) => changed('DELETE', `/admin/errors/${id}`);
+
 /** Undefined when there was no answer, and then it said why. */
 export async function findPeople(title: string, name: string): Promise<FoundPerson[] | undefined> {
   const answer = await callFor(readPeople, 'POST', '/admin/people', { body: { title, name } });

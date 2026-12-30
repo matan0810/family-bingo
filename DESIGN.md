@@ -49,11 +49,17 @@ The admin can move backwards with a confirmation each time: rate → entry, entr
 `#/` is the home screen: my games, or a welcome when there are none. Before signing in, its
 card is there to play with (`src/server/LiveCard.tsx`): one cell is marked, the middle one beckons, three in
 a line are a bingo, and then another card comes; nothing of it is kept or sent. Over it open `#/new` (a new
-game), `#/passport` (my trips; `#/passport/stamps` at the last stamp, `#/passport/design` for its look), `#/account` (the settings at home: the look, the language, installing, the account; over it `#/account/how`, `#/account/emoji`, `#/account/report` and `#/account/admin`) and `#/game`, the game last
+game), `#/passport` (my trips; `#/passport/stamps` at the last stamp, `#/passport/design` for its look), `#/account` (the settings at home: the look, the language, installing, the account; over it `#/account/how`, `#/account/emoji`, `#/account/report` and `#/account/admin`), and `#/game`, the game last
 entered. Over the game open `#/how` (how to play), `#/me` (my emoji and leaving) and `#/settings`, with a page for each thing under it (`PAGES`,
 `router/route.ts`) and `#/settings/how`. The
 phone's back button goes one step up; ✕ closes the whole window. A cell, an emoji or a wording is
 chosen in a dialog with no address.
+
+`#/about` and `#/privacy` open over any screen, which stays as it was under them (`ANYWHERE`, `router/route.ts`). After a
+refresh they are over the first screen.
+
+**How to play** is a window with the steps, the rules, and questions that open on a tap (the owner, 2026-12-30), and not a page of
+its own. The players' whole guide is `docs/guide.he.md`.
 
 There are also `#/join/<group>/<secret>` (an invite: kept on the device and at once replaced by
 `#/join`, so the secret stays out of the history and of the way to Google) and `#/signed-in`, where
@@ -67,7 +73,7 @@ coming back to the site or into reception; with none it lists them as last seen.
 ## 5. People and settings
 
 - **No names are in the code.** The title, the players and their roles are the group's (section 6). A game without a title shows the site's name.
-- **What is mine in every game** is in the settings at home (⚙️), as lines of one kind: the look, the language, how to play, installing, a default emoji, signing out, and small at the end the privacy page (the one the owner's sites share, read into a window over any screen, `src/privacy/`; where it does not come, a link to it), deleting the account (which takes a typed word) and the version. Beside them, behind 🧳, is **my passport**: a book of its own (below). It holds the games I am still in. A trip whose results were not uncovered on this device says only that. The look and the language are chosen among options that are all in sight, and an emoji, here and in a game, is kept by a save button. **The default emoji** is kept on the device and taken on opening or joining a game, unless the name had one already or someone else has it. **A trip's symbols** are up to three emojis out of a closed list (`game/symbols.ts`: scenes, and every country's flag, found by name; Windows, which draws none, gets a font of ours for them), chosen when opening the game, or in its settings by an admin. They stand on its stop on the road, in place of the phase's emoji, and on its stamp. A finished game keeps its own; changing them after the end changes that game's too. **What is a game's** is in its settings (⚙️), and what is mine in this game behind my emoji beside it. There is no admin mode and no admin panel on the page.
+- **What is mine in every game** is in the settings at home (⚙️), as lines of one kind: how to play, the look, the language, a default emoji, installing, then telling of a problem and about, then signing out apart, and small at the end the privacy page (the one the owner's sites share, read into a window over any screen, `src/privacy/`; where it does not come, a link to it), and deleting the account (which takes a typed word). **About** (`src/about/`) says what the site is, its version, privacy and credits, to anyone. Beside them, behind 🧳, is **my passport**: a book of its own (below). It holds the games I am still in. A trip whose results were not uncovered on this device says only that. The look and the language are chosen among options that are all in sight, and an emoji, here and in a game, is kept by a save button. **The default emoji** is kept on the device and taken on opening or joining a game, unless the name had one already or someone else has it. **A trip's symbols** are up to three emojis out of a closed list (`game/symbols.ts`: scenes, and every country's flag, found by name; Windows, which draws none, gets a font of ours for them), chosen when opening the game, or in its settings by an admin. They stand on its stop on the road, in place of the phase's emoji, and on its stamp. A finished game keeps its own; changing them after the end changes that game's too. **What is a game's** is in its settings (⚙️), and what is mine in this game behind my emoji beside it. There is no admin mode and no admin panel on the page.
 - **The passport** (the owner's choice, 2026-12-29) opens closed: a leather cover, which opens by a tap. A page follows
   the finger and falls back if let go early (`turning.ts`); a tap on it turns it, by the binding back; what is asked for while a page moves follows it. Then my page:
   my emoji as the photo, my name, trips that ended, marks (a game being played counts too), wins, since when and the last trip. Its heading says it is a game's passport.
@@ -168,14 +174,16 @@ line of the account that only the admin sees. To anybody else it gives their acc
 - **The server:** the versions of the site and of the server, when the server was deployed, how much of the
   free database is used, and its own failures of the last 90 days: which address, what kind and how often,
   never who met them. New ones are also told once a day in a GitHub issue, by how many alone.
+- **Errors on visitors' devices,** the last met first, each until it is marked as handled: what fell and where in the
+  site's files, the screen, the versions and the browsers, and on how many devices. Never whose.
 - **The log:** what the admin did here and when, newest first, for a year, folded: a message put up or taken
-  down, a person deleted, a problem handled. Never whom, nor which game: whoever asked to be deleted is not kept in it either.
+  down, a person deleted, a problem or an error handled. Never whom, nor which game: whoever asked to be deleted is not kept in it either.
 - **Deleting one person** for good at once, for a request that came by email, folded away. Both the game's
   name and the person's are typed in full; the answer is when each such game was opened and how many play
   it, never a list of games, nor what anyone wrote. Anyone but the owner of the game can be deleted, in any
   phase: playing, waiting, or put aside.
 
-It has no way to stop new games or signing in (`CLAUDE.md`, section 13, "Exceptions").
+It has no way to stop new games or signing in (`CLAUDE.md`, section 13, "Exemptions from the standard").
 
 **What is left of someone deleted for good,** in each of these ways: their place in past games and
 their lines in the group's log (until the log's own time is up), both without the name. Their name

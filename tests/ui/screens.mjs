@@ -137,12 +137,19 @@ async function look([name, show], device, colorScheme, locale) {
   await settled(p);
   const found = [...(await axe(p)), ...p.errors];
   if (!(await noOverflow(p))) found.push('wider than the screen');
-  check(where, !found.length, found);
   if (process.env.SHOTS)
     await p.screenshot({
       path: `${process.env.SHOTS}/${where.replaceAll(', ', '_')}.png`,
       fullPage: !(await p.locator('dialog[open]').count()),
     });
+  // The smallest phones too; the look is the same in each theme.
+  if (device === 'phone' && colorScheme === 'light')
+    for (const width of [360, 320]) {
+      await p.setViewportSize({ width, height: 640 });
+      await settled(p);
+      if (!(await noOverflow(p))) found.push(`wider than ${width}`);
+    }
+  check(where, !found.length, found);
   await p.context().close();
 }
 

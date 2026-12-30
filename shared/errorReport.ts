@@ -1,7 +1,7 @@
-import { bool, shape, str, type Read } from './check.ts';
+import { bool, num, shape, str, type Read } from './check.ts';
 
 /**
- * An error the site met on a visitor's device, as the Worker accepts it (the site sends none yet).
+ * An error the site met on a visitor's device: what the site sends and the Worker accepts.
  * Nothing about the visitor: no account, no address, no words of theirs.
  */
 export interface ErrorReport {
@@ -10,7 +10,7 @@ export interface ErrorReport {
   /** The site's own file it came from, and the line and column in it. */
   file: string;
   at: string;
-  /** The screen it met, by the first part of its address. */
+  /** The screen it met, as `errorScreen` (src/server/errorReport.ts) names it. */
   screen: string;
   version: string;
   /** The browser, its major version and the system: "Chrome 140 · Android". */
@@ -94,3 +94,16 @@ export function parseErrorReport(value: unknown): ErrorReport | undefined {
     return undefined;
   }
 }
+
+const whole = num({ min: 0, max: Number.MAX_SAFE_INTEGER, int: true });
+/** An error in the Worker's answer to the admin. */
+export const readAdminError: Read<AdminError> = shape<AdminError>(
+  {
+    ...fields,
+    id: whole,
+    browsers: str({ max: ERROR_BROWSERS_MAX + 60 }),
+    devices: whole,
+    lastAt: whole,
+  },
+  {},
+);

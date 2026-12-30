@@ -22,7 +22,12 @@ export function SignInScreen() {
           {t.howTitle}
         </button>
       </p>
-      <PrivacyLink />
+      <p className="foot">
+        <PrivacyLink />
+        <button type="button" data-go="about" onClick={() => open('about')}>
+          {t.about.title}
+        </button>
+      </p>
     </section>
   );
 }
