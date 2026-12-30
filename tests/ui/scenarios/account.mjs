@@ -5,14 +5,18 @@ import { ME, check, closeSheet, done, isOpen, scenario, settled, sheet } from '.
 import { as, checkStage, game, group, inviteTo, open, person, row, visit } from '../server.mjs';
 
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
-const sums = (p) => p.locator('#passport dl.sums dd').allTextContents();
+const SEEN = '.book[data-moving="false"] [data-seen="true"]';
+const sums = async (p) => {
+  await p.waitForSelector(`${SEEN} #passport`);
+  return p.locator('#passport dl.sums dd').allTextContents();
+};
 const at = (p) => p.getAttribute('#passportDlg .book', 'data-at');
 /** The stamps on the page in sight, once their typefaces came and they are drawn. */
 const stampsOf = async (p) => {
-  await p.waitForFunction(() => !document.querySelector('.book .leaf'));
+  await p.waitForSelector(SEEN);
   await p.waitForSelector('.stamps .stamp[data-ready="true"]');
   await p.waitForFunction(() => !document.querySelector('.stamps .stamp:not([data-ready="true"])'));
-  return p.locator('.slot .stamps li').evaluateAll((all) =>
+  return p.locator(`${SEEN} .stamps li`).evaluateAll((all) =>
     all.map((li) => ({
       place: Number(li.dataset.place),
       won: li.dataset.won === 'true',
@@ -37,9 +41,12 @@ await scenario(async () => {
   const mine = HISTORY.map((past) => past.results.find((r) => r.p === ME)).filter(Boolean);
   const marks = marksFor(SIZE)[ME].length + mine.reduce((n, r) => n + r.n, 0);
   const wins = mine.filter((r) => r.place === 1).length;
-  check('it is closed at first', (await at(p)) === '0' && !(await p.locator('#passport').count()));
-  await p.click('[data-act="cover"]');
-  await p.waitForSelector('#passport');
+  check(
+    'it is closed at first',
+    (await at(p)) === '0' && !(await p.locator(`${SEEN} #passport`).count()),
+  );
+  await p.click('#passportDlg .book');
+  await p.waitForSelector(`${SEEN} #passport`);
   check('a tap on the cover opens it', (await at(p)) === '1', await at(p));
   check(
     'my page: trips, marks and wins',
@@ -67,7 +74,7 @@ await scenario(async () => {
   check('…all of it told in words too', stamp.said.includes(HISTORY[0].title), stamp.said);
   check('there is no page after the last', await p.isDisabled('[data-act="after"]'));
   await p.keyboard.press('ArrowRight');
-  await p.waitForSelector('#passport');
+  await p.waitForSelector(`${SEEN} #passport`);
   check('the arrow keys turn it back', (await at(p)) === '1', await at(p));
   await p.click('#passportDlg .dlg-head .x');
   await p.click('#account');
@@ -116,13 +123,54 @@ await scenario(async () => {
   const [again] = await stampsOf(wide);
   check('a stamp is never moved to another place', again.said === last[0].said, again.said);
   await wide.click('[data-act="before"]');
-  await wide.waitForSelector('.slot #passport');
+  await wide.waitForSelector(`${SEEN} #passport`);
   check(
     'on a desktop two pages are side by side',
-    (await stampsOf(wide)).length === first.length && (await wide.locator('.slot').count()) === 2,
+    (await stampsOf(wide)).length === first.length && (await wide.locator(SEEN).count()) === 2,
   );
   await done(p);
   await done(wide);
+});
+await scenario(async () => {
+  const p = await open('ended', { path: 'passport', past: LONG_HISTORY });
+  const box = await p.locator('.book').boundingBox();
+  const y = box.y + box.height / 2;
+  const x = (part) => box.x + box.width * part;
+  const still = () => p.waitForSelector('.book[data-moving="false"]');
+  const drag = async (from, to, down = 0) => {
+    await p.mouse.move(x(from), y);
+    await p.mouse.down();
+    await p.mouse.move(x((from + to) / 2), y + down / 2, { steps: 4 });
+    await p.mouse.move(x(to), y + down, { steps: 4 });
+  };
+  await p.click('[data-act="open"]');
+  await p.click('[data-act="after"]');
+  await still();
+  check('taps while a page turns are not lost', (await at(p)) === '2', await at(p));
+  await p.mouse.click(x(0.9), y);
+  await still();
+  check('a tap by the binding turns back', (await at(p)) === '1', await at(p));
+  await p.mouse.click(x(0.3), y);
+  await still();
+  check('a tap on the page turns it', (await at(p)) === '2', await at(p));
+  await drag(0.9, 0.3, 60);
+  const turned = await p.evaluate(
+    () => getComputedStyle(document.querySelector('[data-leaf="1"]')).transform,
+  );
+  check('a page follows the finger, even aslant', turned.startsWith('matrix3d'), turned);
+  await p.mouse.up();
+  await still();
+  check('…and let go, it turns', (await at(p)) === '1', await at(p));
+  await drag(0.2, 0.32);
+  // Held a while: not a flick.
+  await p.waitForFunction(
+    (since) => performance.now() > since + 400,
+    await p.evaluate(() => performance.now()),
+  );
+  await p.mouse.up();
+  await still();
+  check('…but let go early, it falls back', (await at(p)) === '1', await at(p));
+  await done(p);
 });
 await scenario(async () => {
   const p = await open('play', { path: 'passport' });

@@ -8,6 +8,17 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Changed
+
+- The passport turns more smoothly: a page follows the finger, a tap on the page turns it (by the binding, back), and quick
+  taps are not lost.
+- The passport is written in the site's own typeface, lighter, with softer lines and shades.
+
+### Fixed
+
+- The sign-in screen fits the window, on small phones and with the browser's bars in sight too, and no longer scrolls by
+  a little. On a phone held sideways the card is beside the words.
+
 ## [0.12.0] - 2026-12-29
 
 ### Added
