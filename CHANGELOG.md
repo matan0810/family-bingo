@@ -8,6 +8,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-31
+
 ### Added
 
 - About: what the site is, its version, privacy and credits, from the settings and from the first screen.
