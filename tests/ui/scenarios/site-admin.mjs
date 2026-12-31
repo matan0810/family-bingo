@@ -1,8 +1,8 @@
 // UI checks: the site's admin: finding one person by name and deleting them for good, the site in
 // numbers, a message to everyone, and the server's health
 import { ITEMS, NEWS, PLAYERS as P, ROLE } from '../../fixtures.mjs';
-import { check, done, scenario, settled } from '../harness.mjs';
-import { game, makeAdmin, person, row, visit } from '../server.mjs';
+import { check, done, newPage, scenario, settled } from '../harness.mjs';
+import { SITE, game, makeAdmin, person, row, visit } from '../server.mjs';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const find = async (p, title, name) => {
@@ -180,6 +180,52 @@ await scenario(async () => {
   await site.waitForSelector('#reports', { state: 'detached' });
   check('…or delete it, once handled', !row('SELECT 1 FROM reports'));
   await done(site);
+});
+// A device is counted once a day, with nothing of whose it is, and the admin is not.
+await scenario(async () => {
+  const uses = () =>
+    Object.fromEntries(
+      ['visit', 'account'].map((event) => [
+        event,
+        row('SELECT devices FROM uses WHERE event = ?', event)?.devices ?? 0,
+      ]),
+    );
+  const before = uses();
+  const p = await newPage();
+  const sent = [];
+  p.on('request', (r) => r.url().endsWith('/uses') && r.method() === 'POST' && sent.push(r));
+  const counted = p.waitForResponse(/\/uses$/);
+  await p.goto(SITE);
+  await counted;
+  check('a visit is counted', same(uses(), { ...before, visit: before.visit + 1 }), uses());
+  check(
+    '…with no account',
+    sent.every((r) => !r.headers().authorization),
+  );
+  await p.reload();
+  await settled(p);
+  check('…once a day', sent.length === 1, sent.length);
+  await done(p);
+
+  const admin = await person('site-admin');
+  await makeAdmin(admin);
+  const now = uses();
+  const site = await visit({ who: admin, path: 'account/admin' });
+  await site.waitForSelector('[data-use]');
+  await settled(site);
+  check('the admin is not counted', same(uses(), now), uses());
+  const shown = await site.locator('[data-use="visit"] dd').first().textContent();
+  check('…and reads the sum', Number(shown) === now.visit, shown);
+  await done(site);
+
+  const q = await visit({ who: await person('someone') });
+  await settled(q);
+  check(
+    'someone signed in counts as both',
+    same(uses(), { visit: now.visit + 1, account: now.account + 1 }),
+    uses(),
+  );
+  await done(q);
 });
 // A screen that falls says so, and the admin learns of it, with nothing of who met it.
 await scenario(async () => {

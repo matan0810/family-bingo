@@ -53,6 +53,9 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
   addresses, long numbers or Hebrew (`cleanMessage`), the site's file and the line in it, the screen's name alone, the version, and the
   browser with its major version and system. No account, no address, no game. One row for each error of a version, with how
   many devices met it; a device tells of each once and of 20 at most. Deleted once handled, and in any case within 90 days.
+- **Of use:** for each day, how many devices opened the site and how many of them were signed in, for 400 days. A device
+  tells each once a day, before signing in too, with no session and nothing that says which device it is
+  (`src/server/reportUses.ts`). It is the one thing sent before a sign-in, but for an error.
 - **Of a problem someone told of:** up to 300 characters of their own words, the screen out of a closed list
   (home, or a game's phase; never which game), the version and the day. Nothing leads to who wrote it, so deleting an
   account leaves it. Deleted once handled, and in any case within 90 days. How many an account sent today is counted apart, by a

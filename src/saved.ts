@@ -30,6 +30,8 @@ export const SAVED = {
   joining: saved('joining'),
   /** The errors this device told of, of this version. */
   errorsSent: saved('errors-sent'),
+  /** What this device was counted for today (server/counted.ts). */
+  counted: saved('counted'),
   /** Predictions typed and not saved (sheets/drafts.ts): in the tab alone, by who wrote them. */
   draft: saved('draft'),
 };

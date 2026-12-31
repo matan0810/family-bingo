@@ -9,7 +9,7 @@ describe('counting use', () => {
   it('adds each device to the sums', async () => {
     expect((await send(['visit'])).status).toBe(201);
     await send(['visit', 'account'], '10.0.0.2');
-    expect(await listUses(env)).toEqual([
+    expect(await listUses(env.DB)).toEqual([
       { event: 'visit', week: 2, month: 2 },
       { event: 'account', week: 1, month: 1 },
     ]);
@@ -27,7 +27,7 @@ describe('counting use', () => {
     add(29, 1000);
     add(30, 10_000);
     add(0, 5, 'no-longer-counted');
-    expect(await listUses(env, now)).toEqual([{ event: 'visit', week: 11, month: 1111 }]);
+    expect(await listUses(env.DB, now)).toEqual([{ event: 'visit', week: 11, month: 1111 }]);
   });
 
   it('keeps nothing of who sent it', async () => {

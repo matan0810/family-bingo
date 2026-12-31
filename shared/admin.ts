@@ -3,6 +3,7 @@ import { ADMIN_ERRORS_MAX, readAdminError, type AdminError } from './errorReport
 import { ID } from './ids.ts';
 import { ADMIN_REPORTS_MAX, readAdminReport, type AdminReport } from './reports.ts';
 import { readMessage, type SiteMessage } from './site.ts';
+import { readAdminUse, USES, type AdminUse } from './usage.ts';
 
 /** The site in numbers: sums alone, never a name, nor who is in which game. */
 export interface Totals {
@@ -58,6 +59,8 @@ export const SITE_LOG_SHOWN = 100;
 /** What the admin's page shows (`GET /admin`). */
 export interface AdminOverview {
   totals: Totals;
+  /** How many devices came, and never which. */
+  uses: AdminUse[];
   message: SiteMessage | null;
   health: Health;
   /** Newest first. */
@@ -109,6 +112,7 @@ const read = shape<AdminOverview>(
       {},
       { open: true },
     ),
+    uses: list(readAdminUse, { max: USES.length }),
     message: readMessage,
     health: shape<Health>(
       {

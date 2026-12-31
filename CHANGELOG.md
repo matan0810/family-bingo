@@ -13,6 +13,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 - About: what the site is, its version, privacy and credits, from the settings and from the first screen.
 - How to play has the rules, and questions that open on a tap.
 - An error on someone's device reaches the site's admin by itself, with nothing of whose it is.
+- The site's admin sees how many devices came in the last week and month, and how many of them signed in, and never
+  whose.
 
 ### Changed
 

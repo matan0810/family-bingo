@@ -362,6 +362,7 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 
 ### Facts
 
+- **Meant to grow** beyond the family it began with (the owner, 2026-12-31).
 - **Stack:** React 19, strict TypeScript, Vite; plain CSS. Data: the Worker `family-bingo-api` with D1 and a
   Durable Object. Node 22 (`.nvmrc`). The first game was on Firebase (project `family-bingo-4c8e7`,
   until 0.5.0); the owner shut that project down on 2026-12-28.
@@ -387,8 +388,6 @@ nor built, unless the owner asks:
   plain link only. The link keeps the page's full address, for a new tab and for Google's review, and the
   window reads the shared page itself, so its text stays in one place (`src/privacy/`).
 - **No line in the settings about unused accounts** (the owner, 2026-12-30): the privacy page says it.
-- **No daily counts of use** (`SERVER.md`, "Errors and use"; the owner, 2026-12-30): the site sends none. The server's
-  part (`worker/src/uses.ts`) stays until the owner decides.
 - **What is personal is behind ⚙️ and 🧳 on the home screen** (the owner, 2026-12-29), not under a circle of the
   person's. The order within is the standard's.
 

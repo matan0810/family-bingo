@@ -12,6 +12,7 @@ import { messageNow } from './message';
 import { listReports } from './reports';
 import { listSiteLog, siteLog } from './siteLog';
 import { int, first, rowId, type Sql } from './sql';
+import { listUses } from './uses';
 
 // The site as a whole, for its admin: sums with no names, a line to everyone, and how the server
 // is. Every handler asks who is calling before anything else.
@@ -48,7 +49,7 @@ async function sizeOf(sql: Sql): Promise<number | null> {
 /** All of the page, which each change answers with too. */
 async function overview(env: Env): Promise<Response> {
   const sql = env.DB;
-  const [totals, message, bytes, failures, log, reports, errors] = await Promise.all([
+  const [totals, message, bytes, failures, log, reports, errors, uses] = await Promise.all([
     totalsOf(sql),
     messageNow(sql),
     sizeOf(sql),
@@ -56,6 +57,7 @@ async function overview(env: Env): Promise<Response> {
     listSiteLog(sql),
     listReports(sql),
     listErrors(sql),
+    listUses(sql),
   ]);
   const health = {
     version: env.VERSION ?? null,
@@ -63,7 +65,7 @@ async function overview(env: Env): Promise<Response> {
     bytes,
     failures,
   };
-  return json({ totals, message, health, log, reports, errors } satisfies AdminOverview);
+  return json({ totals, message, health, log, reports, errors, uses } satisfies AdminOverview);
 }
 
 /** GET /admin: what the admin's page shows. */

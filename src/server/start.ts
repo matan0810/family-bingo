@@ -4,6 +4,7 @@ import { SAVED } from '../saved';
 import { dropOldNudges } from '../store/marks';
 import { getState, subscribe, update } from '../store/store';
 import { forgetAccount } from './account';
+import { countUse } from './countUse';
 import { openGroup } from './group';
 import { wakeUp } from './live';
 import { followNews, newsFor } from './news';
@@ -25,6 +26,8 @@ export function start() {
     if (token === null) forgetAccount();
     update({ signedIn: token !== null });
     newsFor(token !== null);
+    if (token === null) countUse('visit');
+    else countUse('visit', 'account');
     if (token !== null && ID.test(group)) openGroup(group);
   });
 }

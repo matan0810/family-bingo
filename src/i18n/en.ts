@@ -50,6 +50,10 @@ export const en: Strings = {
   admin: {
     title: 'Site admin',
     numbers: 'The site in numbers',
+    uses: { visit: 'Visits', account: 'Of them signed in' },
+    thisWeek: (n) => `${n} this week`,
+    usesHint: (days) =>
+      `Visits in the last ${days} days. Each device is counted once a day, without knowing whose it is. Your own visits as the admin are not counted.`,
     games: 'Games',
     playing: 'On the road now',
     finished: 'Trips that ended',
@@ -554,7 +558,7 @@ export const en: Strings = {
   privacy: 'Privacy',
   about: {
     title: 'About',
-    what: 'A bingo game for family trips: before the road you guess what each of you will say or do, and on the way you mark it when it happens.',
+    what: 'Who will fall asleep first? Who will ask “are we there yet”? Before the trip everyone predicts what the others will say and do, and the predictions become a bingo card for each player. On the road you mark every one that comes true.',
     version: 'Version',
     credits: 'Credits',
     work: 'The typefaces are free works, and the flags on Windows are by Twemoji (CC BY 4.0).',

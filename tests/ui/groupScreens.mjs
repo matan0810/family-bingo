@@ -50,6 +50,7 @@ const told = (options, then) => async (ctx) => {
       { id: 1, day: '2026-12-27', words: NEWS.he.repeat(5), screen: 'play', version: '1.2.3' },
     ],
     errors: [DEVICE_ERROR],
+    uses: [{ event: 'visit', week: 12, month: 48 }],
     log: SITE_ACTIONS.map((action) => ({ at: Date.now(), action })),
     health: { version: '1.2.3', deployedAt: Date.now(), bytes: 1_234_567, failures },
   }));

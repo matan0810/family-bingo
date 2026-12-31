@@ -163,7 +163,9 @@ line of the account that only the admin sees. To anybody else it gives their acc
 `ADMIN_USERS` takes. On it, in this order:
 
 - **The site in numbers:** games, those on the road now, trips that ended, accounts, and those used in the
-  last 30 days. Sums alone: no game's or player's name, and nothing anyone wrote.
+  last 30 days. Sums alone: no game's or player's name, and nothing anyone wrote. With them, how many devices came
+  in the last 7 and 30 days, and how many of them signed in: each device once a day, never the admin's, nor one
+  whose browser asks not to be followed.
 - **Problems people told of,** newest first, each until it is marked as handled, which deletes it. Anyone signed in
   tells of one in `#/account/report`, or in a game from the end of how to play (`#/settings/report`; the
   settings' menu has no room for one more line on a phone). A note beside the field asks for nothing

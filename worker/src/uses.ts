@@ -11,7 +11,7 @@ import { DAY_MS, utcDay } from '../../shared/time';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
 import { address, capped, limited } from './rate';
-import { int, rows } from './sql';
+import { int, rows, type Sql } from './sql';
 
 /**
  * POST /uses: what a device did today for the first time, added to the day's sums. Anonymous
@@ -34,15 +34,17 @@ export async function countUses(request: Request, env: Env): Promise<Response> {
   return json({ ok: true }, 201);
 }
 
-/** The last week's sums and the last month's, today in both. No page shows them: the site sends none. */
-export async function listUses(env: Env, now: number = Date.now()): Promise<AdminUse[]> {
+/** The last week's sums and the last month's, today in both. */
+export async function listUses(sql: Sql, now: number = Date.now()): Promise<AdminUse[]> {
   const since = (days: number) => utcDay(now - (days - 1) * DAY_MS);
   const found = await rows(
-    env.DB.prepare(
-      `SELECT event, SUM(CASE WHEN day >= ?1 THEN devices ELSE 0 END) AS week,
+    sql
+      .prepare(
+        `SELECT event, SUM(CASE WHEN day >= ?1 THEN devices ELSE 0 END) AS week,
               SUM(devices) AS month
          FROM uses WHERE day >= ?2 GROUP BY event`,
-    ).bind(since(WEEK_DAYS), since(MONTH_DAYS)),
+      )
+      .bind(since(WEEK_DAYS), since(MONTH_DAYS)),
   );
   // In the list's order. A use no longer counted stays in the table until its time, unshown.
   return USES.flatMap((event) => {

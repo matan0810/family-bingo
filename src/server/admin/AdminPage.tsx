@@ -47,7 +47,7 @@ function Site() {
       {why && <Refused why={why} again={again} />}
       {site && (
         <>
-          <SiteNumbers totals={site.totals} />
+          <SiteNumbers totals={site.totals} uses={site.uses} />
           <Reports reports={site.reports} onChange={set} />
           <MessageForm now={site.message} onChange={set} />
           <SiteHealth health={site.health} />
