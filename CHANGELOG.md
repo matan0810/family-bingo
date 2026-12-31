@@ -8,6 +8,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-31
+
 ### Added
 
 - The site's admin can stop signing in, or opening new games, when something goes wrong. Whoever is in goes on.
