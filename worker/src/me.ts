@@ -46,7 +46,7 @@ export async function deleteAccount(request: Request, env: Env): Promise<Respons
   );
   if (owned) throw refuse('owner-stays');
   const places = await rows(
-    env.DB.prepare('SELECT id, group_id FROM members WHERE user = ?1').bind(user),
+    env.DB.prepare(`SELECT id, group_id FROM members WHERE ${placesOf('?1')}`).bind(user),
   );
   await env.DB.batch([await forgetReporter(env, user), ...forgetUsers(env.DB, 'id = ?1', user)]);
   await Promise.all(places.map((row) => notify(env, text(row, 'group_id'), text(row, 'id'))));
@@ -71,6 +71,10 @@ export const forgetMembers = (sql: Sql, where: string, ...values: Value[]): Stat
   ];
 };
 
+/** The members that are these users, and the names that wait for them by an invitation. */
+const placesOf = (users: string) =>
+  `(user IN (${users}) OR id IN (SELECT member FROM invitations WHERE user IN (${users})))`;
+
 /**
  * The statements that delete the users a condition on `users` picks, and all they own. A new
  * table with something of a person's gets a line here, before the users themselves; a test
@@ -86,7 +90,7 @@ export function forgetUsers(sql: Sql, where: string, ...values: Value[]): Statem
   return [
     ofGroups(
       `UPDATE groups SET version = version + 1
-        WHERE id IN (SELECT group_id FROM members WHERE user IN (${picked}))`,
+        WHERE id IN (SELECT group_id FROM members WHERE ${placesOf(picked)})`,
     ),
     ofGroups(
       `DELETE FROM groups WHERE id IN (SELECT group_id FROM members WHERE user IN (${picked}))
@@ -115,7 +119,8 @@ export function forgetUsers(sql: Sql, where: string, ...values: Value[]): Statem
             WHERE was.role = 'admin' AND was.user IN (${picked}) AND heir.role = 'owner'`,
       )
       .bind(...values, Date.now()),
-    ...forgetMembers(sql, `user IN (${picked})`, ...values),
+    ...forgetMembers(sql, placesOf(picked), ...values),
+    sql.prepare(`DELETE FROM invitations WHERE user IN (${picked})`).bind(...values),
     sql.prepare(`DELETE FROM sign_in_codes WHERE user IN (${picked})`).bind(...values),
     sql.prepare(`DELETE FROM sessions WHERE user IN (${picked})`).bind(...values),
     sql.prepare(`DELETE FROM users WHERE ${where}`).bind(...values),

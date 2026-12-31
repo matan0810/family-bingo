@@ -6,6 +6,8 @@ export const AUDIT = [
   'member.join',
   'member.claim',
   'member.add',
+  'member.invite',
+  'member.decline',
   'member.remove',
   'member.leave',
   'member.release',

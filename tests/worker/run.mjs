@@ -200,6 +200,18 @@ async function game() {
   const over = await ask(third, 'GET', g);
   check('its result is kept once', over.history.length === 1 && !!over.reveal);
 
+  const next = await ask(owner, 'POST', '/groups', {
+    title: TITLE,
+    name: owner,
+    invite: [ids[admin], ids[third]],
+  });
+  const [mine] = await ask(third, 'GET', '/invitations');
+  check('whoever I played with is invited to another', mine.group === next.group.id);
+  check(
+    '…and comes in by the name that waits',
+    (await ask(third, 'POST', `/invitations/${mine.id}`, {})).me === mine.id,
+  );
+
   check('one leaves', (await call(leaver, 'DELETE', `${g}/members/me`)).status === 204);
   check('and hears no more', (await lines[leaver].closed) === 4001);
   const gone = await call(owner, 'DELETE', g, { confirm: TITLE });

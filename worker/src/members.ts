@@ -23,8 +23,12 @@ const whoHas = (env: Env, groupId: string, name: string) =>
 const EMOJIS_IN = `SELECT o.emoji FROM members o
   WHERE o.group_id = ?2 AND o.active = 1 AND o.emoji IS NOT NULL AND o.id <> ?1`;
 
-/** Refuses one more player than the game can hold, or a new name more than the group can. */
-async function roomFor(env: Env, groupId: string, isNew: boolean) {
+/** Refuses more players than the game can hold, or more new names than the group can. */
+export async function roomFor(
+  env: Env,
+  groupId: string,
+  more: { players: number; names: number },
+): Promise<void> {
   const count = await first(
     env.DB.prepare(
       'SELECT COUNT(*) AS n, COALESCE(SUM(active), 0) AS playing FROM members WHERE group_id = ?1',
@@ -32,8 +36,8 @@ async function roomFor(env: Env, groupId: string, isNew: boolean) {
   );
   if (
     !count ||
-    int(count, 'playing') >= LIMITS.playersPerGroup ||
-    (isNew && int(count, 'n') >= LIMITS.membersPerGroup)
+    int(count, 'playing') + more.players > LIMITS.playersPerGroup ||
+    int(count, 'n') + more.names > LIMITS.membersPerGroup
   )
     throw refuse('group-full');
 }
@@ -58,7 +62,7 @@ export async function join(request: Request, env: Env, groupId: string): Promise
   const id = held ? text(held, 'id') : newId();
   if (!held) {
     if (group.status !== 'entry') throw refuse('wrong-phase');
-    await roomFor(env, groupId, true);
+    await roomFor(env, groupId, { players: 1, names: 1 });
   }
   await change(
     env,
@@ -75,6 +79,11 @@ export async function join(request: Request, env: Env, groupId: string): Promise
             `INSERT INTO members (id, group_id, user, name, role, joined_at)
                VALUES (?1, ?2, ?3, ?4, 'member', ?5)`,
           ).bind(id, groupId, user, name, Date.now()),
+      // Whoever the name was kept for, and whatever name was kept for me.
+      env.DB.prepare(
+        `DELETE FROM invitations WHERE member = ?1
+            OR (user = ?2 AND member IN (SELECT id FROM members WHERE group_id = ?3))`,
+      ).bind(id, user, groupId),
     ],
   );
   return answer(env, await memberOf(env, user, groupId), 201);
@@ -86,7 +95,7 @@ export async function addName(request: Request, env: Env, groupId: string): Prom
   const { name } = await readBody(request, readName);
   const held = await whoHas(env, groupId, name);
   if (held && int(held, 'active') === 1) throw refuse('name-taken');
-  await roomFor(env, groupId, !held);
+  await roomFor(env, groupId, { players: 1, names: held ? 0 : 1 });
   const id = held ? text(held, 'id') : newId();
   await change(env, who, { during: ['entry'], log: ['member.add', id] }, [
     held
@@ -116,7 +125,8 @@ async function target(env: Env, who: Who, memberId: string) {
 }
 
 /** The name parts from its account, and from a role it had: claiming it brings neither back. */
-const freed = (env: Env, memberId: string, aside = false): Statement[] => [
+export const freed = (env: Env, memberId: string, aside = false): Statement[] => [
+  env.DB.prepare('DELETE FROM invitations WHERE member = ?1').bind(memberId),
   env.DB.prepare("UPDATE members SET user = NULL, role = 'member' WHERE id = ?1").bind(memberId),
   // From now they can be brought back, until the clean-up deletes them (cleanup.ts).
   ...(aside

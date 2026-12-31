@@ -21,6 +21,7 @@ import {
   setSymbols,
   setStamp,
 } from './groups';
+import { accept, decline, invite, readCompanions, readInvitable, readMine } from './invitations';
 import { readInvite, readLink, rotateInvite } from './invites';
 import { connectLive, openLive } from './live';
 import { readGroups } from './myGames';
@@ -63,6 +64,11 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['POST', '/admin/people', findPeople],
   ['DELETE', '/admin/people/:id', deletePerson],
 
+  ['GET', '/companions', readCompanions],
+  ['GET', '/invitations', readMine],
+  ['POST', '/invitations/:id', accept],
+  ['DELETE', '/invitations/:id', decline],
+
   ['GET', '/groups', readGroups],
   ['POST', '/groups', createGroup],
   ['GET', '/groups/:id', readGroup],
@@ -80,6 +86,8 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['POST', '/groups/:id/members', join],
   ['DELETE', '/groups/:id/members/me', leave],
   ['POST', '/groups/:id/names', addName],
+  ['GET', '/groups/:id/companions', readInvitable],
+  ['POST', '/groups/:id/invitations', invite],
   ['DELETE', '/groups/:id/members/:id', removeMember],
   ['POST', '/groups/:id/members/:id/role', setRole],
   ['POST', '/groups/:id/members/:id/release', releaseName],

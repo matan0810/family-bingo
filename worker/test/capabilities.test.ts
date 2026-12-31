@@ -21,6 +21,8 @@ const NEEDS: Record<string, Action> = {
   'GET /groups/:id/link': 'invite.read',
   'DELETE /groups/:id/members/me': 'group.read',
   'POST /groups/:id/names': 'settings.write',
+  'GET /groups/:id/companions': 'settings.write',
+  'POST /groups/:id/invitations': 'settings.write',
   'DELETE /groups/:id/members/:id': 'settings.write',
   'POST /groups/:id/members/:id/role': 'admin.manage',
   'POST /groups/:id/members/:id/release': 'member.release',

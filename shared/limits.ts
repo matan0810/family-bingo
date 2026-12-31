@@ -27,6 +27,10 @@ export const LIMITS = {
   groupsTotal: 2000,
   /** By everyone together: a flood cannot fill the total in a day. */
   groupsPerDay: 100,
+  /** Of those one played with, how many are offered for a new game. */
+  companions: 30,
+  /** An invitation nobody answered goes; the name it was to stays, and waits like any other. */
+  invitationDays: 30,
   liveConnectionsPerGroup: 50,
   auditEntries: 1000,
   auditDays: 365,

@@ -53,10 +53,15 @@ const symbols: Read<string[]> = (value, path) => {
   return found;
 };
 
-export const readCreateGroup = shape<{ title: string; name: string; symbols?: string[] }>(
-  { title, name },
-  { symbols },
-);
+/** People to invite, by their members' ids in games shared with them; never more than can play. */
+const invite = list(readId, { max: LIMITS.playersPerGroup - 1 });
+export const readInvitations = shape<{ invite: string[] }>({ invite }, {});
+export const readCreateGroup = shape<{
+  title: string;
+  name: string;
+  symbols?: string[];
+  invite?: string[];
+}>({ title, name }, { symbols, invite });
 export const readSymbols = shape<{ symbols: string[] }>({ symbols }, {});
 export const readStamp = STAMPS.read;
 export const readPassport = PASSPORTS.read;

@@ -13,6 +13,7 @@ import { answer, audit, change, memberOf, reader, writer, type Who } from './cha
 import type { Env } from './env';
 import { done, json, readBody, refuse } from './http';
 import { newInvite } from './invites';
+import { invitingTo } from './invitations';
 import { notify } from './live';
 import { capped, limited } from './rate';
 import { userOf } from './session';
@@ -22,11 +23,16 @@ import { viewOf } from './view';
 
 // A group as a whole: opening it, its title, its stamp, its log, its end.
 
-/** POST /groups {title, name}: whoever opens a group owns it. */
+/** POST /groups {title, name, symbols, invite}: whoever opens a group owns it. */
 export async function createGroup(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
   await limited(env, 'WRITE_LIMITER', user);
-  const { title, name, symbols = [] } = await readBody(request, readCreateGroup);
+  const {
+    title,
+    name,
+    symbols = [],
+    invite: chosen = [],
+  } = await readBody(request, readCreateGroup);
   if (await isStopped(env.DB, 'games')) throw refuse('stopped');
   const counts = await first(
     env.DB.prepare(
@@ -39,6 +45,7 @@ export async function createGroup(request: Request, env: Env): Promise<Response>
   const [groupId, memberId, now] = [newId(), newId(), Date.now()];
   await capped(env, 'groups', LIMITS.groupsPerDay, now);
   const { invite, hash, sealed } = await newInvite(env, groupId);
+  const invited = await invitingTo(env, groupId, { user, id: memberId, name }, chosen);
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO groups (id, name, invite_hash, invite_sealed, created_at, symbols)
@@ -49,6 +56,7 @@ export async function createGroup(request: Request, env: Env): Promise<Response>
          VALUES (?1, ?2, ?3, ?4, 'owner', ?5)`,
     ).bind(memberId, groupId, user, name, now),
     ...audit(env.DB, groupId, memberId, 'group.create'),
+    ...invited,
   ]);
   return json({ invite, group: await viewOf(env.DB, await memberOf(env, user, groupId)) }, 201);
 }

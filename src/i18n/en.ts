@@ -599,6 +599,7 @@ export const en: Strings = {
     newName: 'New nickname',
     myName: 'My nickname in the game',
     joinIt: 'Join',
+    joinAs: (p) => `Join as ${p}`,
     claimAsk: (p) => `Go in as ${p}?`,
     inside: (names) => `Already in: ${names}`,
     full: 'The game is full.',
@@ -619,6 +620,20 @@ export const en: Strings = {
     createIt: 'Open the game',
     title: "The game's name",
     account: 'Settings',
+
+    withWhom: 'Who is coming?',
+    withWhomNote: 'The invitation will wait on their first screen.',
+    pickAll: 'Choose all',
+    pickNone: 'Clear',
+    invitation: '💌 Invitation',
+    from: (p) => `From ${p}`,
+    notNow: 'Not this time',
+    notNowAsk: (title) =>
+      `Decline the invitation to "${title}"?\nIf you change your mind, the game's link lets you in.`,
+    inviteKnown: '💌 People you played with',
+    inviteThem: (n) =>
+      n === 1 ? 'Send 1 invitation' : n ? `Send ${n} invitations` : 'Send invitations',
+    invitedThem: '💌 The invitations are waiting on their first screen',
 
     invite: 'Invite the family',
     inviteNote: 'Whoever gets the link picks a nickname and is in.',
@@ -654,6 +669,8 @@ export const en: Strings = {
       'member.join': () => 'joined',
       'member.claim': () => 'came in to a waiting nickname',
       'member.add': (p) => `added ${p}`,
+      'member.invite': (p) => `invited ${p}`,
+      'member.decline': () => 'declined the invitation',
       'member.remove': (p) => `took ${p} out`,
       'member.leave': () => 'left the game',
       'member.release': (p) => `freed the nickname ${p}`,

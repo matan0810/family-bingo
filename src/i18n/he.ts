@@ -640,6 +640,7 @@ export const he = {
     newName: 'כינוי חדש',
     myName: 'הכינוי שלי במשחק',
     joinIt: 'מצטרפים',
+    joinAs: (p: string) => `מצטרפים בתור ${p}`,
     claimAsk: (p: string) => `להיכנס בתור ${p}?`,
     inside: (names: string) => `כבר בפנים: ${names}`,
     full: 'אין עוד מקום במשחק.',
@@ -660,6 +661,20 @@ export const he = {
     createIt: 'פתיחת המשחק',
     title: 'שם המשחק',
     account: 'הגדרות',
+
+    withWhom: 'עם מי נוסעים?',
+    withWhomNote: 'ההזמנה תחכה להם במסך הבית.',
+    pickAll: 'בחירת כולם',
+    pickNone: 'ניקוי הבחירה',
+    invitation: '💌 הזמנה',
+    from: (p: string) => `מאת ${p}`,
+    notNow: 'לא הפעם',
+    notNowAsk: (title: string) =>
+      `לוותר על ההזמנה ל"${title}"?\nאם תתחרטו, אפשר להיכנס דרך הקישור למשחק.`,
+    inviteKnown: '💌 מי ששיחקתם איתם',
+    inviteThem: (n: number) =>
+      n === 1 ? 'שליחת הזמנה אחת' : n ? `שליחת ${n} הזמנות` : 'שליחת הזמנות',
+    invitedThem: '💌 ההזמנות מחכות להם במסך הבית',
 
     invite: 'הזמנה למשפחה',
     inviteNote: 'מי שמקבל את הקישור בוחר כינוי ונכנס.',
@@ -695,6 +710,8 @@ export const he = {
       'member.join': () => 'הצטרפות',
       'member.claim': () => 'כניסה לכינוי שחיכה',
       'member.add': (p) => `הוספת ${p}`,
+      'member.invite': (p) => `הזמנת ${p}`,
+      'member.decline': () => 'ויתור על ההזמנה',
       'member.remove': (p) => `הוצאת ${p}`,
       'member.leave': () => 'יציאה מהמשחק',
       'member.release': (p) => `שחרור הכינוי ${p}`,
