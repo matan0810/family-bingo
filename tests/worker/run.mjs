@@ -84,7 +84,12 @@ let base = '';
 async function call(name, method, path, body, headers = {}) {
   const answer = await fetch(base + path, {
     method,
-    headers: { Authorization: `Bearer ${tokenOf(name)}`, Origin: ORIGIN, ...headers },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${tokenOf(name)}`,
+      Origin: ORIGIN,
+      ...headers,
+    },
     body: body && JSON.stringify(body),
   });
   const text = await answer.text();

@@ -53,8 +53,10 @@ export function json(body: unknown, status = 200, headers: Record<string, string
   });
 }
 
-/** Reads a JSON body, refusing anything larger than `maxBytes` and anything that is not JSON. */
+/** Reads a JSON body, refusing any other type, anything larger than `maxBytes` and anything that is not JSON. */
 export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+  if (!/^application\/json\b/.test(request.headers.get('Content-Type') ?? ''))
+    throw new HttpError(415, 'Request body must be JSON');
   const declared = Number(request.headers.get('Content-Length') ?? 0);
   if (declared > maxBytes) throw new HttpError(413, 'Request body is too large');
   const text = await request.text();
@@ -83,7 +85,7 @@ export const done = () => new Response(null, { status: 204, headers: BASE_HEADER
 
 /** An error's class, and nothing it says, which may hold data. */
 export const kindOf = (error: unknown): string =>
-  error instanceof Error ? error.name : typeof error;
+  error instanceof Error && /^\w{1,40}$/.test(error.name) ? error.name : 'unknown';
 
 /**
  * Runs a handler and turns what it throws into an answer. An `HttpError` says what it chose

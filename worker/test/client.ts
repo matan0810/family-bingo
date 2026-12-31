@@ -25,18 +25,20 @@ export function call(
     origin,
     token,
     headers: more,
+    type = 'application/json',
   }: {
     body?: unknown;
     from?: string;
     origin?: string;
     token?: string;
     headers?: Record<string, string>;
+    type?: string;
   } = {},
 ) {
   const headers: Record<string, string> = { ...more, 'CF-Connecting-IP': from };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (origin) headers.Origin = origin;
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (body !== undefined) headers['Content-Type'] = type;
   return handle(
     new Request(`https://api.test${path}`, {
       method,

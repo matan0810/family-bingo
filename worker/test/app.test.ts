@@ -31,6 +31,8 @@ describe('the server', () => {
     const big = { body: 'x'.repeat(ERROR_BODY_MAX + 1) };
     expect((await call('POST', '/errors', big)).status).toBe(413);
     expect((await call('POST', '/errors', { body: '{' })).status).toBe(400);
+    // What any page may send with no question asked first, such as a form, is not JSON.
+    expect((await call('POST', '/errors', { body: '{}', type: 'text/plain' })).status).toBe(415);
   });
 });
 
