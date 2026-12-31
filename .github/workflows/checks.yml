@@ -12,6 +12,8 @@ jobs:
   code:
     name: Types, lint, format, audit, unit tests
     runs-on: ubuntu-latest
+    # A step that hangs, such as a download, would otherwise hold a release for six hours.
+    timeout-minutes: 15
     steps:
       # The token is not left in .git/config, where any package run later could read it.
       - uses: actions/checkout@v7
@@ -35,6 +37,7 @@ jobs:
   worker:
     name: Server test (local Workers engine)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       WRANGLER_SEND_METRICS: 'false'
     steps:
@@ -51,6 +54,7 @@ jobs:
   browser:
     name: Browser test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:

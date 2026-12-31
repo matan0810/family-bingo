@@ -9,29 +9,25 @@
  *
  * The Deploy workflow creates whichever of these releases do not exist yet.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkRelease, releasedSections } from './changelog.ts';
+import { pastReleases, project, readText } from './project.ts';
 
 const [currentCommit, notesDir] = process.argv.slice(2);
 if (!currentCommit || !notesDir) {
   throw new Error('Usage: node scripts/release-plan.ts <current commit> <notes directory>');
 }
 
-const root = new URL('../', import.meta.url);
-const read = (file: string) => readFile(new URL(file, root), 'utf8');
-
-const { version: currentVersion } = JSON.parse(await read('package.json'));
-const history: { version: string; commit: string }[] = JSON.parse(
-  await read('scripts/release-history.json'),
-);
+const { version: currentVersion } = project();
+const history = pastReleases();
 const sections = new Map(
-  releasedSections(await read('CHANGELOG.md')).map((section) => [section.version, section]),
+  releasedSections(readText('CHANGELOG.md')).map((section) => [section.version, section]),
 );
 
 // 0.0.0 is the template's starting point, never a release: the first is 0.1.0.
 const current =
-  currentVersion === '0.0.0' ? [] : [{ version: currentVersion as string, commit: currentCommit }];
+  currentVersion === '0.0.0' ? [] : [{ version: currentVersion, commit: currentCommit }];
 const releases = [...history, ...current];
 await mkdir(notesDir, { recursive: true });
 

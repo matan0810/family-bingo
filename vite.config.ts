@@ -1,16 +1,15 @@
 import react from '@vitejs/plugin-react';
-import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { CARD, CARD_SIZE, readBrand } from './scripts/brandFacts.ts';
+import { project } from './scripts/project.ts';
 import { serverOrigin } from './shared/origin.ts';
 import { POLICY } from './src/serviceWorker.ts';
 
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-const { name, version } = pkg;
+const { name, version, api } = project();
 
 /** The game's server: package.json's `api`, or API_URL (the browser test's own). */
-const API_ORIGIN = serverOrigin(process.env.API_URL ?? pkg.api);
+const API_ORIGIN = serverOrigin(process.env.API_URL ?? api);
 if (!API_ORIGIN) throw new Error('package.json: api must be an https address');
 
 /** The outside hosts the page may talk to: where the game is kept, and nothing else. */

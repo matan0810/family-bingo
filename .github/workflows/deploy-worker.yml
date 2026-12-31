@@ -40,6 +40,8 @@ jobs:
   deploy:
     needs: checks
     runs-on: ubuntu-latest
+    # A step that hangs, such as a download, would otherwise hold a release for six hours.
+    timeout-minutes: 15
     steps:
       - name: Skip until the Cloudflare secrets are set
         id: ready
@@ -80,14 +82,14 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: |
+          set -euo pipefail
           if [ -z "$GOOGLE_CLIENT_ID" ] || [ -z "$GOOGLE_CLIENT_SECRET" ]; then
             echo "::notice::Google sign-in secrets are not set; sign-in stays unavailable."
             exit 0
           fi
-          printf '{"GOOGLE_CLIENT_ID":"%s","GOOGLE_CLIENT_SECRET":"%s"}' \
-            "$GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_SECRET" > secrets.json
-          npx wrangler secret bulk secrets.json --config worker/wrangler.jsonc
-          rm secrets.json
+          node -e 'const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
+            console.log(JSON.stringify({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }));' \
+            | npx wrangler secret bulk --config worker/wrangler.jsonc
 
       # The key every stored hash of an id, a token or an address is an HMAC under. Created
       # once, here, and never replaced: a new one would orphan every account. If the list of

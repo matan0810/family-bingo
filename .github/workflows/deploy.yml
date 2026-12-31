@@ -1,6 +1,6 @@
 # Every push to master is a deploy: all checks run first, and only if they pass is the
-# site built and published to GitHub Pages. Once it is live, any release that has no
-# tag yet is tagged and published on GitHub with its CHANGELOG.md section: the current
+# site built and published to GitHub Pages. Once the address serves this build, any release that
+# has no tag yet is tagged and published on GitHub with its CHANGELOG.md section: the current
 # version from package.json, and the past ones in scripts/release-history.json.
 name: Deploy
 
@@ -21,8 +21,14 @@ jobs:
     uses: ./.github/workflows/checks.yml
 
   build:
+    # Handed on, since running only the deploy again keeps the first attempt's files.
+    outputs:
+      artifact: github-pages-${{ github.run_attempt }}
+      page: ${{ steps.facts.outputs.page }}
     needs: checks
     runs-on: ubuntu-latest
+    # A step that hangs, such as a download, would otherwise hold a release for six hours.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,13 +39,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # What the address must serve once it is there.
+      - id: facts
+        run: echo "page=$(sha256sum < dist/index.html | cut -d" " -f1)" >> "$GITHUB_OUTPUT"
+      # A name for each attempt: a run started again would find two files of one name, and stop.
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: dist
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write
@@ -49,10 +61,27 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
+
+  live:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Check that the address serves this build
+        run: node scripts/check-live.ts "${{ needs.build.outputs.page }}"
 
   release:
-    needs: deploy
+    needs: live
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     env:
