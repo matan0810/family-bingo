@@ -33,7 +33,7 @@ function* partings(words: readonly string[], lines: number): Generator<string[]>
 }
 /** A word no line would hold is cut. */
 const cut = (word: string) => {
-  const letters = [...word];
+  const letters = Array.from(word);
   return letters.length <= LONGEST_WORD
     ? [word]
     : Array.from({ length: Math.ceil(letters.length / LONGEST_WORD) }, (_, k) =>
@@ -91,7 +91,7 @@ export function ring(
 ): RingLetter[] {
   const total = widths.reduce((sum, w) => sum + w, 0);
   let at = -total / 2;
-  return [...text].map((letter, k) => {
+  return Array.from(text, (letter, k) => {
     const width = widths[k] ?? 0;
     const along = ((at + width / 2) / radius) * (rtl ? -1 : 1);
     at += width;

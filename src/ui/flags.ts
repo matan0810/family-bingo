@@ -5,6 +5,6 @@ import font from 'country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2?url
  * font tokens (global.css). The browser fetches it only once a flag is on the screen.
  */
 export function drawFlags() {
-  if (!/Windows/.test(navigator.userAgent)) return;
+  if (!navigator.userAgent.includes('Windows')) return;
   document.fonts.add(new FontFace('Flags', `url(${font})`, { unicodeRange: 'U+1F1E6-1F1FF' }));
 }

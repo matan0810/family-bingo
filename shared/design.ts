@@ -6,7 +6,10 @@ export const chain = (start: number) => () => {
   return ((start ^ (start >>> 13)) >>> 0) / 4294967296;
 };
 const numberOf = (text: string) =>
-  [...text].reduce((sum, letter) => (Math.imul(sum, 31) + (letter.codePointAt(0) ?? 0)) | 0, 7);
+  Array.from(text).reduce(
+    (sum, letter) => (Math.imul(sum, 31) + (letter.codePointAt(0) ?? 0)) | 0,
+    7,
+  );
 
 type Lists = Record<string, readonly string[]>;
 type Choice<L extends Lists> = { [K in keyof L]: L[K][number] };

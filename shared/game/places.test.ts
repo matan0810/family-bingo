@@ -16,7 +16,7 @@ describe('places', () => {
     };
     const places = (win?: 'full' | 'line') =>
       scoreRows(Object.keys(marks), marks, win)
-        .map((r) => r.p + r.place)
+        .map((r) => `${r.p}${r.place}`)
         .join(' ');
     expect(places()).toBe('c1 b2 e3 d4 a5 f5');
     expect(places('full')).toBe(places());

@@ -136,7 +136,7 @@ export function leaveGroup() {
 }
 
 /** To the home screen, whatever is open. */
-export const goHome = () => void replace('');
+export const goHome = () => replace('');
 
 /** The group on screen is no longer mine: nothing of it stays on the device. */
 export function dropGroup() {

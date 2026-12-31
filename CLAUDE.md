@@ -166,6 +166,9 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   link carries out a ghost of it instead, so both the picture and any link around it get
   `draggable={false}`, and a browser test drags it, also while it is still moving. Every other picture and
   link keeps the browser's own ways: saving, copying, dragging to another tab.
+- **A part of the site downloaded only when it is opened** is asked for again by itself when it does not come,
+  and once more on the next visit to it, with no refresh; a browser test drops its file on the way. Here it is
+  `again` (`src/load/again.ts`).
 - A screen that fails says so and offers a way back (`ErrorBoundary`), never a blank page.
 - No new runtime dependency without a reason in the commit body.
 - **About, in every project** (the owner, 2026-12-25; `src/pages/About.tsx`, `#/about`): what the
@@ -190,14 +193,13 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - **What is personal is under the person's circle** (the owner, 2026-12-26), in one order in every site
   with sign-in: how to play or use, the settings, about, the admin's page for an admin, and
   signing out, last and apart. The language is not there but in the settings, each by its own name (the
-  owner, 2026-12-27). The working example is `src/layout/AccountMenu.tsx` in `matan0810/douze`.
+  owner, 2026-12-27). In the template it is `src/server/AccountMenu.tsx`.
 - **Taking the data home, in every project that keeps people's data** (the owner, 2026-12-25): a
   visible "Download the data" offers two files, a spreadsheet (`.xlsx`: a table on each sheet, headings
   that stay in sight, right to left in Hebrew) and JSON (the same data, for a backup or another
   program). Both are made on the device, from one checked shape, and hold only what that person may
   see at that moment, by names and never by ids. The file is named after its content and the day.
-  Text is written as text, so nothing typed becomes a formula. The working example is
-  `src/download/`, which needs no library.
+  Text is written as text, so nothing typed becomes a formula. Here it is `src/download/`, which needs no library.
 - **Brand and link card, in every project.** A name, a mark and a tagline go wherever the
   site's address travels: the tab's title, the favicon, the home-screen icons and the web
   manifest, and a link card of 1200 × 630 that chats (WhatsApp, Telegram) show, through Open
@@ -238,9 +240,11 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   hiding, and "delete" only for what is gone. The privacy page speaks of the automatic deletion only
   once it is live, and only in words the owner approved after seeing the facts.
 - Supply chain: `ignore-scripts=true` in `.npmrc`, `npm ci` from the lockfile, `npm audit`
-  blocks high advisories in runtime dependencies.
+  blocks high advisories in runtime dependencies. One in a build or test tool is a warning on every run: the
+  tool is updated as soon as a fixed version exists, and never taken down to an old major to silence it.
 - CI: read-only permissions by default, more only for the job that needs it; checkouts do
-  not keep the token (`persist-credentials: false`); no untrusted text in shell commands.
+  not keep the token (`persist-credentials: false`); no untrusted text in shell commands; every job has a time
+  limit (`timeout-minutes`), so that a step that hangs does not hold a release for hours.
 - `SECURITY.md` keeps the threat model: each threat, its answer and the test that proves it,
   plus the known limits that were accepted.
 
@@ -366,7 +370,8 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 - **Stack:** React 19, strict TypeScript, Vite; plain CSS. Data: the Worker `family-bingo-api` with D1 and a
   Durable Object. Node 22 (`.nvmrc`). The first game was on Firebase (project `family-bingo-4c8e7`,
   until 0.5.0); the owner shut that project down on 2026-12-28.
-- **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `master`.
+- **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `master`. The run ends only
+  once the address serves the very page that was built (`scripts/check-live.ts`), and only then is a release made.
   Settings → Pages → Source is **GitHub Actions**.
 - **Commands:** in `README.md`. Beyond section 7, CI also runs `npm run worker:test`.
 - **The service worker** (`public/sw.js`) keeps the page and its hashed files; there is no list to
@@ -384,10 +389,6 @@ nor built, unless the owner asks:
 - **No switches that stop new groups or sign-in** on the admin's page (`SERVER.md`, "The admin's page", 6;
   the owner, 2026-12-27). It is a family's site, and opening games and joining are limited already
   (`shared/limits.ts`).
-- **The privacy page opens in a window of the site** (the owner, 2026-12-30), where `SERVER.md` asks for a
-  plain link only. The link keeps the page's full address, for a new tab and for Google's review, and the
-  window reads the shared page itself, so its text stays in one place (`src/privacy/`).
-- **No line in the settings about unused accounts** (the owner, 2026-12-30): the privacy page says it.
 - **What is personal is behind ⚙️ and 🧳 on the home screen** (the owner, 2026-12-29), not under a circle of the
   person's. The order within is the standard's.
 

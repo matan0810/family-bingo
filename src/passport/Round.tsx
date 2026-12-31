@@ -19,7 +19,7 @@ export function Round({
   bottom?: boolean;
 }) {
   const { t } = useI18n();
-  const widths = [...text].map((letter) => widthIn(face, letter) * size + APART);
+  const widths = Array.from(text, (letter) => widthIn(face, letter) * size + APART);
   const letters = ring(text, widths, {
     radius: RING.radius,
     rtl: t.dir === 'rtl' && !bottom,

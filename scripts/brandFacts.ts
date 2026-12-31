@@ -50,7 +50,7 @@ export function readBrand(): Brand {
   if (!isRecord(raw)) throw new Error('brand.json: expected an object');
   if (!isRecord(pkg)) throw new Error('package.json: expected an object');
   const homepage = text(pkg.homepage, 'homepage', 200).replace(/\/$/, '');
-  if (!/^https:\/\//.test(homepage)) throw new Error('package.json: homepage must be https');
+  if (!homepage.startsWith('https://')) throw new Error('package.json: homepage must be https');
   const css = read('src/styles/global.css');
   const locale = text(raw.locale, 'locale', 10);
   if (!/^[a-z]{2}_[A-Z]{2}$/.test(locale)) throw new Error('brand.json: locale like he_IL');

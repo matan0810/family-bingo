@@ -37,7 +37,10 @@ export function useCanInstall() {
 /** Android's own prompt, or how to do it on an iPhone, which has none. */
 export async function install() {
   const now = offer.get();
-  if (!now) return void (await ask({ text: strings().installIphone }));
+  if (!now) {
+    await ask({ text: strings().installIphone });
+    return;
+  }
   offer.set(null);
   await now.prompt();
 }

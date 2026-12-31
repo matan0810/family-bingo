@@ -136,7 +136,12 @@ describe('the admin’s deletion of one person', () => {
 
   it.each([
     ['who plays with an account', async () => undefined],
-    ['who was put aside', async (f: Family) => void (await remove(f, one(f)))],
+    [
+      'who was put aside',
+      async (f: Family) => {
+        await remove(f, one(f));
+      },
+    ],
     [
       'who left in the middle of a game',
       async (f: Family) => {

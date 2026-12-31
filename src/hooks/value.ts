@@ -13,7 +13,7 @@ export function createValue<T>(initial: T) {
   };
   return {
     get,
-    set(next: T) {
+    set: (next: T) => {
       value = next;
       // A copy: a listener may set again, or leave.
       for (const listener of [...listeners]) listener();

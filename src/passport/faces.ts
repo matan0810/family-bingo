@@ -32,7 +32,7 @@ const inCss = ({ family, weight }: Face, size: number) =>
 const canvas = document.createElement('canvas').getContext('2d');
 /** The width of a text at the size of 1. */
 export function widthIn(face: Face, text: string): number {
-  if (!canvas) return [...text].length * 0.55;
+  if (!canvas) return Array.from(text).length * 0.55;
   canvas.font = inCss(face, 100);
   return canvas.measureText(text).width / 100;
 }

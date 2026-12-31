@@ -19,6 +19,8 @@ async function ask() {
   if (!signedIn || document.hidden || performance.now() - askedAt < AGAIN_MS) return;
   askedAt = performance.now();
   const answer = await callFor(readSite, 'GET', '/site');
+  // Signed out while it was asked, which the types cannot tell.
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   if (!signedIn) return;
   if (answer.ok) message.set(answer.body.message);
   // Told of nothing: asked again as soon as there is a reason to.

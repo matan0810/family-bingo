@@ -43,7 +43,7 @@ describe('a report of a problem', () => {
       { ...REPORT, name: 'Dana' },
       null,
     ])
-      expect((await send(token, bad)).status, JSON.stringify(bad)?.slice(0, 60)).toBe(400);
+      expect((await send(token, bad)).status, JSON.stringify(bad).slice(0, 60)).toBe(400);
     expect(kept()).toEqual([]);
   });
 

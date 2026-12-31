@@ -31,6 +31,12 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 - The rating list and the results no longer slide sideways on the smallest phones (320 pixels wide).
 
+### Security
+
+- The server takes a body only when it says that it is JSON. Any other gets `415`.
+- The Google secrets go to the server with no file of them left on the way, and every job has a time limit.
+- A development tool (`ws`) is updated past its advisories. It is no part of the site.
+
 ## [0.12.1] - 2026-12-30
 
 ### Changed

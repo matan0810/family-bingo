@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
 /** Something on its way to the server: the button that sends it rests until it is done. */
 export function useSending() {
@@ -12,7 +12,7 @@ export function useSending() {
     }
   };
   /** For a form's `onSubmit`. */
-  const submit = (work: () => unknown) => (e: FormEvent) => {
+  const submit = (work: () => unknown) => (e: SubmitEvent) => {
     e.preventDefault();
     void run(work);
   };

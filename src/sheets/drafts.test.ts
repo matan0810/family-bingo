@@ -4,7 +4,7 @@ import { MAX_LENGTH } from '../../shared/game/config';
 import { parseDrafts } from './drafts';
 
 const [text] = NEW_ITEMS.map((item: { text: string }) => item.text);
-const [subject = '', other] = PLAYERS;
+const [subject, other] = PLAYERS;
 
 it('reads drafts back as they were kept', () => {
   const kept = { [subject]: { text, involved: [other] }, '': { text, involved: [] } };

@@ -29,7 +29,7 @@ const REGIONS =
 
 const LETTER = 0x1f1e6 - 'A'.charCodeAt(0);
 const flagOf = (region: string) =>
-  String.fromCodePoint(...[...region].map((letter) => LETTER + letter.charCodeAt(0)));
+  String.fromCodePoint(...Array.from(region, (letter) => LETTER + letter.charCodeAt(0)));
 
 export const FLAGS: readonly { region: string; flag: string }[] = REGIONS.split(' ').map(
   (region) => ({ region, flag: flagOf(region) }),

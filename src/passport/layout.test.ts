@@ -7,7 +7,7 @@ import { halfAt, outline } from './shapes';
 
 const SHAPES = STAMPS.lists.shape;
 /** Every letter as wide as a wide one of the widest typeface. */
-const width = (text: string) => [...text].length * 0.62;
+const width = (text: string) => Array.from(text).length * 0.62;
 const TITLES = [
   'אב',
   'סוף שבוע בצפון',

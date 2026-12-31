@@ -24,7 +24,7 @@ export function nextVersion(current: string, bump: Bump): string {
 function sections(changelog: string) {
   const headings = [...changelog.matchAll(SECTION_PATTERN)];
   return headings.map((heading, index) => {
-    const start = (heading.index ?? 0) + heading[0].length;
+    const start = heading.index + heading[0].length;
     const end = headings[index + 1]?.index ?? changelog.length;
     return {
       name: heading[1] ?? '',

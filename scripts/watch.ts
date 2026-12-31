@@ -98,7 +98,7 @@ export function github(repo: string, token: string) {
           title: String(issue.title),
           open: issue.state === 'open',
           createdAt: Date.parse(String(issue.created_at)),
-          closedAt: issue.closed_at ? Date.parse(String(issue.closed_at)) : null,
+          closedAt: typeof issue.closed_at === 'string' ? Date.parse(issue.closed_at) : null,
         }),
       ),
     tell: async (label: string, { title, body }: Alert): Promise<void> => {
