@@ -1,5 +1,10 @@
 /** What the site's admin does, each told how it went. */
-import { parseAdminOverview, readFoundPeople, type FoundPerson } from '../../../shared/admin';
+import {
+  parseAdminOverview,
+  readFoundPeople,
+  type FoundPerson,
+  type Stop,
+} from '../../../shared/admin';
 import type { MESSAGE_DAYS } from '../../../shared/site';
 import { strings } from '../../i18n/current';
 import { ask } from '../../ui/ask';
@@ -51,6 +56,13 @@ export async function finishReport(id: number) {
 
 /** An error that was handled goes; met again, it comes back. */
 export const finishError = (id: number) => changed('DELETE', `/admin/errors/${id}`);
+
+/** Stops one thing for everyone, which is asked about first, or allows it again. */
+export async function setStop(what: Stop, stop: boolean) {
+  const { text, stop: yes } = strings().admin.stops[what];
+  if (stop && !(await ask({ text, yes, danger: true }))) return;
+  return changed('POST', '/admin/stops', { what, stop });
+}
 
 /** Undefined when there was no answer, and then it said why. */
 export async function findPeople(title: string, name: string): Promise<FoundPerson[] | undefined> {

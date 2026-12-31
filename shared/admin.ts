@@ -1,4 +1,4 @@
-import { bool, list, num, orNull, shape, str, type Read } from './check.ts';
+import { bool, list, num, oneOf, orNull, safely, shape, str, whole, type Read } from './check.ts';
 import { ADMIN_ERRORS_MAX, readAdminError, type AdminError } from './errorReport.ts';
 import { ID } from './ids.ts';
 import { ADMIN_REPORTS_MAX, readAdminReport, type AdminReport } from './reports.ts';
@@ -46,6 +46,10 @@ export const SITE_ACTIONS = [
   'person.delete',
   'report.done',
   'error.done',
+  'sign-in.stop',
+  'sign-in.resume',
+  'games.stop',
+  'games.resume',
 ] as const;
 export type SiteAction = (typeof SITE_ACTIONS)[number];
 export const isSiteAction = (value: unknown): value is SiteAction =>
@@ -59,6 +63,7 @@ export const SITE_LOG_SHOWN = 100;
 /** What the admin's page shows (`GET /admin`). */
 export interface AdminOverview {
   totals: Totals;
+  stopped: Stop[];
   /** How many devices came, and never which. */
   uses: AdminUse[];
   message: SiteMessage | null;
@@ -69,6 +74,10 @@ export interface AdminOverview {
   /** On visitors' devices, the last met first. */
   errors: AdminError[];
 }
+
+/** What the admin may stop, each by itself, when something goes wrong. Whoever is in goes on. */
+export const STOPS = ['sign-in', 'games'] as const;
+export type Stop = (typeof STOPS)[number];
 
 /** Someone the admin looked for by name (`POST /admin/people`): only what tells namesakes apart. */
 export interface FoundPerson {
@@ -94,9 +103,8 @@ export const readFoundPeople = list(
   { max: ADMIN_FOUND_MAX },
 );
 
-const count = num({ min: 0, max: Number.MAX_SAFE_INTEGER, int: true });
 const readEntry = shape<{ at: number; action: string }>(
-  { at: count, action: str({ max: 40 }) },
+  { at: whole, action: str({ max: 40 }) },
   {},
   { open: true },
 );
@@ -108,20 +116,21 @@ const readLog: Read<SiteLogEntry[]> = (value, path) =>
 const read = shape<AdminOverview>(
   {
     totals: shape<Totals>(
-      { games: count, playing: count, finished: count, accounts: count, active: count },
+      { games: whole, playing: whole, finished: whole, accounts: whole, active: whole },
       {},
       { open: true },
     ),
+    stopped: list(oneOf(STOPS), { max: STOPS.length }),
     uses: list(readAdminUse, { max: USES.length }),
     message: readMessage,
     health: shape<Health>(
       {
         version: orNull(str({ max: 20 })),
-        deployedAt: orNull(count),
-        bytes: orNull(count),
+        deployedAt: orNull(whole),
+        bytes: orNull(whole),
         failures: list(
           shape<Failure>(
-            { where: str({ max: 100 }), kind: str({ max: 60 }), times: count, lastAt: count },
+            { where: str({ max: 100 }), kind: str({ max: 60 }), times: whole, lastAt: whole },
             {},
           ),
           { max: FAILURES_SHOWN },
@@ -139,10 +148,4 @@ const read = shape<AdminOverview>(
 );
 
 /** The Worker's answer, or undefined for anything else. */
-export function parseAdminOverview(value: unknown): AdminOverview | undefined {
-  try {
-    return read(value, '');
-  } catch {
-    return undefined;
-  }
-}
+export const parseAdminOverview = safely(read);

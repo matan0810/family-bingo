@@ -6,7 +6,7 @@ import { countUses } from './uses';
 import { finishSignIn, startSignIn } from './auth';
 import { signOut, startSession } from './session';
 import { deleteAccount, readMe, setPassport } from './me';
-import { clearMessage, finishError, finishReport, readAdmin, setMessage } from './admin';
+import { clearMessage, finishError, finishReport, readAdmin, setMessage, setStop } from './admin';
 import { recordFailure } from './failures';
 import { readSite } from './message';
 import { deletePerson, findPeople } from './people';
@@ -57,6 +57,7 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/admin', readAdmin],
   ['POST', '/admin/message', setMessage],
   ['DELETE', '/admin/message', clearMessage],
+  ['POST', '/admin/stops', setStop],
   ['DELETE', '/admin/errors/:id', finishError],
   ['DELETE', '/admin/reports/:id', finishReport],
   ['POST', '/admin/people', findPeople],

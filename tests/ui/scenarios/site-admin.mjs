@@ -181,6 +181,44 @@ await scenario(async () => {
   check('…or delete it, once handled', !row('SELECT 1 FROM reports'));
   await done(site);
 });
+// What the admin stops is refused in words, and goes on once allowed again.
+await scenario(async () => {
+  const admin = await person('site-admin');
+  await makeAdmin(admin);
+  const p = await visit({ who: admin, path: 'account/admin' });
+  await p.click('#stops summary');
+  p.refuse = true;
+  await p.click('[data-stop="games"]');
+  await settled(p);
+  check('stopping asks first', !row('SELECT 1 FROM stops'));
+  for (const what of ['games', 'sign-in']) {
+    await p.click(`[data-stop="${what}"]`);
+    await p.waitForSelector(`[data-stop="${what}"]:not(.bad)`);
+  }
+  check('both are stopped', row('SELECT COUNT(*) AS n FROM stops').n === 2);
+
+  const other = await visit({ who: await person('someone'), path: 'new' });
+  await other.fill('#groupTitle', NEWS.en);
+  await other.fill('#groupName', P[0]);
+  await other.click('.opening [type="submit"]');
+  await settled(other);
+  check(
+    'a new game is refused, in words',
+    (await other.isVisible('#groupTitle')) && (await other.textContent('#toast')).includes('עצורה'),
+    await other.textContent('#toast'),
+  );
+  await done(other);
+  const out = await visit({ path: 'signed-in?error=stopped' });
+  check('…and so is signing in', (await out.innerText('[role="alert"]')).includes('עצורה'));
+  await done(out);
+
+  for (const what of ['games', 'sign-in']) {
+    await p.click(`[data-stop="${what}"]`);
+    await p.waitForSelector(`[data-stop="${what}"].bad`);
+  }
+  check('…until allowed again', !row('SELECT 1 FROM stops'));
+  await done(p);
+});
 // A device is counted once a day, with nothing of whose it is, and the admin is not.
 await scenario(async () => {
   const uses = () =>

@@ -386,9 +386,6 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 What the template asks for and this project leaves out, approved by the owner. Not to be raised again,
 nor built, unless the owner asks:
 
-- **No switches that stop new groups or sign-in** on the admin's page (`SERVER.md`, "The admin's page", 6;
-  the owner, 2026-12-27). It is a family's site, and opening games and joining are limited already
-  (`shared/limits.ts`).
 - **What is personal is behind ⚙️ and 🧳 on the home screen** (the owner, 2026-12-29), not under a circle of the
   person's. The order within is the standard's.
 

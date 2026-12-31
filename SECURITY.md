@@ -43,7 +43,8 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
 - **Of a group:** its invite, as a keyed hash and sealed, its game, the look of its stamp, its past games, and a log of who did what
   (never a prediction's words), for a year.
 - **Of someone put aside in a group:** the same as before, and when it was, for a year (`DESIGN.md`, section 6).
-- **Of the site:** the admin's message to everyone, until its time is over; and the server's own failures: the
+- **Of the site:** the admin's message to everyone, until its time is over; what the admin stopped, until it is allowed
+  again; and the server's own failures: the
   address's shape, the kind of error and how often, never who met it, for 90 days; and a log of the
   admin's acts, each with its time and nothing of whom, for a year. The admin's sums are counted
   from the tables when asked for.
@@ -71,6 +72,7 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
 | Two writes at once, or a late one            | One transaction, which checks the phase itself                                                                                                                                                                        | `game.test.ts`, `tests/worker/run.mjs`                                    |
 | Listening to a group's live line             | A signed ticket, for one member, one group and a minute; the site's origin only; the line carries no data                                                                                                             | `live.test.ts`, `tests/worker/run.mjs`                                    |
 | Stolen or forged sign-in                     | The code flow with PKCE, a one-time code tied to the browser that began                                                                                                                                               | `accounts.test.ts`                                                        |
+| An attack by sign-ins or new games           | The site's admin stops either for everyone else; whoever is in goes on                                                                                                                                                | `accounts.test.ts`, `admin.test.ts`, browser test (`site-admin`)          |
 | An invite read out of the database           | Sealed with AES-GCM under a key made of `ACCOUNT_PEPPER` and the group; told to the group's admins only                                                                                                               | `groups.test.ts`                                                          |
 | An invite leaking from the address           | It leaves the address and the history at once, and is never part of the way to Google                                                                                                                                 | browser test (`sign-in`)                                                  |
 | The admin's deletion misused                 | Checked first on every request; both names in full, no list and no words of anyone's; the name typed again                                                                                                            | `people.test.ts`, `app.test.ts`, browser test (`site-admin`)              |

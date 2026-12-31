@@ -1,6 +1,6 @@
 import type { AdminOverview, Totals } from '../../shared/admin';
 import { isRecord } from '../../shared/check';
-import { readNewMessage } from '../../shared/requests';
+import { readNewMessage, readStop } from '../../shared/requests';
 import { DAY_MS } from '../../shared/time';
 import { MONTH_DAYS } from '../../shared/usage';
 import { adminOf } from './admins';
@@ -12,6 +12,7 @@ import { messageNow } from './message';
 import { listReports } from './reports';
 import { listSiteLog, siteLog } from './siteLog';
 import { int, first, rowId, type Sql } from './sql';
+import { listStopped } from './stops';
 import { listUses } from './uses';
 
 // The site as a whole, for its admin: sums with no names, a line to everyone, and how the server
@@ -49,23 +50,35 @@ async function sizeOf(sql: Sql): Promise<number | null> {
 /** All of the page, which each change answers with too. */
 async function overview(env: Env): Promise<Response> {
   const sql = env.DB;
-  const [totals, message, bytes, failures, log, reports, errors, uses] = await Promise.all([
-    totalsOf(sql),
-    messageNow(sql),
-    sizeOf(sql),
-    listFailures(sql),
-    listSiteLog(sql),
-    listReports(sql),
-    listErrors(sql),
-    listUses(sql),
-  ]);
+  const [totals, message, bytes, failures, log, reports, errors, uses, stopped] = await Promise.all(
+    [
+      totalsOf(sql),
+      messageNow(sql),
+      sizeOf(sql),
+      listFailures(sql),
+      listSiteLog(sql),
+      listReports(sql),
+      listErrors(sql),
+      listUses(sql),
+      listStopped(sql),
+    ],
+  );
   const health = {
     version: env.VERSION ?? null,
     deployedAt: Number(env.DEPLOYED_AT) || null,
     bytes,
     failures,
   };
-  return json({ totals, message, health, log, reports, errors, uses } satisfies AdminOverview);
+  return json({
+    totals,
+    stopped,
+    message,
+    health,
+    log,
+    reports,
+    errors,
+    uses,
+  } satisfies AdminOverview);
 }
 
 /** GET /admin: what the admin's page shows. */
@@ -94,6 +107,25 @@ export async function clearMessage(request: Request, env: Env): Promise<Response
   await env.DB.batch([
     siteLog(env.DB, 'message.clear', 'SELECT 1 FROM site_message'),
     env.DB.prepare('DELETE FROM site_message'),
+  ]);
+  return overview(env);
+}
+
+/** POST /admin/stops {what, stop}: stops one thing, or allows it again; noted only when it changed. */
+export async function setStop(request: Request, env: Env): Promise<Response> {
+  await adminOf(request, env);
+  const { what, stop } = await readBody(request, readStop);
+  const there = 'EXISTS (SELECT 1 FROM stops WHERE what = ?3)';
+  await env.DB.batch([
+    siteLog(
+      env.DB,
+      `${what}.${stop ? 'stop' : 'resume'}`,
+      `SELECT 1 WHERE ${stop ? 'NOT ' : ''}${there}`,
+      what,
+    ),
+    env.DB.prepare(
+      stop ? 'INSERT OR IGNORE INTO stops (what) VALUES (?1)' : 'DELETE FROM stops WHERE what = ?1',
+    ).bind(what),
   ]);
   return overview(env);
 }

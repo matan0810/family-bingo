@@ -179,13 +179,14 @@ line of the account that only the admin sees. To anybody else it gives their acc
 - **Errors on visitors' devices,** the last met first, each until it is marked as handled: what fell and where in the
   site's files, the screen, the versions and the browsers, and on how many devices. Never whose.
 - **The log:** what the admin did here and when, newest first, for a year, folded: a message put up or taken
-  down, a person deleted, a problem or an error handled. Never whom, nor which game: whoever asked to be deleted is not kept in it either.
+  down, a person deleted, a problem or an error handled, something stopped or allowed again. Never whom, nor which game: whoever asked to be deleted is not kept in it either.
+- **Stopping,** for when something goes wrong, folded unless something is stopped: signing in, for everyone but the
+  site's admin, and opening new games. Each is asked about first and stays until it is allowed again. Whoever is
+  signed in goes on, and so do the games there are and joining them.
 - **Deleting one person** for good at once, for a request that came by email, folded away. Both the game's
   name and the person's are typed in full; the answer is when each such game was opened and how many play
   it, never a list of games, nor what anyone wrote. Anyone but the owner of the game can be deleted, in any
   phase: playing, waiting, or put aside.
-
-It has no way to stop new games or signing in (`CLAUDE.md`, section 13, "Exemptions from the standard").
 
 **What is left of someone deleted for good,** in each of these ways: their place in past games and
 their lines in the group's log (until the log's own time is up), both without the name. Their name

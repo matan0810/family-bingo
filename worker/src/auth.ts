@@ -2,7 +2,9 @@ import { displayName, SIGN_IN_BACK as BACK, SIGN_IN_SECRET } from '../../shared/
 import { isRecord } from '../../shared/check';
 import { base64url, newSecret } from '../../shared/ids';
 import type { Env } from './env';
+import { isAdmin } from './admins';
 import { HttpError } from './http';
+import { isStopped } from './stops';
 import { hasPepper, keyed } from './pepper';
 import { address, limited } from './rate';
 import { fromBase64url } from './seal';
@@ -157,6 +159,8 @@ export async function finishSignIn(request: Request, env: Env): Promise<Response
   const who = readIdToken(idToken, env.GOOGLE_CLIENT_ID, await nonceOf(env, state), now);
   if (!who) return redirect(toSite(env, '/signed-in', { error: 'failed', back }));
   const user = await keyed(env, `google:${who.sub}`);
+  if (!isAdmin(env, user) && (await isStopped(env.DB, 'sign-in')))
+    return redirect(toSite(env, '/signed-in', { error: 'stopped', back }));
   return redirect(
     toSite(
       env,

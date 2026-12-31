@@ -13,5 +13,7 @@ export const REFUSALS = {
   'wrong-phase': 409,
   'not-enough': 409,
   'service-full': 503,
+  /** The site's admin stopped it for now. */
+  stopped: 503,
 } as const;
 export type Refusal = keyof typeof REFUSALS;

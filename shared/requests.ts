@@ -1,3 +1,4 @@
+import { STOPS, type Stop } from './admin.ts';
 import { bool, DataError, list, oneOf, shape, str, type Read } from './check.ts';
 import {
   CEREMONIES,
@@ -72,6 +73,11 @@ export const readNewMessage = shape<{
   en?: string;
   days: (typeof MESSAGE_DAYS)[number];
 }>({ he: line, days: oneOf(MESSAGE_DAYS) }, { en: line });
+/** What the site's admin stops, or allows again. */
+export const readStop = shape<{ what: Stop; stop: boolean }>(
+  { what: oneOf(STOPS), stop: bool },
+  {},
+);
 /** A problem, in the words of whoever met it. */
 export const readReport = shape<Report>({ ...reportFields, words: typed(LIMITS.report) }, {});
 export const readRole = shape<{ role: 'admin' | 'member' }>(

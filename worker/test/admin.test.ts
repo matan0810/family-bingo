@@ -58,6 +58,33 @@ describe('the site in numbers', () => {
   });
 });
 
+describe('stopping new games', () => {
+  const stop = (token: string, on: boolean) =>
+    call('POST', '/admin/stops', { token, body: { what: 'games', stop: on } });
+
+  it('refuses new ones alone, until allowed again, and is noted only when it changes', async () => {
+    const token = await admin();
+    const f = await family(2);
+    const open = () =>
+      call('POST', '/groups', { token: f.admin.token, body: { title: TITLE, name: 'x' } });
+    await stop(token, true);
+    await stop(token, true);
+    expect((await siteAs(token)).stopped).toEqual(['games']);
+    const refused = await open();
+    expect([refused.status, await refused.json()]).toEqual([
+      503,
+      { error: 'stopped', code: 'stopped' },
+    ]);
+    expect((await call('GET', `/groups/${f.id}`, { token: f.admin.token })).status).toBe(200);
+    await stop(token, false);
+    await stop(token, false);
+    expect((await open()).status).toBe(201);
+    const { stopped, log } = await siteAs(token);
+    expect(stopped).toEqual([]);
+    expect(log.map(({ action }) => action)).toEqual(['games.resume', 'games.stop']);
+  });
+});
+
 describe('a message to everyone', () => {
   it('is told to everyone until its time is over', async () => {
     const token = await admin();

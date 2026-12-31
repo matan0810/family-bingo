@@ -1,4 +1,4 @@
-import type { SiteAction } from '../../shared/admin';
+import type { SiteAction, Stop } from '../../shared/admin';
 import type { AuditAction } from '../../shared/audit';
 import type { StampDesign } from '../../shared/game/stamps';
 import type { PassportDesign } from '../../shared/passport';
@@ -90,6 +90,21 @@ export const he = {
     errorsNone: 'אין שגיאות שמחכות.',
     metOn: (devices: number, when: string) => `מכשירים: ${devices} · לאחרונה: ${when}`,
     fell: 'המסך נפל',
+    stopsTitle: '⚠️ עצירה בשעת תקלה',
+    stops: {
+      'sign-in': {
+        stop: 'עצירת הכניסה לאתר',
+        text: 'אי אפשר יהיה להתחבר לאתר, גם לא עם חשבון קיים. מי שכבר בפנים ממשיך כרגיל, והכניסה שלך כמנהל נשארת פתוחה.',
+        stopped: 'הכניסה לאתר עצורה. רק מנהל האתר יכול להתחבר.',
+        resume: 'מחזירים את הכניסה',
+      },
+      games: {
+        stop: 'עצירת משחקים חדשים',
+        text: 'אי אפשר יהיה לפתוח משחקים חדשים. המשחקים שכבר קיימים ממשיכים כרגיל, וגם ההצטרפות אליהם.',
+        stopped: 'פתיחת משחקים חדשים עצורה. המשחקים הקיימים ממשיכים כרגיל.',
+        resume: 'מחזירים משחקים חדשים',
+      },
+    } satisfies Record<Stop, Record<'stop' | 'text' | 'stopped' | 'resume', string>>,
     health: 'מצב השרת',
     siteVersion: 'גרסת האתר',
     serverVersion: 'גרסת השרת',
@@ -108,6 +123,10 @@ export const he = {
       'person.delete': 'נמחק אדם לפי בקשה',
       'report.done': 'דיווח על תקלה סומן כטופל',
       'error.done': 'שגיאה במכשירים סומנה כטופלה',
+      'sign-in.stop': 'הכניסה לאתר נעצרה',
+      'sign-in.resume': 'הכניסה לאתר חזרה',
+      'games.stop': 'פתיחת משחקים חדשים נעצרה',
+      'games.resume': 'פתיחת משחקים חדשים חזרה',
     } satisfies Record<SiteAction, string>,
     findTitle: '🗑️ מחיקת אדם לפי בקשה',
     note: 'כותבים את שם המשחק ואת הכינוי במשחק בדיוק כפי שנמסרו בבקשה.',
@@ -611,6 +630,7 @@ export const he = {
     signIn: 'כניסה עם Google',
     signInFailed: 'הכניסה לא הצליחה',
     signInCancelled: 'הכניסה בוטלה. אפשר לנסות שוב.',
+    signInStopped: 'הכניסה לאתר עצורה כרגע. אפשר לנסות שוב מאוחר יותר.',
     signInUnavailable: 'הכניסה עוד לא פעילה באתר הזה.',
     signInExpired: 'עבר יותר מדי זמן. מנסים שוב?',
     invitedTo: 'הוזמנתם אל',
@@ -726,6 +746,7 @@ export const he = {
       'wrong-phase': '✋ המשחק כבר עבר לשלב אחר',
       'not-enough': '✋ אין מספיק ניחושים לכרטיסים',
       'service-full': '⚠️ האתר מלא כרגע',
+      stopped: '✋ פתיחת משחקים חדשים עצורה כרגע. אפשר לנסות שוב מאוחר יותר.',
       out: 'צריך להיכנס מחדש',
       busy: '✋ יותר מדי פעולות ברצף. מחכים רגע ומנסים שוב.',
       failed: '⚠️ משהו השתבש. מנסים שוב?',

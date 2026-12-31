@@ -17,6 +17,7 @@ import { notify } from './live';
 import { capped, limited } from './rate';
 import { userOf } from './session';
 import { first, int, known, maybe, rows, text } from './sql';
+import { isStopped } from './stops';
 import { viewOf } from './view';
 
 // A group as a whole: opening it, its title, its stamp, its log, its end.
@@ -26,6 +27,7 @@ export async function createGroup(request: Request, env: Env): Promise<Response>
   const user = await userOf(request, env);
   await limited(env, 'WRITE_LIMITER', user);
   const { title, name, symbols = [] } = await readBody(request, readCreateGroup);
+  if (await isStopped(env.DB, 'games')) throw refuse('stopped');
   const counts = await first(
     env.DB.prepare(
       `SELECT (SELECT COUNT(*) FROM groups) AS total,

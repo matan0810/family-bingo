@@ -40,6 +40,7 @@ describe('the admin addresses', () => {
   it.each([
     ['GET', '/admin'],
     ['POST', '/admin/message', { he: 'x', days: 1 }],
+    ['POST', '/admin/stops', { what: 'games', stop: true }],
     ['DELETE', '/admin/message'],
     ['DELETE', '/admin/errors/1'],
     ['DELETE', '/admin/reports/1'],

@@ -14,6 +14,8 @@ function why(error: string | null, { group }: Strings): string {
       return group.signInCancelled;
     case 'unavailable':
       return group.signInUnavailable;
+    case 'stopped':
+      return group.signInStopped;
     case 'busy':
     case 'failed':
     case 'none':

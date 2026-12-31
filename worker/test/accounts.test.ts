@@ -5,7 +5,7 @@ import { SIGN_IN_CODE } from '../../shared/account';
 import { PASSPORTS } from '../../shared/passport';
 import { hmac, sha256 } from '../../shared/hash';
 import { CODE_MS } from '../src/session';
-import { account, call, env } from './client';
+import { account, admin, call, env } from './client';
 import { googleIdToken } from './local';
 
 const count = (table: string): number =>
@@ -193,6 +193,21 @@ describe('signing in with Google', () => {
     for (let k = 0; k < PER_MINUTE.SIGN_IN_LIMITER; k++) last = await start('/join');
     const params = siteParams(last);
     expect([params.get('error'), params.get('back')]).toEqual(['busy', '/join']);
+  });
+
+  it('is stopped by the admin for everyone else, and whoever is in goes on', async () => {
+    const { token: mine } = await account('someone');
+    const token = await admin();
+    const stop = (on: boolean) =>
+      call('POST', '/admin/stops', { token, body: { what: 'sign-in', stop: on } });
+    expect((await stop(true)).status).toBe(200);
+    const { params } = await signIn({ sub: 'someone' }, '/join');
+    expect([params.get('error'), params.get('back')]).toEqual(['stopped', '/join']);
+    expect(count('sign_in_codes')).toBe(0);
+    expect((await call('GET', '/me', { token: mine })).status).toBe(200);
+    expect((await signIn({ sub: 'owner' })).code).not.toBe('');
+    await stop(false);
+    expect((await signIn({ sub: 'someone' })).code).not.toBe('');
   });
 
   it('lands only on a path of the site', async () => {

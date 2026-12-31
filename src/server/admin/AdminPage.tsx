@@ -13,6 +13,7 @@ import { Reports } from './Reports';
 import { SiteHealth } from './SiteHealth';
 import { SiteLog } from './SiteLog';
 import { SiteNumbers } from './SiteNumbers';
+import { Stops } from './Stops';
 
 type Props = Pick<ReturnType<typeof useAnswer<Me>>, 'body' | 'why' | 'again'>;
 /** The site as a whole, for its admin; to anybody else, the code that `ADMIN_USERS` takes. */
@@ -53,6 +54,7 @@ function Site() {
           <SiteHealth health={site.health} />
           <DeviceErrors errors={site.errors} onChange={set} />
           <SiteLog log={site.log} />
+          <Stops stopped={site.stopped} onChange={set} />
         </>
       )}
       <Fold id="findPerson" title={t.admin.findTitle}>

@@ -55,3 +55,9 @@
 .facts dd {
   margin: 0;
 }
+.halt {
+  margin-bottom: 18px;
+}
+.halt p {
+  margin: 0 0 8px;
+}
