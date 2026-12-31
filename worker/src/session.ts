@@ -73,23 +73,30 @@ export async function startSession(request: Request, env: Env): Promise<Response
 const bearer = (request: Request): string | undefined =>
   /^Bearer ([\w-]{20,100})$/.exec(request.headers.get('Authorization') ?? '')?.[1];
 
+/** An account is marked as seen once in this long: reading a game must not cost a write each time. */
+const SEEN_MS = DAY_MS;
+
 /**
- * The user a request's session token names; a 401 without a valid one. The same statement
- * marks the account as seen now, which keeps it from the deletion of idle accounts.
+ * The user a request's session token names; a 401 without a valid one. It also marks the account as
+ * seen, which keeps it from the deletion of idle accounts.
  */
 export async function userOf(request: Request, env: Env): Promise<string> {
   const token = bearer(request);
+  const now = Date.now();
   const row =
     token && hasPepper(env)
       ? await first(
           env.DB.prepare(
-            `UPDATE users SET last_seen_at = ?2 WHERE id = (
-               SELECT user FROM sessions WHERE token_hash = ?1 AND expires_at > ?2
-             ) RETURNING id`,
-          ).bind(await keyed(env, token), Date.now()),
+            `SELECT users.id, users.last_seen_at AS seen FROM sessions JOIN users ON users.id = sessions.user
+             WHERE sessions.token_hash = ?1 AND sessions.expires_at > ?2`,
+          ).bind(await keyed(env, token), now),
         )
       : undefined;
   if (typeof row?.id !== 'string') throw new HttpError(401, 'Not signed in');
+  if (Number(row.seen) <= now - SEEN_MS)
+    await env.DB.prepare('UPDATE users SET last_seen_at = ?2 WHERE id = ?1')
+      .bind(row.id, now)
+      .run();
   return row.id;
 }
 

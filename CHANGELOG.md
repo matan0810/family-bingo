@@ -12,6 +12,10 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 - The site's admin can stop signing in, or opening new games, when something goes wrong. Whoever is in goes on.
 
+### Changed
+
+- The server notes that an account is in use once a day, not at every request: far fewer writes of the free plan's day.
+
 ## [0.13.0] - 2026-12-31
 
 ### Added

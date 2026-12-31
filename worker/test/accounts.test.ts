@@ -298,12 +298,17 @@ describe('an account', () => {
     for (const table of tables) expect(code, table).toContain(`DELETE FROM ${table} `);
   });
 
-  it('is marked as seen on every signed-in call', async () => {
+  it('is marked as seen by a signed-in call, once a day', async () => {
     const { token } = await session();
-    env.DB.raw.prepare('UPDATE users SET last_seen_at = 5').run();
-    await call('GET', '/me', { token });
-    const seen = env.DB.raw.prepare('SELECT last_seen_at AS at FROM users').get();
-    expect(Number(seen?.at)).toBeGreaterThan(Date.now() - 60_000);
+    const callAt = async (last: number) => {
+      env.DB.raw.prepare('UPDATE users SET last_seen_at = ?').run(last);
+      await call('GET', '/me', { token });
+      return Number(env.DB.raw.prepare('SELECT last_seen_at AS at FROM users').get()?.at);
+    };
+    const hour = 60 * 60 * 1000;
+    const today = Date.now() - 23 * hour;
+    expect(await callAt(today)).toBe(today);
+    expect(await callAt(Date.now() - 25 * hour)).toBeGreaterThan(Date.now() - hour);
   });
 
   it('keeps the Google id and the token only as HMACs under the secret key', async () => {
