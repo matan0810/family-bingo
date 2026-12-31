@@ -8,7 +8,7 @@ import { nextVersion } from './changelog';
 let dir = '';
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'bump-'));
-  for (const file of ['package.json', 'package-lock.json', 'scripts'])
+  for (const file of ['package.json', 'package-lock.json', 'scripts', 'shared'])
     cpSync(file, join(dir, file), { recursive: true });
   writeFileSync(join(dir, 'CHANGELOG.md'), '## [Unreleased]\n\n- Something.\n');
 });

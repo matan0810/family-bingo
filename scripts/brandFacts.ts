@@ -3,8 +3,7 @@
  * the colours in the design tokens (src/styles/global.css), the address in package.json.
  * Read by the build (the page's title, description and link card) and by scripts/brand.ts.
  */
-import { readFileSync } from 'node:fs';
-import { isRecord } from '../shared/check.ts';
+import { readJson, readText } from './project.ts';
 
 export interface Brand {
   name: string;
@@ -30,8 +29,6 @@ export const ICONS = [
   { path: 'icons/icon-maskable-512.png', size: 512, purpose: 'maskable' },
 ] as const;
 
-const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-
 function text(value: unknown, what: string, max: number): string {
   if (typeof value !== 'string' || !value.trim() || value.length > max)
     throw new Error(`brand.json: ${what} must be a text of 1 to ${max} characters`);
@@ -45,13 +42,10 @@ function token(css: string, name: string): string {
 }
 
 export function readBrand(): Brand {
-  const raw: unknown = JSON.parse(read('brand.json'));
-  const pkg: unknown = JSON.parse(read('package.json'));
-  if (!isRecord(raw)) throw new Error('brand.json: expected an object');
-  if (!isRecord(pkg)) throw new Error('package.json: expected an object');
-  const homepage = text(pkg.homepage, 'homepage', 200).replace(/\/$/, '');
+  const raw = readJson('brand.json');
+  const homepage = text(readJson('package.json').homepage, 'homepage', 200).replace(/\/$/, '');
   if (!homepage.startsWith('https://')) throw new Error('package.json: homepage must be https');
-  const css = read('src/styles/global.css');
+  const css = readText('src/styles/global.css');
   const locale = text(raw.locale, 'locale', 10);
   if (!/^[a-z]{2}_[A-Z]{2}$/.test(locale)) throw new Error('brand.json: locale like he_IL');
   return {

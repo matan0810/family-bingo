@@ -49,7 +49,11 @@ export async function serve(dir, change = (text) => text) {
 /** The build that ships; server.mjs serves the one that speaks to the test's own server. */
 export const SHIPPED = await serve('dist');
 
-export const browser = await chromium.launch(CHROMIUM ? { executablePath: CHROMIUM } : {});
+export const browser = await chromium.launch({
+  ...(CHROMIUM && { executablePath: CHROMIUM }),
+  // Nothing outside this machine is reached, not even by a connection the browser opens early.
+  args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'],
+});
 let pass = 0;
 let fail = 0;
 export const check = (name, ok, got) => {

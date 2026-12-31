@@ -23,7 +23,7 @@ export interface Usage {
   day?: { requests: number; rowsRead: number; rowsWritten: number } | undefined;
 }
 
-export interface Crossed extends Alert {
+interface Crossed extends Alert {
   /** A database that fills is told once for good; a busy day again when it comes back after a month. */
   once: boolean;
 }

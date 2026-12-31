@@ -5,7 +5,7 @@ import { involves, subjectOf } from './predictions';
 import { weightOf } from './stars';
 import type { Cards, Item } from './types';
 
-export type Random = () => number;
+type Random = () => number;
 type Weight = (item: Item) => number;
 
 /** What the cap counts by; general events are one subject of their own. */
@@ -47,7 +47,7 @@ export function shuffle<T>(list: readonly T[], rand: Random = Math.random): T[] 
     .map(({ x }) => x);
 }
 
-export interface CardRules {
+interface CardRules {
   players: readonly string[];
   /** The active predictions. */
   items: readonly Item[];

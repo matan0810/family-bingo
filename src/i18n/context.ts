@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import { he } from './he';
 import type { Language, Strings } from './strings';
 
-export interface I18n {
+interface I18n {
   language: Language;
   t: Strings;
   setLanguage: (language: Language) => void;

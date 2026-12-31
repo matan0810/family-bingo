@@ -12,7 +12,7 @@ export interface Draft {
   text: string;
   involved: readonly string[];
 }
-export type Drafts = Readonly<Record<string, Draft>>;
+type Drafts = Readonly<Record<string, Draft>>;
 
 const keyOf = (member: string) => `${SAVED.draft}:${member}`;
 const isEmpty = ({ text, involved }: Draft) => !text && !involved.length;

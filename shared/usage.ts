@@ -1,4 +1,4 @@
-import { list, num, shape, type Read, DataError } from './check.ts';
+import { list, oneOf, safely, shape, whole, type Read } from './check.ts';
 
 /**
  * What the site counts of its use: how many devices opened it on a day, and what they did. A
@@ -23,20 +23,13 @@ export const USES_PER_DAY = 10_000;
 /** A day's sums are kept this long, so a season can be set beside last year's. */
 export const USE_KEEP_DAYS = 400;
 
-const use: Read<Use> = (value, path) => {
-  if (!isUse(value)) throw new DataError(path, 'not a use');
-  return value;
-};
-const read = shape<{ uses: Use[] }>({ uses: list(use, { max: USES.length }) }, {});
+const use = oneOf(USES);
+const read = safely(shape<{ uses: Use[] }>({ uses: list(use, { max: USES.length }) }, {}));
 
 /** The things a request body counts, each once, or undefined for anything else. */
 export function parseUses(value: unknown): Use[] | undefined {
-  try {
-    const uses = [...new Set(read(value, '').uses)];
-    return uses.length ? uses : undefined;
-  } catch {
-    return undefined;
-  }
+  const uses = [...new Set(read(value)?.uses)];
+  return uses.length ? uses : undefined;
 }
 
 /** A thing's sums on the admin's page: devices, each once a day, over the last days. */
@@ -45,7 +38,6 @@ export interface AdminUse {
   week: number;
   month: number;
 }
-const whole = num({ min: 0, max: Number.MAX_SAFE_INTEGER, int: true });
 export const readAdminUse: Read<AdminUse> = shape<AdminUse>(
   { event: use, week: whole, month: whole },
   {},

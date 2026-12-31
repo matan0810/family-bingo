@@ -3,7 +3,7 @@ import { winnersOf } from '../../shared/game/places';
 import type { Result } from '../store/select';
 import { alpha, mix } from './colors';
 
-export interface Picture {
+interface Picture {
   results: readonly Result[];
   headline: string;
   title: string;
@@ -108,9 +108,15 @@ function winner(pen: Pen, r: Result, x: number, y: number, side: number, shout: 
   box(pen, from, from + u * 0.8, side, side, u * 3, mix(r.color, c.line, 0.55));
   box(pen, from, from, side, side, u * 3, mix(r.color, c.card, 0.18));
   edge(pen, u * 0.26, mix(r.color, c.line, 0.45));
+  const rtl = pen.direction === 'rtl';
+  /** A cell's corner, as it is on screen. */
+  const corner = (k: number) =>
+    [
+      from + u * (1.3 + 8 * (rtl ? n - 1 - (k % n) : k % n)),
+      from + u * (1.3 + 8 * Math.floor(k / n)),
+    ] as const;
   for (const [k, { emoji, on, inLine }] of r.cells.entries()) {
-    const cx = from + u * (1.3 + 8 * (pen.direction === 'rtl' ? n - 1 - (k % n) : k % n));
-    const cy = from + u * (1.3 + 8 * Math.floor(k / n));
+    const [cx, cy] = corner(k);
     const size = u * 7;
     const strong = inLine ? c.sun : r.color;
     if (on) box(pen, cx, cy + u * 0.4, size, size, u * 1.9, mix(r.color, '#000', 0.6));
@@ -124,12 +130,8 @@ function winner(pen: Pen, r: Result, x: number, y: number, side: number, shout: 
   // Over every cell, not under the next one.
   for (const [k, { on }] of r.cells.entries()) {
     if (!on) continue;
-    const rtl = pen.direction === 'rtl';
-    const left = from + u * (1.3 + 8 * (rtl ? n - 1 - (k % n) : k % n));
-    const at = [
-      left + u * (rtl ? 0.45 : 6.55),
-      from + u * (1.3 + 8 * Math.floor(k / n) + 6.55),
-    ] as const;
+    const [cx, cy] = corner(k);
+    const at = [cx + u * (rtl ? 0.45 : 6.55), cy + u * 6.55] as const;
     circle(pen, ...at, u * 1.25, c.card);
     circle(pen, ...at, u * 1.02, mix(r.color, '#000', 0.85));
     pen.beginPath();

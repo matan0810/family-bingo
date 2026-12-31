@@ -72,7 +72,7 @@ const SMALL = 0.7;
 
 export const isRinged = (shape: Shape) => WAYS[shape] === RINGED;
 
-export interface Laid extends Plan {
+interface Laid extends Plan {
   band: boolean;
   side: boolean;
   /** The middle of what is written, and of the symbols. */

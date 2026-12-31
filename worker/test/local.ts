@@ -3,7 +3,7 @@ import type { Env, RateLimiter } from '../src/env';
 import { testDatabase } from './sqlite';
 
 /** Rate limiters like Cloudflare's, each letting through as many as `most` says of it. */
-export function localLimiters(most: (name: Limiter) => number): Record<Limiter, RateLimiter> {
+function localLimiters(most: (name: Limiter) => number): Record<Limiter, RateLimiter> {
   const limiter = (name: Limiter): RateLimiter => {
     const seen = new Map<string, number>();
     return {

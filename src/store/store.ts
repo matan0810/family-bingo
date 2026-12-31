@@ -16,7 +16,7 @@ import type {
 import { createValue } from '../hooks/value';
 
 /** The dialog open over the screen. The settings and how to play have addresses instead. */
-export type OpenDialog =
+type OpenDialog =
   | { kind: 'cell'; id: string }
   | { kind: 'edit' | 'suggest'; id: string }
   /** A new prediction, about one player or, with null, a general event. */

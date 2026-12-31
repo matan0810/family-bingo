@@ -1,6 +1,8 @@
 // What an error on a visitor's device tells the owner, and which errors are not the site's at
 // all. Pure: reportError.ts sends it.
+import { isRecord } from '../../shared/check';
 import { cleanMessage, parseErrorReport, type ErrorReport } from '../../shared/errorReport';
+import { readStored } from '../hooks/storage';
 import { readRoute } from '../router/address';
 
 export interface ErrorPlace {
@@ -95,7 +97,7 @@ export function errorReport(
 }
 
 /** The errors this device has already sent, of one version. */
-export interface SentErrors {
+interface SentErrors {
   version: string;
   sent: string[];
 }
@@ -106,19 +108,14 @@ export const ERRORS_PER_DEVICE = 20;
 export const errorKey = ({ message, file }: ErrorReport): string => `${file} ${message}`;
 
 /** The saved list, read back; one of another version, or that does not read, is empty. */
-export function readSent(raw: string | null, version: string): SentErrors {
-  try {
-    const saved: unknown = JSON.parse(raw ?? 'null');
-    if (typeof saved === 'object' && saved !== null && Reflect.get(saved, 'version') === version) {
-      const sent: unknown = Reflect.get(saved, 'sent');
-      if (Array.isArray(sent))
-        return {
+export const readSent = (raw: string | null, version: string): SentErrors =>
+  readStored<SentErrors>(raw, { version, sent: [] }, (saved) =>
+    isRecord(saved) && saved.version === version && Array.isArray(saved.sent)
+      ? {
           version,
-          sent: sent.filter((k): k is string => typeof k === 'string').slice(0, ERRORS_PER_DEVICE),
-        };
-    }
-  } catch {
-    // Read as nothing sent.
-  }
-  return { version, sent: [] };
-}
+          sent: saved.sent
+            .filter((key): key is string => typeof key === 'string')
+            .slice(0, ERRORS_PER_DEVICE),
+        }
+      : undefined,
+  );

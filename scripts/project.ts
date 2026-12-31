@@ -5,7 +5,7 @@ import { isRecord } from '../shared/check.ts';
 type Json = Record<string, unknown>;
 
 function objectIn(value: unknown, where: string): Json {
-  if (!isRecord(value) || Array.isArray(value)) throw new Error(`${where}: expected an object`);
+  if (!isRecord(value)) throw new Error(`${where}: expected an object`);
   return value;
 }
 
@@ -15,11 +15,11 @@ function textIn(object: Json, key: string, where: string): string {
   return value;
 }
 
-/** A file by its path from the top of the repository. */
+/** A file by its path from the top of the repository, as text or as the JSON object it holds. */
 export const readText = (path: string): string =>
   readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-const readJson = (path: string): Json => objectIn(JSON.parse(readText(path)), path);
+export const readJson = (path: string): Json => objectIn(JSON.parse(readText(path)), path);
 
 /** What `package.json` says of the project. */
 export function project() {

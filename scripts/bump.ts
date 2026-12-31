@@ -4,8 +4,10 @@
  *
  *   npm run bump -- patch|minor|major
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
+import { isRecord } from '../shared/check.ts';
 import { applyRelease, nextVersion, type Bump } from './changelog.ts';
+import { project, readJson, readText } from './project.ts';
 
 const BUMPS: readonly Bump[] = ['patch', 'minor', 'major'];
 const isBump = (v: unknown): v is Bump => BUMPS.some((option) => option === v);
@@ -13,33 +15,24 @@ const root = new URL('../', import.meta.url);
 const bump = process.argv[2];
 if (!isBump(bump)) throw new Error(`Usage: npm run bump -- ${BUMPS.join('|')}`);
 
-type Json = Record<string, unknown>;
-const isRecord = (v: unknown): v is Json =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
-const readJson = async (file: string): Promise<Json> => {
-  const data: unknown = JSON.parse(await readFile(new URL(file, root), 'utf8'));
-  if (!isRecord(data)) throw new Error(`${file}: expected an object`);
-  return data;
-};
+const write = (file: string, text: string) => writeFile(new URL(file, root), text);
 const writeJson = (file: string, data: unknown) =>
-  writeFile(new URL(file, root), `${JSON.stringify(data, null, 2)}\n`);
+  write(file, `${JSON.stringify(data, null, 2)}\n`);
 
-const pkg = await readJson('package.json');
-if (typeof pkg.version !== 'string') throw new Error('package.json: expected a version');
-const version = nextVersion(pkg.version, bump);
+const version = nextVersion(project().version, bump);
 const today = new Date().toISOString().slice(0, 10);
 
-const changelogUrl = new URL('CHANGELOG.md', root);
-const changelog = applyRelease(await readFile(changelogUrl, 'utf8'), version, today);
+const changelog = applyRelease(readText('CHANGELOG.md'), version, today);
 
-const lock = await readJson('package-lock.json');
+const pkg = readJson('package.json');
+const lock = readJson('package-lock.json');
 const rootPackage = isRecord(lock.packages) ? lock.packages[''] : undefined;
 if (!isRecord(rootPackage)) throw new Error('package-lock.json: expected packages[""]');
 lock.version = version;
 rootPackage.version = version;
 pkg.version = version;
 
-await writeFile(changelogUrl, changelog);
+await write('CHANGELOG.md', changelog);
 await writeJson('package.json', pkg);
 await writeJson('package-lock.json', lock);
 console.log(`Version ${version}, dated ${today}. Commit it as "Release v${version}".`);

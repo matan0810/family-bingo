@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 /** The visitor's choice, or null: follow the device. */
 export type ThemeChoice = 'dark' | 'light' | null;
 
-export interface Theme {
+interface Theme {
   choice: ThemeChoice;
   choose: (choice: ThemeChoice) => void;
   /** What shows now, by the choice or by the device. */

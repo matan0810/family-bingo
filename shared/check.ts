@@ -43,6 +43,9 @@ export const num =
     return value;
   };
 
+/** A count, an id or a time. */
+export const whole = num({ min: 0, max: Number.MAX_SAFE_INTEGER, int: true });
+
 export const bool: Read<boolean> = (value, path) =>
   typeof value === 'boolean' ? value : fail(path, 'not true or false');
 
@@ -104,3 +107,15 @@ export const orNull =
   <T>(read: Read<T>): Read<T | null> =>
   (value, path) =>
     value === null ? null : read(value, path);
+
+/** What `read` makes of a value, or undefined when it is not that; `tell` hears why. */
+export const safely =
+  <T>(read: Read<T>, tell?: (error: unknown) => void) =>
+  (value: unknown): T | undefined => {
+    try {
+      return read(value, '');
+    } catch (error) {
+      tell?.(error);
+      return undefined;
+    }
+  };

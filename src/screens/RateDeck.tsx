@@ -1,4 +1,4 @@
-import { useEffect, useState, type PointerEvent } from 'react';
+import { useEffect, useEffectEvent, useState, type PointerEvent } from 'react';
 import { STARS } from '../../shared/game/config';
 import type { Item } from '../../shared/game/types';
 import { AboutAvatars } from '../components/AboutAvatars';
@@ -48,18 +48,19 @@ export function RateDeck({ list, given }: Props) {
     setPast(past.slice(0, -1));
     setGone(null);
   };
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const typing = e.target instanceof Element && e.target.closest('input, textarea, dialog');
-      if (typing || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey)
-        return;
-      const stars = STARS.find((k) => String(k) === e.key);
-      if (stars !== undefined) vote(stars);
-      if (e.key === 'Backspace' && past.length) back();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    const typing = e.target instanceof Element && e.target.closest('input, textarea, dialog');
+    if (typing || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey)
+      return;
+    const stars = STARS.find((k) => String(k) === e.key);
+    if (stars !== undefined) vote(stars);
+    if (e.key === 'Backspace' && past.length) back();
   });
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => onKey(e);
+    window.addEventListener('keydown', listen);
+    return () => window.removeEventListener('keydown', listen);
+  }, []);
 
   const drop = (e: PointerEvent) => {
     if (e.type === 'pointerup' && pulled !== null) vote(pulled);

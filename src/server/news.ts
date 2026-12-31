@@ -3,12 +3,12 @@ import { readNews, type SiteMessage } from '../../shared/site';
 import { createValue } from '../hooks/value';
 import { onComingBack } from '../hooks/comingBack';
 import { callFor } from './api';
-import { safely } from './read';
+import { checked } from './read';
 
 const message = createValue<SiteMessage | null>(null);
 export const { set: showNews, useValue: useNews } = message;
 
-const readSite = safely(readNews);
+const readSite = checked(readNews);
 
 /** Coming back sooner than this asks nothing. */
 const AGAIN_MS = 5 * 60_000;

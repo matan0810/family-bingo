@@ -1,8 +1,9 @@
 // What the site and the Worker both check of a sign-in and an account (the template's SERVER.md, part 2).
 
 /**
- * The code a person sends the owner to say which account is theirs: the first 12 hex digits of their stored id, which is already a keyed hash. It names an account to the owner
- * and to nobody else, and opens nothing by itself.
+ * The code a person sends the owner to say which account is theirs: the first 12 hex digits of
+ * their stored id, which is already a keyed hash. It names an account to the owner and to nobody
+ * else, and opens nothing by itself.
  */
 export const ACCOUNT_CODE = /^[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$/;
 

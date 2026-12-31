@@ -1,4 +1,4 @@
-import { bool, num, shape, str, type Read } from './check.ts';
+import { bool, safely, shape, str, whole, type Read } from './check.ts';
 
 /**
  * An error the site met on a visitor's device: what the site sends and the Worker accepts.
@@ -79,23 +79,15 @@ const fields = {
   version: str({ pattern: VERSION }),
   crash: bool,
 };
-const read: Read<ErrorReport> = shape<ErrorReport>(
-  { ...fields, browser: str({ pattern: BROWSER }) },
-  {},
-);
+const read = safely(shape<ErrorReport>({ ...fields, browser: str({ pattern: BROWSER }) }, {}));
 
 /** An error from a request body, cleaned again whatever the sender did, or undefined. */
 export function parseErrorReport(value: unknown): ErrorReport | undefined {
-  try {
-    const report = read(value, '');
-    const message = cleanMessage(report.message);
-    return message ? { ...report, message } : undefined;
-  } catch {
-    return undefined;
-  }
+  const report = read(value);
+  const message = report && cleanMessage(report.message);
+  return message ? { ...report, message } : undefined;
 }
 
-const whole = num({ min: 0, max: Number.MAX_SAFE_INTEGER, int: true });
 /** An error in the Worker's answer to the admin. */
 export const readAdminError: Read<AdminError> = shape<AdminError>(
   {

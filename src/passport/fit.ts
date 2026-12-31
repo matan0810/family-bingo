@@ -73,7 +73,7 @@ export function fitTitle(
   return best;
 }
 
-export interface RingLetter {
+interface RingLetter {
   letter: string;
   x: number;
   y: number;

@@ -2,7 +2,7 @@
 
 export type Bump = 'patch' | 'minor' | 'major';
 
-export interface ReleaseSection {
+interface ReleaseSection {
   version: string;
   date: string;
   body: string;

@@ -9,6 +9,7 @@ import {
   num,
   oneOf,
   orNull,
+  safely,
   shape,
   str,
   type Read,
@@ -211,22 +212,13 @@ const me = shape<Me>(
 );
 
 /** What `read` makes of a value, or undefined when it is not that. */
-export const safely =
-  <T>(read: Read<T>) =>
-  (value: unknown): T | undefined => {
-    try {
-      return read(value, '');
-    } catch (e) {
-      console.warn('answer', e);
-      return undefined;
-    }
-  };
-export const readGroup = safely(group);
-export const readGroups = safely(list(summary));
-export const readInviteView = safely(invite);
-export const readMe = safely(me);
+export const checked = <T>(read: Read<T>) => safely(read, (why) => console.warn('answer', why));
+export const readGroup = checked(group);
+export const readGroups = checked(list(summary));
+export const readInviteView = checked(invite);
+export const readMe = checked(me);
 /** Without what this version of the site has no words for. */
 export const readLog = (value: unknown): AuditEntry[] | undefined =>
-  safely(list(logged))(value)?.flatMap(({ action, ...entry }) =>
+  checked(list(logged))(value)?.flatMap(({ action, ...entry }) =>
     isAudit(action) ? [{ ...entry, action }] : [],
   );

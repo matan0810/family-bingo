@@ -24,7 +24,7 @@ const HOSTS = [API_ORIGIN, API_ORIGIN.replace(/^http/, 'ws')];
  * Only in the build: the dev server injects inline scripts of its own.
  * A new outside host needs a reason here and a line in SECURITY.md.
  */
-export const CONTENT_SECURITY_POLICY = [
+const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
   "script-src 'self'",
   "worker-src 'self'",

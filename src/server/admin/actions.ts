@@ -6,11 +6,11 @@ import { ask } from '../../ui/ask';
 import { toast } from '../../ui/toast';
 import { call, callFor } from '../api';
 import { showNews } from '../news';
-import { safely } from '../read';
+import { checked } from '../read';
 import { accepted } from '../refused';
 
 /** Read here and not in read.ts, so that nobody else downloads the admin's readers. */
-const readPeople = safely(readFoundPeople);
+const readPeople = checked(readFoundPeople);
 
 /** The site after `method`, its message shown at the top of the site too. */
 async function site(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown) {
