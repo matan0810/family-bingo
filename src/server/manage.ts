@@ -13,6 +13,9 @@ export const setStamp = (stamp: StampDesign) => send('POST', '/stamp', stamp);
 export const setSymbols = (symbols: readonly string[]) => send('POST', '/symbols', { symbols });
 export const addName = (name: string) => send('POST', '/names', { name });
 
+export const invite = (people: readonly string[]) =>
+  send('POST', '/invitations', { invite: people });
+
 export function setAdmin(m: MemberView, admin: boolean) {
   return send('POST', `/members/${m.id}/role`, { role: admin ? 'admin' : 'member' });
 }

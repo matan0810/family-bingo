@@ -19,6 +19,18 @@ await predict(playing);
 await move(playing, 'entry', 'rate');
 await move(playing, 'rate', 'play');
 const { owner } = writing;
+/** Invited to a game that nobody else here is in. */
+const invited = await person('invited');
+const hosts = await group([PLAYERS[4], 'invited', PLAYERS[5]], TITLE2);
+const {
+  group: { id: calling },
+  invite: secret,
+} = await as(hosts.owner, 'POST', '/groups', {
+  title: TITLE2,
+  name: hosts.owner.name,
+  symbols: ['🏖️'],
+  invite: [hosts.admin.id],
+});
 const [, , player] = writing.people;
 const stranger = await person('stranger');
 const siteAdmin = await person('site-admin');
@@ -116,6 +128,27 @@ export const GROUP_SCREENS = [
   ['news-play', told({ who: owner, group: playing })],
   ['admin-find', at({ who: siteAdmin, path: 'account/admin' }, (p) => search(p, player.name))],
   ['admin-owner', at({ who: siteAdmin, path: 'account/admin' }, (p) => search(p, owner.name))],
+  ['home-invited', at({ who: invited }, (p) => p.waitForSelector('.invitation'))],
+  [
+    'join-invited',
+    at({ who: invited, path: `join/${calling}/${secret}` }, (p) =>
+      p.waitForSelector('[data-act="accept"]'),
+    ),
+  ],
+  [
+    'home-new-known',
+    at({ who: owner, path: 'new' }, async (p) => {
+      await p.click('#withWhom [data-who]');
+      await p.locator('.opening [type="submit"]').scrollIntoViewIfNeeded();
+    }),
+  ],
+  [
+    'group-invite-known',
+    at({ who: hosts.owner, group: { id: calling }, path: 'settings/people' }, async (p) => {
+      await p.click('#inviteKnown summary');
+      await p.click('#withWhom [data-who]');
+    }),
+  ],
   ['home-none', at({ who: stranger })],
   ['home-new', at({ who: stranger, path: 'new' })],
   ['home-symbols', at({ who: stranger, path: 'new' }, (p) => p.click('#symbols summary'))],

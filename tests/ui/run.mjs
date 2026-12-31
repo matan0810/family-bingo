@@ -23,6 +23,7 @@ const ALL = [
   'meanwhile',
   'admin',
   'site-admin',
+  'invitations',
   'offline',
   'slow',
   'shipped',

@@ -5,6 +5,7 @@ import type { GroupView, MemberView } from '../../shared/view';
 import { useSending } from '../hooks/sending';
 import { Field } from '../components/Field';
 import { useI18n } from '../i18n/context';
+import { InviteKnown } from './InviteKnown';
 import { addName } from './manage';
 import { MemberRow } from './MemberRow';
 
@@ -25,11 +26,14 @@ export function Members({ view, role }: { view: GroupView; role: Role }) {
     (m.role === 'member' || (m.role === 'admin' && role === 'owner'));
   return (
     <>
-      <ul className="people" id="grpPeople">
+      <ul className="roster" id="grpPeople">
         {playing.map((m) => (
           <MemberRow key={m.id} member={m} manages={manages} writing={writing} frees={mayFree(m)} />
         ))}
       </ul>
+      {manages && writing && room && (
+        <InviteKnown view={view} room={MAX_PLAYERS - playing.length} />
+      )}
       {manages && writing && room && (
         <form
           onSubmit={submit(async () => {

@@ -15,6 +15,11 @@ await scenario(async () => {
   const q = await visit({ who: player, group: g });
   await sheet(q, 'people');
   check('a player sees who is in', (await q.locator('#grpPeople li').count()) === FAMILY.length);
+  const lefts = () =>
+    q.locator('#grpPeople li').evaluateAll((all) => all.map((x) => x.getBoundingClientRect().left));
+  await q.setViewportSize({ width: 1280, height: 800 });
+  check('…one under the other on a computer too', new Set(await lefts()).size === 1, await lefts());
+  await q.setViewportSize({ width: 390, height: 844 });
   check('…and nothing to change', !(await q.locator('#grp :is(button, input, details)').count()));
   const a = await visit({ who: admin, group: g });
   await sheet(a);

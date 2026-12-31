@@ -110,6 +110,18 @@ handed over (the owner, 2026-12-26).
 only in `entry`; a name that waits for its person can be claimed at any time. A freed name keeps its
 predictions and loses its role. A new link kills the old one. A nickname has letters one can see, and nobody else's in the game.
 
+**Inviting whoever one played with** (the owner, 2026-12-31). A new game asks who is coming, and offers everyone with an
+account who is in a game with its owner now, once each, by the name and emoji of the last game they share, up to
+`LIMITS.companions`: never one who left, nor a name nobody holds. Whoever is chosen has a name in the game at once, which
+waits like any other, so guesses about them can begin; a namesake gets a number, and an emoji is given once. The invitation is a
+stop on their home screen, before their own games: the game's name, its symbols and whose it is.
+_Join_ gives them that name, in any phase until the game ends; so does the game's link, which then asks for
+no name. _Not this time_, once asked, is the same as leaving: in `entry` the name is out of the game. Later, while predictions are written, the owner may invite
+more from the players' page: nobody who is in or invited, nor a name the game had, so whoever said no is not asked again by it.
+An invitation nobody answered goes after `LIMITS.invitationDays`, and the name stays. Nothing is sent outside the site:
+whoever does not open it does not know, and the link is for them. A list of friends is
+[#12](https://github.com/matan0810/family-bingo/issues/12).
+
 **What each one sees** (`worker/src/view.ts`, the only place that decides). The words of a prediction:
 
 | Phase   | Its author | Someone it is about | An admin      | Another member |
@@ -150,7 +162,8 @@ when all are given: a reading costs the database about ten rows a prediction.
 **Leaving.** One who leaves or is removed in `entry` is out of the game, and their predictions, with
 those about them, are put aside and come back with them within a year (`LIMITS.removedDays`), without their emoji if another took it; then
 the clean-up deletes them for good. One who leaves later leaves a name that waits, in sight, for as
-long as the group does. Deleting an account deletes its name, what it wrote and what was written about it; past games
+long as the group does. Deleting an account deletes its name, what it wrote and what was written about it,
+and the same of a name that waits for it by an invitation; past games
 keep its places, with no name. In the middle of a game, a cell whose prediction went is free: it counts as marked, on the screen, in the
 results and in the list of games alike. An
 owner of a group others are in deletes it first. An account unused for eight years

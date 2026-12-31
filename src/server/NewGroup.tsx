@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { MAX_LENGTH } from '../../shared/game/config';
+import { MAX_LENGTH, MAX_PLAYERS } from '../../shared/game/config';
 import { MiniCard } from '../components/MiniCard';
 import { SymbolPicker } from '../components/SymbolPicker';
+import { useAnswer } from '../hooks/answer';
 import { useSending } from '../hooks/sending';
 import { Field } from '../components/Field';
 import { useI18n } from '../i18n/context';
 import { open, replace } from '../router/route';
-import { createGroup } from './account';
+import { createGroup, fetchCompanions } from './account';
 import { useAccount } from './session';
+import { WithWhom } from './WithWhom';
 
 /** A game of my own. From here straight to its people, where the invite is. */
 export function NewGroup() {
@@ -16,9 +18,12 @@ export function NewGroup() {
   const [title, setTitle] = useState('');
   const [name, setName] = useState(known.slice(0, MAX_LENGTH.name));
   const [symbols, setSymbols] = useState<string[]>([]);
+  // With nobody to offer, or no answer, there is still the link.
+  const { body: people } = useAnswer(() => fetchCompanions());
+  const [invited, setInvited] = useState<string[]>([]);
   const { busy, submit } = useSending();
   const create = async () => {
-    if (!(await createGroup(title.trim(), name.trim(), symbols))) return;
+    if (!(await createGroup(title.trim(), name.trim(), symbols, invited))) return;
     replace('');
     open('game');
     open('settings/people');
@@ -47,6 +52,15 @@ export function NewGroup() {
           value={name}
           onChange={setName}
         />
+        {people && people.length > 0 && (
+          <WithWhom
+            title={t.group.withWhom}
+            people={people}
+            chosen={invited}
+            most={MAX_PLAYERS - 1}
+            onChange={setInvited}
+          />
+        )}
         <div className="row">
           <button type="submit" className="wide" disabled={busy || !title.trim() || !name.trim()}>
             {t.group.createIt}

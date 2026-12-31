@@ -1,6 +1,6 @@
 /** The account and its groups: opening one, joining, leaving, and leaving for good. */
 import { isRecord } from '../../shared/check';
-import type { GroupSummary } from '../../shared/view';
+import type { GroupSummary, InvitationView } from '../../shared/view';
 import { readSaved, readStored, writeSaved, writeStored } from '../hooks/storage';
 import { strings } from '../i18n/current';
 import { open } from '../router/route';
@@ -13,7 +13,7 @@ import { dropGroup, getView, goHome, leaveGroup, openGroup } from './group';
 import { saveFirstLook, takeFirstLook } from './firstLook';
 import { parseInvite, saveJoining, type Invite } from './invites';
 import { forgetPassport } from '../passport/design';
-import { readGroups, readInviteView } from './read';
+import { readCompanions, readGroups, readInvitations, readInviteView } from './read';
 import { accepted, refusalText } from './refused';
 import { saveAccount } from './session';
 
@@ -23,8 +23,43 @@ export async function fetchGroups() {
   return answer;
 }
 /** My games as the server told them last: shown until it answers, and with no reception. */
-export const savedGroups = () =>
+const savedGroups = () =>
   readStored<GroupSummary[] | null>(readSaved(SAVED.groups), null, readGroups);
+
+export const fetchInvitations = () => callFor(readInvitations, 'GET', '/invitations');
+/** What the home screen shows: my games, and those that wait for my answer. */
+export async function fetchHome() {
+  const [groups, invitations] = await Promise.all([fetchGroups(), fetchInvitations()]);
+  // The games are what matters: without the invitations they show all the same.
+  if (!groups.ok) return groups;
+  return {
+    ok: true as const,
+    body: { groups: groups.body, invitations: invitations.ok ? invitations.body : [] },
+  };
+}
+export function savedHome() {
+  const groups = savedGroups();
+  return groups && { groups, invitations: [] as InvitationView[] };
+}
+
+/** Whom I may invite: to a new game, or to this one. */
+export const fetchCompanions = (group?: string) =>
+  callFor(readCompanions, 'GET', `${group === undefined ? '' : `/groups/${group}`}/companions`);
+
+/** Into the game I was invited to, by the name that waits for me. */
+export async function acceptInvitation({ id, group }: InvitationView): Promise<boolean> {
+  const answer = await call('POST', `/invitations/${id}`, { body: {} });
+  if (!accepted(answer)) return false;
+  enter(group, answer.body);
+  takeFirstLook();
+  return true;
+}
+/** Not this time, once asked. */
+export async function declineInvitation({ id, title }: InvitationView): Promise<boolean> {
+  const { group } = strings();
+  if (!(await ask({ text: group.notNowAsk(title), yes: group.notNow }))) return false;
+  return accepted(await call('DELETE', `/invitations/${id}`));
+}
 
 /** A group just opened, with the invite to it. */
 function readMade(body: unknown) {
@@ -37,9 +72,15 @@ export async function createGroup(
   title: string,
   name: string,
   symbols: string[],
+  invite: string[],
 ): Promise<boolean> {
   const answer = await callFor(readMade, 'POST', '/groups', {
-    body: { title, name, ...(symbols.length > 0 && { symbols }) },
+    body: {
+      title,
+      name,
+      ...(symbols.length > 0 && { symbols }),
+      ...(invite.length > 0 && { invite }),
+    },
   });
   if (!accepted(answer)) return false;
   openGroup(answer.body.id, answer.body.group);

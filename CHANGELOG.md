@@ -8,6 +8,17 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Added
+
+- A new game asks who is coming, and offers whoever you played with. Their names are in it at once, and an
+  invitation waits on their home screen: one tap to join, or not this time. The owner can invite more of them later, from
+  the players' page. Whoever is invited and opens the link joins by their name, with nothing to choose.
+
+### Fixed
+
+- On a computer, the list of a game's players was squeezed into three columns.
+- A new game's name and its symbols no longer touch.
+
 ## [0.13.1] - 2026-12-31
 
 ### Added

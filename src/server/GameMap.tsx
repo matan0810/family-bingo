@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import type { GroupSummary } from '../../shared/view';
+import type { GroupSummary, InvitationView } from '../../shared/view';
 import { isCalm } from '../hooks/calm';
 import { useI18n } from '../i18n/context';
 import { open } from '../router/route';
 import { enter } from './account';
 import { GameCard } from './GameCard';
+import { InvitationCard } from './InvitationCard';
 import { RoadMap } from './RoadMap';
 
 /** As long as styles/groups.css takes to drive from stop to stop. */
@@ -12,8 +13,15 @@ const DRIVE_MS = 500;
 /** What grows by the road, a stop each. */
 const SCENES = ['🌲⛺🌳', '🌵☀️🐪', '🌾🐄🌻', '⛰️🦅🌲'];
 
-/** My games as stops on a road trip, and where to next. */
-export function GameMap({ groups }: { groups: readonly GroupSummary[] }) {
+interface Props {
+  groups: readonly GroupSummary[];
+  invitations: readonly InvitationView[];
+  /** An invitation was answered, or is no more. */
+  onAnswered: () => void;
+}
+
+/** My games as stops on a road trip, those I am invited to before them, and where to next. */
+export function GameMap({ groups, invitations, onAnswered }: Props) {
   const { t } = useI18n();
   const [at, setAt] = useState(0);
   /** The car on its way: a second tap meanwhile does nothing. */
@@ -34,15 +42,29 @@ export function GameMap({ groups }: { groups: readonly GroupSummary[] }) {
       {SCENES[k % SCENES.length]}
     </span>
   );
-  const next = groups.length;
+  const invited = invitations.length;
+  const next = invited + groups.length;
   return (
     <RoadMap at={at} count={next}>
-      {groups.map((g, k) => (
-        <div key={g.id} className="stop">
-          <GameCard group={g} onNear={() => setAt(k)} onEnter={() => drive(k, () => enter(g.id))} />
+      {invitations.map((one, k) => (
+        <div key={one.id} className="stop">
+          <InvitationCard invitation={one} onNear={() => setAt(k)} onAnswered={onAnswered} />
           {scene(k)}
         </div>
       ))}
+      {groups.map((g, k) => {
+        const stop = invited + k;
+        return (
+          <div key={g.id} className="stop">
+            <GameCard
+              group={g}
+              onNear={() => setAt(stop)}
+              onEnter={() => drive(stop, () => enter(g.id))}
+            />
+            {scene(stop)}
+          </div>
+        );
+      })}
       <div className="stop">
         <button
           type="button"

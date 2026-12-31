@@ -271,6 +271,24 @@ h2.mine-title {
   position: absolute;
   inset: 0;
 }
+/* a game that waits for my answer: two buttons, and neither is the whole stop */
+.invitation .sign {
+  border: 2px dashed var(--hot);
+}
+.invitation :is(.phase, .pin) {
+  --c: var(--hot);
+}
+.invitation .answers {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+.invitation .answers button:first-child {
+  flex: 1;
+}
+.invitation .answers button::after {
+  content: none;
+}
 /* what grows by the road, in the half the stop leaves; where there is room */
 .scene {
   display: none;
@@ -296,8 +314,83 @@ header + main .welcome {
   min-height: 50px;
   font-size: 18px;
 }
+.opening .lines {
+  margin-top: 14px;
+}
 .opening .wtitle + .wsub {
   margin-bottom: 14px;
+}
+/* whom to invite, of those I played with */
+.with {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* in a form, among its other questions */
+.opening .with {
+  margin-top: 20px;
+}
+.with .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.with p {
+  margin: 0 0 8px;
+}
+.with .head button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: underline;
+}
+.with .faces-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 10px;
+}
+.with .faces-grid button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 84px;
+  padding: 8px 4px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.with .faces-grid .e {
+  font-size: 32px;
+  line-height: 1.2;
+}
+.with .faces-grid [aria-pressed='true'] {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 18%, var(--card));
+}
+.with .faces-grid [aria-pressed='true']::before {
+  content: '✓';
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-end: -6px;
+  width: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 14px;
+  line-height: 24px;
 }
 /* the people of a game */
 .inv {
@@ -320,10 +413,10 @@ header + main .welcome {
   flex: 1;
 }
 .inv .row .ghost,
-.people .row button {
+.roster .row button {
   min-height: 44px;
 }
-.people li {
+.roster li {
   display: block;
   margin: 0;
   padding: 0;
@@ -332,36 +425,36 @@ header + main .welcome {
   border-radius: 0;
   animation: none;
 }
-.people li:not(:has(details)),
-.people summary {
+.roster li:not(:has(details)),
+.roster summary {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 54px;
 }
-.people summary {
+.roster summary {
   cursor: pointer;
   list-style: none;
 }
-.people summary::-webkit-details-marker {
+.roster summary::-webkit-details-marker {
   display: none;
 }
-.people .name {
+.roster .name {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.people small {
+.roster small {
   margin-inline-start: auto;
   color: var(--muted);
   font-size: 14px;
 }
-.people .dots {
+.roster .dots {
   align-self: center;
   width: auto;
   color: var(--muted);
   font-size: 22px;
 }
-.people .row {
+.roster .row {
   flex-wrap: wrap;
   margin: 0;
   padding-bottom: 12px;

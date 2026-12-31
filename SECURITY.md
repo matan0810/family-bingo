@@ -42,6 +42,9 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
   Cloudflare's rate limiters are handed its keyed hash, and count it in memory for a minute.
 - **Of a group:** its invite, as a keyed hash and sealed, its game, the look of its stamp, its past games, and a log of who did what
   (never a prediction's words), for a year.
+- **Of an invitation to someone by name:** which waiting name is for which account, and when it was sent. Until they answer or
+  the name goes, for 30 days at most (`LIMITS.invitationDays`), and until the account is deleted. No list of who played with whom is kept: it is
+  read from the games they share when asked for.
 - **Of someone put aside in a group:** the same as before, and when it was, for a year (`DESIGN.md`, section 6).
 - **Of the site:** the admin's message to everyone, until its time is over; what the admin stopped, until it is allowed
   again; and the server's own failures: the
@@ -74,6 +77,7 @@ The Worker `family-bingo-api` (`worker/`), on Cloudflare's free plan. The tables
 | Stolen or forged sign-in                     | The code flow with PKCE, a one-time code tied to the browser that began                                                                                                                                               | `accounts.test.ts`                                                        |
 | An attack by sign-ins or new games           | The site's admin stops either for everyone else; whoever is in goes on                                                                                                                                                | `accounts.test.ts`, `admin.test.ts`, browser test (`site-admin`)          |
 | An invite read out of the database           | Sealed with AES-GCM under a key made of `ACCOUNT_PEPPER` and the group; told to the group's admins only                                                                                                               | `groups.test.ts`                                                          |
+| Inviting strangers, or learning of accounts  | Only whoever is in a game with me now, named by their member's id there and never the account's; an invitation is told to its person alone, and nobody is in a game before their yes                                  | `invitations.test.ts`                                                     |
 | An invite leaking from the address           | It leaves the address and the history at once, and is never part of the way to Google                                                                                                                                 | browser test (`sign-in`)                                                  |
 | The admin's deletion misused                 | Checked first on every request; both names in full, no list and no words of anyone's; the name typed again                                                                                                            | `people.test.ts`, `app.test.ts`, browser test (`site-admin`)              |
 | The admin's page telling who plays           | Sums alone; the server answers its address to the accounts of `ADMIN_USERS` only                                                                                                                                      | `admin.test.ts`, `app.test.ts`                                            |

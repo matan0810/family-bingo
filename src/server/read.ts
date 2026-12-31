@@ -20,8 +20,10 @@ import { MAX_SYMBOLS } from '../../shared/game/symbols';
 import { ID } from '../../shared/ids';
 import { PASSPORTS, type PassportDesign } from '../../shared/passport';
 import type {
+  Companion,
   GroupSummary,
   GroupView,
+  InvitationView,
   InviteView,
   MemberView,
   PastGameView,
@@ -188,6 +190,12 @@ const invite = shape<InviteView>(
   {},
   OPEN,
 );
+const companion = shape<Companion>({ id, name: text }, { emoji: text }, OPEN);
+const invitation = shape<InvitationView>(
+  { id, group: id, title: text, symbols, from: text, name: text },
+  {},
+  OPEN,
+);
 const logged = shape<{ at: number; actor: string | null; action: string; subject: string | null }>(
   { at: time, actor: orNull(id), action: text, subject: orNull(id) },
   {},
@@ -216,6 +224,8 @@ export const checked = <T>(read: Read<T>) => safely(read, (why) => console.warn(
 export const readGroup = checked(group);
 export const readGroups = checked(list(summary));
 export const readInviteView = checked(invite);
+export const readCompanions = checked(list(companion));
+export const readInvitations = checked(list(invitation));
 export const readMe = checked(me);
 /** Without what this version of the site has no words for. */
 export const readLog = (value: unknown): AuditEntry[] | undefined =>

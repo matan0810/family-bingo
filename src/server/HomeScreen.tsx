@@ -6,7 +6,7 @@ import { useI18n } from '../i18n/context';
 import { useRoute } from '../router/route';
 import { again } from '../load/again';
 import { lateDialog } from '../load/LateDialog';
-import { fetchGroups, savedGroups } from './account';
+import { fetchHome, savedHome } from './account';
 import { GameMap } from './GameMap';
 import { NewGroup } from './NewGroup';
 import { NoGroups } from './NoGroups';
@@ -23,31 +23,32 @@ export function HomeScreen() {
   const { t } = useI18n();
   const making = screen === 'new';
   const {
-    body: groups,
+    body: home,
     why,
     again: reread,
-  } = useAnswer(fetchGroups, { wanted: !making, first: savedGroups });
+  } = useAnswer(fetchHome, { wanted: !making, first: savedHome });
   // On coming back, the games have gone on.
   useEffect(() => onComingBack(reread), [reread]);
 
   if (making) return <NewGroup />;
-  if (!groups && !why) return <Loading />;
+  if (!home && !why) return <Loading />;
+  const { groups = [], invitations = [] } = home ?? {};
   // What is being played comes first.
-  const inOrder = [...(groups ?? [])].sort(
+  const inOrder = [...groups].sort(
     (a, b) => Number(b.status === 'play') - Number(a.status === 'play'),
   );
   return (
     <>
       {why && <Refused why={why} again={reread} />}
-      {inOrder.length > 0 && (
+      {groups.length + invitations.length > 0 && (
         <>
           <h2 className="mine-title">{t.group.mine}</h2>
-          <GameMap groups={inOrder} />
+          <GameMap groups={inOrder} invitations={invitations} onAnswered={reread} />
         </>
       )}
-      {groups?.length === 0 && <NoGroups />}
+      {home && !groups.length && !invitations.length && <NoGroups />}
       <AccountDialog open={screen === 'account' && over !== 'how'} />
-      <PassportDialog open={screen === 'passport'} groups={groups ?? []} />
+      <PassportDialog open={screen === 'passport'} groups={groups} />
     </>
   );
 }

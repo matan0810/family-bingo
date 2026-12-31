@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
-import type { InviteView } from '../../shared/view';
+import type { InvitationView, InviteView } from '../../shared/view';
 import { Loading } from '../components/Loading';
 import { useAnswer } from '../hooks/answer';
+import { useSending } from '../hooks/sending';
 import { useI18n } from '../i18n/context';
 import { replace, useRoute } from '../router/route';
-import { enter, fetchGroups, fetchInvite } from './account';
+import { acceptInvitation, enter, fetchGroups, fetchInvitations, fetchInvite } from './account';
 import type { Answer, Why } from './api';
 import { facesOf } from './faces';
 import { parseInvite, saveJoining, useJoining, type Invite } from './invites';
@@ -48,12 +49,41 @@ function Failed({ why, again }: { why: Why; again?: () => void }) {
   );
 }
 
+/** What the link opens, and the name that waits in it for me, if the owner invited me by name. */
+type Found = InviteView & { mine?: InvitationView };
+
 /** What the invite opens, or `inside` for one who is in that game already. */
-async function lookAt(invite: Invite, signedIn: boolean): Promise<Answer<InviteView | 'inside'>> {
-  const mine = signedIn ? await fetchGroups() : null;
-  return mine?.ok && mine.body.some((g) => g.id === invite.id)
-    ? { ok: true, body: 'inside' }
-    : fetchInvite(invite);
+async function lookAt(invite: Invite, signedIn: boolean): Promise<Answer<Found | 'inside'>> {
+  if (!signedIn) return fetchInvite(invite);
+  const [groups, invitations] = await Promise.all([fetchGroups(), fetchInvitations()]);
+  if (groups.ok && groups.body.some((g) => g.id === invite.id)) return { ok: true, body: 'inside' };
+  const found = await fetchInvite(invite);
+  const mine = invitations.ok && invitations.body.find((one) => one.group === invite.id);
+  return found.ok && mine ? { ok: true, body: { ...found.body, mine } } : found;
+}
+
+/** The name is known already: one tap, and in. */
+function JoinAs({ mine, onRefused }: { mine: InvitationView; onRefused: () => void }) {
+  const { t } = useI18n();
+  const { busy, run } = useSending();
+  return (
+    <>
+      <p className="wsub">{t.group.from(mine.from)}</p>
+      <button
+        type="button"
+        className="go"
+        data-act="accept"
+        disabled={busy}
+        onClick={() =>
+          void run(async () => {
+            if (!(await acceptInvitation(mine))) onRefused();
+          })
+        }
+      >
+        {t.group.joinAs(mine.name)}
+      </button>
+    </>
+  );
 }
 
 /** Whose invite it is, and then which name in it is mine. */
@@ -85,9 +115,9 @@ function Invited({ invite }: { invite: Invite }) {
       <h1 className="wtitle" dir="auto">
         {found.title}
       </h1>
-      {signedIn ? (
-        <NameChoice invite={invite} view={found} onRefused={again} />
-      ) : (
+      {signedIn && found.mine && <JoinAs mine={found.mine} onRefused={again} />}
+      {signedIn && !found.mine && <NameChoice invite={invite} view={found} onRefused={again} />}
+      {!signedIn && (
         <>
           <p className="wsub">{t.group.signInToJoin}</p>
           <SignInButton back="join" />
