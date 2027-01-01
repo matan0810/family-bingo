@@ -49,7 +49,7 @@ The admin can move backwards with a confirmation each time: rate → entry, entr
 `#/` is the home screen: my games, or a welcome when there are none. Before signing in, its
 card is there to play with (`src/server/LiveCard.tsx`): one cell is marked, the middle one beckons, three in
 a line are a bingo, and then another card comes; nothing of it is kept or sent. Over it open `#/new` (a new
-game), `#/passport` (my trips; `#/passport/stamps` at the last stamp, `#/passport/design` for its look), `#/account` (the settings at home: the look, the language, installing, the account; over it `#/account/how`, `#/account/emoji`, `#/account/report` and `#/account/admin`), and `#/game`, the game last
+game), `#/friends` (and `#/friends/card`, how they see me), `#/passport` (my trips; `#/passport/stamps` at the last stamp, `#/passport/design` for its look), `#/account` (the settings at home: the look, the language, installing, the account; over it `#/account/how`, `#/account/emoji`, `#/account/report` and `#/account/admin`), and `#/game`, the game last
 entered. Over the game open `#/how` (how to play), `#/me` (my emoji and leaving) and `#/settings`, with a page for each thing under it (`PAGES`,
 `router/route.ts`) and `#/settings/how`. The
 phone's back button goes one step up; ✕ closes the whole window. A cell, an emoji or a wording is
@@ -73,7 +73,7 @@ coming back to the site or into reception; with none it lists them as last seen.
 ## 5. People and settings
 
 - **No names are in the code.** The title, the players and their roles are the group's (section 6). A game without a title shows the site's name.
-- **What is mine in every game** is in the settings at home (⚙️), as lines of one kind: how to play, the look, the language, a default emoji, installing, then telling of a problem and about, then signing out apart, and small at the end the privacy page (the one the owner's sites share, read into a window over any screen, `src/privacy/`; where it does not come, a link to it), and deleting the account (which takes a typed word). **About** (`src/about/`) says what the site is, its version, privacy and credits, to anyone. Beside them, behind 🧳, is **my passport**: a book of its own (below). It holds the games I am still in. A trip whose results were not uncovered on this device says only that. The look and the language are chosen among options that are all in sight, and an emoji, here and in a game, is kept by a save button. **The default emoji** is kept on the device and taken on opening or joining a game, unless the name had one already or someone else has it. **A trip's symbols** are up to three emojis out of a closed list (`game/symbols.ts`: scenes, and every country's flag, found by name; Windows, which draws none, gets a font of ours for them), chosen when opening the game, or in its settings by an admin. They stand on its stop on the road, in place of the phase's emoji, and on its stamp. A finished game keeps its own; changing them after the end changes that game's too. **What is a game's** is in its settings (⚙️), and what is mine in this game behind my emoji beside it. There is no admin mode and no admin panel on the page.
+- **What is mine in every game** is in the settings at home (⚙️), as lines of one kind: how to play, the look, the language, a default emoji, installing, then telling of a problem and about, then signing out apart, and small at the end the privacy page (the one the owner's sites share, read into a window over any screen, `src/privacy/`; where it does not come, a link to it), and deleting the account (which takes a typed word). **About** (`src/about/`) says what the site is, its version, privacy and credits, to anyone. Beside them, behind 🧳, is **my passport**: a book of its own (below). It holds the games I am still in. A trip whose results were not uncovered on this device says only that. The look and the language are chosen among options that are all in sight, and an emoji, here and in a game, is kept by a save button. **The default emoji** is kept on the device, or is that of my card once I have one (section 6, "Friends"), and is taken on opening or joining a game, unless the name had one already or someone else has it. **A trip's symbols** are up to three emojis out of a closed list (`game/symbols.ts`: scenes, and every country's flag, found by name; Windows, which draws none, gets a font of ours for them), chosen when opening the game, or in its settings by an admin. They stand on its stop on the road, in place of the phase's emoji, and on its stamp. A finished game keeps its own; changing them after the end changes that game's too. **What is a game's** is in its settings (⚙️), and what is mine in this game behind my emoji beside it. There is no admin mode and no admin panel on the page.
 - **The passport** (the owner's choice, 2026-12-29) opens closed: a leather cover, which opens by a tap. A page follows
   the finger and falls back if let go early (`turning.ts`); a tap on it turns it, by the binding back; what is asked for while a page moves follows it. Then my page:
   my emoji as the photo, my name, trips that ended, marks (a game being played counts too), wins, since when and the last trip. Its heading says it is a game's passport.
@@ -119,8 +119,26 @@ _Join_ gives them that name, in any phase until the game ends; so does the game'
 no name. _Not this time_, once asked, is the same as leaving: in `entry` the name is out of the game. Later, while predictions are written, the owner may invite
 more from the players' page: nobody who is in or invited, nor a name the game had, so whoever said no is not asked again by it.
 An invitation nobody answered goes after `LIMITS.invitationDays`, and the name stays. Nothing is sent outside the site:
-whoever does not open it does not know, and the link is for them. A list of friends is
-[#12](https://github.com/matan0810/family-bingo/issues/12).
+whoever does not open it does not know, and the link is for them. Friends are offered first, whether or not we share a game,
+and nobody has to be one to be invited.
+
+**Friends** (the owner, 2027-01-01; the whole plan is [#12](https://github.com/matan0810/family-bingo/issues/12)). A friendship is
+of two, and takes a yes. They open from 👥 beside 🧳 and ⚙️, with the number of requests that wait for me; where the
+site's name does not fit beside three buttons, its mark stands there alone.
+
+- **A request** goes only to someone I share a game with now. If they had asked me, it is a yes at once. _Not now_ is quiet: whoever
+  asked sees a request that waits, as before, and cannot ask again until it goes, after `FRIEND_LIMITS.requestDays`. Whoever
+  refused may still ask, and then it is a yes.
+- **My card** is a nickname and an emoji, asked for at the first request I send or accept, and filled from my last game.
+  Nobody needs one to play. Friends see it, and so does whoever I asked; whoever was asked shows nothing of theirs before their yes.
+  It fills my nickname and emoji in a new game.
+- **Removing** is quiet, and for both. **Blocking** ends what was between the two, and keeps each out of the other's list: no
+  requests and no invitations by name, either way. A game they share goes on, and a game's link still works.
+- A friend never sees my games, when I was here, or my other friends. There is no search for people, no chat and no public profile.
+- The limits are `shared/friends/limits.ts`.
+- **A part that can come out.** All of it is in folders of its own (`friends/` in `shared/`, `worker/src/`, `worker/test/` and
+  `src/server/`), and knows nothing of the game: who shares a group with whom it asks of `worker/src/companions.ts`. So it can
+  move to the template, for the projects that want it.
 
 **What each one sees** (`worker/src/view.ts`, the only place that decides). The words of a prediction:
 

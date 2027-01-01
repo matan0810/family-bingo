@@ -31,6 +31,8 @@ export type Path =
   | 'passport'
   | 'passport/design'
   | 'passport/stamps'
+  | 'friends'
+  | 'friends/card'
   | 'account'
   | 'account/how'
   | 'account/emoji'
@@ -107,7 +109,7 @@ export function close() {
   backTo(address, over.length - at);
 }
 
-type Menu = 'account' | 'passport' | 'settings';
+type Menu = 'account' | 'friends' | 'passport' | 'settings';
 /** One step back within a screen: from a page of it to `path`, which it opened from. */
 export function back(path: Menu) {
   const address = addressOf(path);

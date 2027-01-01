@@ -350,6 +350,10 @@ header + main .welcome {
   font-size: 14px;
   text-decoration: underline;
 }
+/* friends, and then whoever I played with */
+.with .faces-grid + .label {
+  margin-top: 18px;
+}
 .with .faces-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));

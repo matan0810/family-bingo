@@ -17,6 +17,9 @@ const AccountDialog = lateDialog(async () => (await account()).AccountDialog);
 const passport = again(() => import('../passport/PassportDialog'), 'PassportDialog');
 const PassportDialog = lateDialog(async () => (await passport()).PassportDialog);
 
+const friends = again(() => import('./friends/FriendsDialog'), 'FriendsDialog');
+const FriendsDialog = lateDialog(async () => (await friends()).FriendsDialog);
+
 /** My games, and opening a new one. */
 export function HomeScreen() {
   const [screen, over] = useRoute().parts;
@@ -48,6 +51,7 @@ export function HomeScreen() {
       )}
       {home && !groups.length && !invitations.length && <NoGroups />}
       <AccountDialog open={screen === 'account' && over !== 'how'} />
+      <FriendsDialog open={screen === 'friends'} />
       <PassportDialog open={screen === 'passport'} groups={groups} />
     </>
   );

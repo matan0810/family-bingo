@@ -1,0 +1,113 @@
+/* how many requests wait, on the button that leads to them */
+.corner button {
+  position: relative;
+}
+.corner b {
+  position: absolute;
+  inset-block-start: -7px;
+  inset-inline-end: -6px;
+  min-width: 21px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: #c0334f;
+  color: #fff;
+  font-size: 13px;
+  line-height: 21px;
+}
+/*
+ * Three buttons and the site's name do not fit on every phone, in every language. A name with no room
+ * goes to a second line, which is not seen: the mark stands for it, and it is still read aloud.
+ */
+header:not(.in-game) {
+  gap: 6px;
+}
+header:not(.in-game) h1 {
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 40px 8px;
+  min-width: 0;
+  height: 44px;
+  /* With room for the mark's shadow. */
+  clip-path: inset(-12px);
+}
+header .ball {
+  margin-block: calc((44px - 1.35em) / 2);
+}
+#friendsDlg .part {
+  margin: 20px 0 4px;
+  font-size: 17px;
+}
+#friendsDlg .part small {
+  color: var(--muted);
+  font-weight: 500;
+}
+#friendsDlg .roster:empty {
+  display: none;
+}
+#friendsDlg li > button {
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 0 14px;
+  font-size: 15px;
+}
+#friendsDlg .lines {
+  margin-top: 20px;
+}
+#friendsDlg .name i {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-style: normal;
+}
+.roster .dots:last-child {
+  margin-inline-start: auto;
+}
+/* someone asks */
+.asks {
+  margin-bottom: 10px;
+  padding: 6px 14px 14px;
+  border: 2px dashed var(--hot);
+  border-radius: 20px;
+}
+.asks .av {
+  font-size: 26px;
+}
+.asks .name {
+  padding-block: 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.asks .name i {
+  font-weight: 400;
+}
+.asks .answers {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.asks .answers button:first-child {
+  flex: 1;
+}
+/* my card, as friends see it */
+.seen {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin: 12px 0 18px;
+  padding: 16px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--c) 18%, var(--card));
+}
+.seen span {
+  font-size: 60px;
+  line-height: 1.15;
+}
+.seen b {
+  min-height: 1.3em;
+  max-width: 100%;
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+#friendsDlg .emojis {
+  margin-top: 16px;
+}

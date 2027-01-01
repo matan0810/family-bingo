@@ -9,6 +9,7 @@ import { ask } from '../ui/ask';
 import { useAccount } from './session';
 import { join } from './account';
 import { facesOf } from './faces';
+import { useFriends } from './friends/known';
 import type { Invite } from './invites';
 
 interface Props {
@@ -21,7 +22,8 @@ interface Props {
 /** A name that waits for me, or a new one while predictions are written. */
 export function NameChoice({ invite, view, onRefused }: Props) {
   const { t } = useI18n();
-  const known = useAccount()?.name ?? '';
+  const account = useAccount()?.name ?? '';
+  const known = useFriends()?.card?.name ?? account;
   const faces = facesOf(view.names);
   const free = faces.filter((p) => p.free);
   const inside = faces.filter((p) => !p.free);

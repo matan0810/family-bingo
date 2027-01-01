@@ -1,6 +1,7 @@
 // The screens around the game: signing in, joining, the groups and the group's tab, for screens.mjs
 // to look at. Nothing here changes a group, so all of them share these.
 import { SITE_ACTIONS } from '../../shared/admin.ts';
+import { EMOJIS } from '../source.mjs';
 import { DEVICE_ERROR, NEWS, PLAYERS, TITLE2 } from '../fixtures.mjs';
 import { as, group, inviteTo, makeAdmin, move, person, predict, visit } from './server.mjs';
 
@@ -33,6 +34,21 @@ const {
 });
 const [, , player] = writing.people;
 const stranger = await person('stranger');
+/** Someone with a friend, a request that waits, one they sent, and one they blocked. */
+const social = await group([...PLAYERS], TITLE2, '-social');
+const [me, ...others] = social.people;
+for (const [k, who] of social.people.entries())
+  await as(who, 'POST', '/friends/card', { name: who.name, emoji: EMOJIS[k] });
+const friendsOf = (who) => as(who, 'GET', '/friends');
+const askFriend = async (who, other) =>
+  as(who, 'POST', '/friends/requests', {
+    person: (await friendsOf(who)).met.find((one) => one.name === other.name).id,
+  });
+await askFriend(others[0], me);
+await as(me, 'POST', `/friends/requests/${(await friendsOf(me)).asking[0].id}`);
+await askFriend(others[1], me);
+await askFriend(me, others[2]);
+await as(me, 'POST', '/friends/blocks', { person: others[4].id });
 const siteAdmin = await person('site-admin');
 await makeAdmin(siteAdmin);
 
@@ -147,6 +163,25 @@ export const GROUP_SCREENS = [
     at({ who: hosts.owner, group: { id: calling }, path: 'settings/people' }, async (p) => {
       await p.click('#inviteKnown summary');
       await p.click('#withWhom [data-who]');
+    }),
+  ],
+  ['home-asked', at({ who: me }, (p) => p.waitForSelector('#friends b'))],
+  ['friends', at({ who: me, path: 'friends' }, (p) => p.waitForSelector('.asks'))],
+  [
+    'friends-open',
+    at({ who: me, path: 'friends' }, async (p) => {
+      await p.click('#myFriends summary');
+      await p.click('#blocked summary');
+      await p.locator('#blocked').scrollIntoViewIfNeeded();
+    }),
+  ],
+  ['friends-none', at({ who: stranger, path: 'friends' }, (p) => p.waitForSelector('[data-go]'))],
+  ['friends-card', at({ who: me, path: 'friends/card' }, (p) => p.waitForSelector('#cardName'))],
+  [
+    'friends-new-game',
+    at({ who: me, path: 'new' }, async (p) => {
+      await p.click('#withWhom [data-who]');
+      await p.locator('.opening [type="submit"]').scrollIntoViewIfNeeded();
     }),
   ],
   ['home-none', at({ who: stranger })],

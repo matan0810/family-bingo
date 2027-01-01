@@ -426,6 +426,8 @@ nor built, unless the owner asks:
   outside `change()` but opening and deleting one, and deleting a person (`me.ts`, `people.ts`).
 - **What a person may see** is decided in `view.ts` alone, from what `stored.ts` reads; every answer about a group is made there.
 - **A column that refers to a person** needs a line in `forgetUsers` (`me.ts`).
+- **Friends** are a part that can move to the template (`DESIGN.md`, section 6): their code stays in the `friends/` folders and knows nothing
+  of the game, and nothing else reads their tables.
 - **Migrations are append-only** once deployed.
 
 ### Style

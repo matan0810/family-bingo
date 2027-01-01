@@ -8,13 +8,15 @@ import { Field } from '../components/Field';
 import { useI18n } from '../i18n/context';
 import { open, replace } from '../router/route';
 import { createGroup, fetchCompanions } from './account';
+import { useFriends } from './friends/known';
 import { useAccount } from './session';
 import { WithWhom } from './WithWhom';
 
 /** A game of my own. From here straight to its people, where the invite is. */
 export function NewGroup() {
   const { t } = useI18n();
-  const known = useAccount()?.name ?? '';
+  const account = useAccount()?.name ?? '';
+  const known = useFriends()?.card?.name ?? account;
   const [title, setTitle] = useState('');
   const [name, setName] = useState(known.slice(0, MAX_LENGTH.name));
   const [symbols, setSymbols] = useState<string[]>([]);

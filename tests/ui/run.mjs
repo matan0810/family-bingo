@@ -24,6 +24,7 @@ const ALL = [
   'admin',
   'site-admin',
   'invitations',
+  'friends',
   'offline',
   'slow',
   'shipped',

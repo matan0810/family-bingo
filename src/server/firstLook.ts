@@ -1,4 +1,4 @@
-/** The emoji this person starts a game with, kept on the device. */
+/** The emoji this person starts a game with, kept on the device; with a card, it is the card's (friends/known.ts). */
 import { COLORS } from '../../shared/game/config';
 import { readSaved, writeSaved } from '../hooks/storage';
 import { createValue } from '../hooks/value';

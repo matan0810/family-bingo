@@ -11,6 +11,7 @@ import { toast } from '../ui/toast';
 import { call, callFor } from './api';
 import { dropGroup, getView, goHome, leaveGroup, openGroup } from './group';
 import { saveFirstLook, takeFirstLook } from './firstLook';
+import { fetchFriends, forgetFriends } from './friends/known';
 import { parseInvite, saveJoining, type Invite } from './invites';
 import { forgetPassport } from '../passport/design';
 import { readCompanions, readGroups, readInvitations, readInviteView } from './read';
@@ -26,11 +27,18 @@ export async function fetchGroups() {
 const savedGroups = () =>
   readStored<GroupSummary[] | null>(readSaved(SAVED.groups), null, readGroups);
 
+/** Who I was in the last game I joined. */
+export const lastNickname = () => savedGroups()?.[0]?.me;
+
 export const fetchInvitations = () => callFor(readInvitations, 'GET', '/invitations');
-/** What the home screen shows: my games, and those that wait for my answer. */
+/** What the home screen shows: my games, those that wait for my answer, and how many requests do. */
 export async function fetchHome() {
-  const [groups, invitations] = await Promise.all([fetchGroups(), fetchInvitations()]);
-  // The games are what matters: without the invitations they show all the same.
+  const [groups, invitations] = await Promise.all([
+    fetchGroups(),
+    fetchInvitations(),
+    fetchFriends(),
+  ]);
+  // The games are what matters: without the others they show all the same.
   if (!groups.ok) return groups;
   return {
     ok: true as const,
@@ -165,4 +173,5 @@ export function forgetAccount() {
   writeSaved(SAVED.uncovered, null);
   forgetPassport();
   saveFirstLook(null);
+  forgetFriends();
 }
