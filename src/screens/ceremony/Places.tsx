@@ -27,11 +27,11 @@ export function Places({ results, onDone }: CeremonyProps) {
       <ol className="everyone">
         {others.map((r, k) =>
           k >= others.length - shown ? (
-            <li key={r.player} className="small in">
+            <li key={r.player} className="small-card in">
               <SmallCard result={r} placed />
             </li>
           ) : (
-            <li key={r.player} className="small blank" aria-hidden="true">
+            <li key={r.player} className="small-card blank" aria-hidden="true">
               {r.place}
             </li>
           ),

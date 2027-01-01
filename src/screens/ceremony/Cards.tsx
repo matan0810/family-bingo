@@ -41,7 +41,7 @@ export function Cards({ results, onDone }: CeremonyProps) {
                 <span className="av">{r.emoji}</span>
                 <b>{r.player}</b>
               </button>
-              <div className="face small" aria-hidden={!up.has(r.player)}>
+              <div className="face small-card" aria-hidden={!up.has(r.player)}>
                 {/* Not on the page before it is turned: nothing to peek at. */}
                 {up.has(r.player) && <SmallCard result={r} placed />}
               </div>

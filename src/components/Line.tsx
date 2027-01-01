@@ -73,7 +73,7 @@ export function ButtonLine({
   return (
     <div className="ln">
       <Start {...start} />
-      <button type="button" className="small" data-set={name} onClick={run}>
+      <button type="button" className="ghost small" data-set={name} onClick={run}>
         {act}
       </button>
     </div>
@@ -102,10 +102,16 @@ export function OpenLine({
 export function GoLine({
   to,
   value,
+  run = () => open(to),
   ...start
-}: Props & { to: Path; value?: string | number | undefined }) {
+}: Props & {
+  to: Path;
+  value?: string | number | undefined;
+  /** In place of just going there. */
+  run?: () => void;
+}) {
   return (
-    <button type="button" className="ln leads" data-go={to} onClick={() => open(to)}>
+    <button type="button" className="ln leads" data-go={to} onClick={run}>
       <Start {...start} />
       {value !== undefined && <em>{value}</em>}
     </button>

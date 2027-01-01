@@ -17,7 +17,7 @@ export function Everyone({ results }: { results: readonly Result[] }) {
           <li key={r.player} data-player={r.player}>
             <button
               type="button"
-              className="small"
+              className="small-card"
               onClick={() => openDialog({ kind: 'board', player: r.player })}
             >
               <SmallCard result={r} placed={placed} />

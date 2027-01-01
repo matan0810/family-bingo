@@ -134,7 +134,7 @@
   border: 0;
   background: none;
 }
-.small {
+.small-card {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -150,7 +150,7 @@
   font-weight: 400;
   transition: transform 0.2s;
 }
-.everyone li.small {
+.everyone li.small-card {
   padding: 12px 6px 6px;
   border: 2px solid var(--line);
   background: var(--card);
@@ -214,10 +214,10 @@
   min-height: 44px;
   margin-top: 28px;
 }
-.everyone li.small.in {
+.everyone li.small-card.in {
   animation: stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
-.everyone li.small.blank {
+.everyone li.small-card.blank {
   justify-content: center;
   min-height: 178px;
   border-style: dashed;
@@ -285,11 +285,11 @@
   backface-visibility: hidden;
   transition: transform 0.55s cubic-bezier(0.3, 1.2, 0.5, 1);
 }
-.face.small,
+.face.small-card,
 .up .face.down {
   transform: rotateY(180deg);
 }
-.up .face.small {
+.up .face.small-card {
   transform: none;
 }
 .face.down {
@@ -326,7 +326,7 @@
   color: var(--ink);
 }
 @media (hover: hover) {
-  button.small:hover {
+  button.small-card:hover {
     transform: translateY(-6px) rotate(-2deg);
   }
   .face.down:not(:disabled):hover {
