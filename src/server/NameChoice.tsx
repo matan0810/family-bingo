@@ -6,10 +6,9 @@ import { Field } from '../components/Field';
 import { useI18n } from '../i18n/context';
 import { listOf } from '../i18n/listOf';
 import { ask } from '../ui/ask';
-import { useAccount } from './session';
 import { join } from './account';
 import { facesOf } from './faces';
-import { useFriends } from './friends/known';
+import { useNickname } from './friends/nickname';
 import type { Invite } from './invites';
 
 interface Props {
@@ -22,14 +21,12 @@ interface Props {
 /** A name that waits for me, or a new one while predictions are written. */
 export function NameChoice({ invite, view, onRefused }: Props) {
   const { t } = useI18n();
-  const account = useAccount()?.name ?? '';
-  const known = useFriends()?.card?.name ?? account;
   const faces = facesOf(view.names);
   const free = faces.filter((p) => p.free);
   const inside = faces.filter((p) => !p.free);
   const mayAdd = view.open && view.names.length < MAX_PLAYERS;
   const [adding, setAdding] = useState(!free.length);
-  const [name, setName] = useState(known.slice(0, MAX_LENGTH.name));
+  const [name, setName] = useNickname();
   const { busy, run, submit } = useSending();
   const enter = async (as: string, claim: boolean) => {
     if (!(await join(invite, as, claim))) onRefused();

@@ -386,7 +386,7 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 What the template asks for and this project leaves out, approved by the owner. Not to be raised again,
 nor built, unless the owner asks:
 
-- **What is personal is behind ⚙️ and 🧳 on the home screen** (the owner, 2026-12-29), not under a circle of the
+- **What is personal is behind ⚙️, 🧳 and 👥 on the home screen** (the owner, 2026-12-29, and 👥 2027-01-01), not under a circle of the
   person's. The order within is the standard's.
 
 ### The app's code (`src/`)

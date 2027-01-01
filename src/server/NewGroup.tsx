@@ -8,17 +8,14 @@ import { Field } from '../components/Field';
 import { useI18n } from '../i18n/context';
 import { open, replace } from '../router/route';
 import { createGroup, fetchCompanions } from './account';
-import { useFriends } from './friends/known';
-import { useAccount } from './session';
+import { useNickname } from './friends/nickname';
 import { WithWhom } from './WithWhom';
 
 /** A game of my own. From here straight to its people, where the invite is. */
 export function NewGroup() {
   const { t } = useI18n();
-  const account = useAccount()?.name ?? '';
-  const known = useFriends()?.card?.name ?? account;
   const [title, setTitle] = useState('');
-  const [name, setName] = useState(known.slice(0, MAX_LENGTH.name));
+  const [name, setName] = useNickname();
   const [symbols, setSymbols] = useState<string[]>([]);
   // With nobody to offer, or no answer, there is still the link.
   const { body: people } = useAnswer(() => fetchCompanions());

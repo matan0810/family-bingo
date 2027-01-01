@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { fetchFriends } from './friends/known';
 import type { InvitationView, InviteView } from '../../shared/view';
 import { Loading } from '../components/Loading';
 import { useAnswer } from '../hooks/answer';
@@ -56,12 +55,7 @@ type Found = InviteView & { mine?: InvitationView };
 /** What the invite opens, or `inside` for one who is in that game already. */
 async function lookAt(invite: Invite, signedIn: boolean): Promise<Answer<Found | 'inside'>> {
   if (!signedIn) return fetchInvite(invite);
-  const [groups, invitations] = await Promise.all([
-    fetchGroups(),
-    fetchInvitations(),
-    // For the nickname of my card.
-    fetchFriends(),
-  ]);
+  const [groups, invitations] = await Promise.all([fetchGroups(), fetchInvitations()]);
   if (groups.ok && groups.body.some((g) => g.id === invite.id)) return { ok: true, body: 'inside' };
   const found = await fetchInvite(invite);
   const mine = invitations.ok && invitations.body.find((one) => one.group === invite.id);

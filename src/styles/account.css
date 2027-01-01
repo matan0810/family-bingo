@@ -59,6 +59,8 @@
   font-weight: 400;
 }
 .ln em {
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-style: normal;
 }

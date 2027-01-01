@@ -1,7 +1,7 @@
 // Friends: a card, a request and each answer to it, what the other side sees, the end of it, and
 // whoever is a friend coming first in a new game.
 import { EMOJIS } from '../../source.mjs';
-import { PLAYERS, TITLE2 } from '../../fixtures.mjs';
+import { PLAYERS, TITLE, TITLE2 } from '../../fixtures.mjs';
 import { check, done, noOverflow, scenario, settled } from '../harness.mjs';
 import { as, group, person, visit } from '../server.mjs';
 
@@ -136,6 +136,18 @@ await scenario(async () => {
   await p.click('#friendsDlg [type="submit"]');
   await p.waitForSelector('#met');
   check('my card can be changed', (await friendsOf(owner)).card.name === TITLE2);
+  await as(owner, 'POST', '/friends/card', { name: 'W'.repeat(12), emoji: EMOJI });
+  await p.reload();
+  await p.waitForSelector('[data-go="friends/card"]');
+  await p.setViewportSize({ width: 320, height: 640 });
+  await settled(p);
+  check(
+    'the widest nickname stays within its line, on the smallest phone',
+    await p.locator('[data-go="friends/card"]').evaluate((x) => x.scrollWidth <= x.clientWidth),
+  );
+  await as(owner, 'POST', '/friends/card', { name: TITLE2, emoji: EMOJI });
+  await p.reload();
+  await settled(p);
   await p.goto(p.url().replace(/#.*/, '#/new'));
   await p.waitForSelector('#groupName');
   check('…and fills my nickname in a new game', (await p.inputValue('#groupName')) === TITLE2);
@@ -226,4 +238,86 @@ await scenario(async () => {
     check('the name is still read aloud', (await p.textContent('h1')).trim().length > 0);
     await done(p);
   }
+});
+
+// Slow reception: the list of friends is read beside everything else, and never in its way.
+await scenario(async () => {
+  const [owner, one] = (await group(FAMILY.slice(0, 3), TITLE2, '-slow')).people;
+  await card({ ...owner, name: TITLE });
+  const p = await visit({ who: owner });
+  await settled(p);
+  /** The server answers now, and the page hears it only once what this returns is called. */
+  const late = async () => {
+    let go;
+    const held = new Promise((heard) => (go = heard));
+    await p.route(/\/friends$/, async (route) => {
+      const response = await route.fetch();
+      await held;
+      await route.fulfill({ response });
+    });
+    return async () => {
+      go();
+      await settled(p);
+      await p.unroute(/\/friends$/);
+    };
+  };
+
+  let arrive = await late();
+  await p.evaluate(() => localStorage.removeItem('family-bingo:groups'));
+  await p.reload();
+  const shown = await p.waitForSelector('.game', { timeout: 3000 }).catch(() => null);
+  check('my games do not wait for it', shown !== null);
+  await arrive();
+
+  const goTo = (path) => p.evaluate((to) => (location.hash = to), `#/${path}`);
+  await goTo('new');
+  await p.reload();
+  await settled(p);
+  check(
+    'my card fills a new game after a refresh too',
+    (await p.inputValue('#groupName')) === TITLE,
+  );
+  arrive = await late();
+  await p.reload();
+  await p.fill('#groupName', one.name);
+  await arrive();
+  check('…and never what was typed meanwhile', (await p.inputValue('#groupName')) === one.name);
+
+  await goTo('');
+  await settled(p);
+  arrive = await late();
+  await p.click('#friends');
+  await p.click(met('[data-do="ask"]', one.name));
+  await p.waitForSelector(met('small', one.name));
+  await arrive();
+  check('a list read before a request does not undo it', await p.isVisible(met('small', one.name)));
+  check(
+    'every button is large enough for a finger',
+    await p
+      .locator('#friendsDlg button:visible')
+      .evaluateAll((all) => all.every((x) => x.getBoundingClientRect().height >= 44)),
+  );
+  await p.click('#friendsDlg .x');
+
+  // Saving an emoji in the settings, and leaving them before it is saved.
+  let go;
+  const held = new Promise((heard) => (go = heard));
+  await p.route(/\/friends\/card$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await p.click('#account');
+  await p.click('[data-go="account/emoji"]');
+  await p.click(`#emojis [data-e="${OTHER}"]`);
+  await Promise.all([
+    p.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/friends/card')),
+    p.click('#accountDlg [type="submit"]'),
+  ]);
+  await p.click('#accountDlg .x');
+  await p.click('#myPassport');
+  go();
+  await settled(p);
+  check('an emoji saved late leaves the next screen open', p.url().endsWith('#/passport'), p.url());
+  check('…and is on my card', (await friendsOf(owner)).card.emoji === OTHER);
+  await done(p);
 });

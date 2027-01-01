@@ -3,17 +3,13 @@ import type { Card } from '../../../shared/friends/view';
 import { strings } from '../../i18n/current';
 import { ask } from '../../ui/ask';
 import { toast } from '../../ui/toast';
-import { callFor } from '../api';
-import { readFriends } from '../read';
 import { accepted } from '../refused';
-import { fetchFriends, getFriends, remember } from './known';
+import { change, fetchFriends, getFriends } from './known';
 
 type Person = Readonly<{ id: string; name: string }>;
 
-async function send(method: 'POST' | 'DELETE', path: string, body?: unknown): Promise<boolean> {
-  const answer = remember(
-    await callFor(readFriends, method, `/friends${path}`, body === undefined ? {} : { body }),
-  );
+async function send(...what: Parameters<typeof change>): Promise<boolean> {
+  const answer = await change(...what);
   if (accepted(answer)) return true;
   // What is on screen is old.
   if (answer.why === 'not-found') void fetchFriends();

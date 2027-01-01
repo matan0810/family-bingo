@@ -1,6 +1,6 @@
 import { EmojiForm } from '../components/EmojiForm';
 import { useI18n } from '../i18n/context';
-import { back } from '../router/route';
+import { backFromHere } from '../router/route';
 import { saveFirstLook, useFirstLook } from './firstLook';
 import { saveCard } from './friends/actions';
 import { useFriends } from './friends/known';
@@ -17,11 +17,12 @@ export function FirstLookPage() {
         mine={emoji}
         optional={!card}
         onSave={async (next) => {
+          const leave = backFromHere('account');
           // The same one that friends see.
           if (card && next !== null) {
             if (!(await saveCard({ ...card, emoji: next }))) return false;
           } else saveFirstLook(next);
-          back('account');
+          leave();
           return true;
         }}
       />

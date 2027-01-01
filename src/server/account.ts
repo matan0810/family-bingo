@@ -33,12 +33,10 @@ export const lastNickname = () => savedGroups()?.[0]?.me;
 export const fetchInvitations = () => callFor(readInvitations, 'GET', '/invitations');
 /** What the home screen shows: my games, those that wait for my answer, and how many requests do. */
 export async function fetchHome() {
-  const [groups, invitations] = await Promise.all([
-    fetchGroups(),
-    fetchInvitations(),
-    fetchFriends(),
-  ]);
-  // The games are what matters: without the others they show all the same.
+  // Only for the number on their button, which the games do not wait for.
+  void fetchFriends();
+  const [groups, invitations] = await Promise.all([fetchGroups(), fetchInvitations()]);
+  // The games are what matters: without the invitations they show all the same.
   if (!groups.ok) return groups;
   return {
     ok: true as const,
