@@ -204,8 +204,11 @@ await scenario(async () => {
         // On the mark's line, or out of sight under it.
         const seen = word.top < mark.bottom;
         const inSight = [mark, ...(seen ? [word] : []), ...buttons].sort((a, b) => a.left - b.left);
+        const title = box(document.querySelector('header h1'));
         return {
           seen,
+          // What is left of the title's line, past its gap.
+          spare: title.width - mark.width - word.width - 8,
           apart: inSight.every((x, k) => !k || x.left >= inSight[k - 1].right),
           whole: inSight.every((x) => x.left >= 0 && x.right <= window.innerWidth),
         };
@@ -214,7 +217,11 @@ await scenario(async () => {
       check(`${where}, ${width}: nothing is cut, and nothing covers anything`, ok, found);
       if (width === 320) check(`${where}: on the smallest, the mark stands alone`, !found.seen);
       if (width >= (where === 'he-IL' ? 360 : 390))
-        check(`${where}, ${width}: with room, the name is beside it`, found.seen);
+        check(
+          `${where}, ${width}: the name is beside it, with room to spare`,
+          found.seen && found.spare >= 6,
+          found,
+        );
     }
     check('the name is still read aloud', (await p.textContent('h1')).trim().length > 0);
     await done(p);

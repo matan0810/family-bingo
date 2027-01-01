@@ -27,6 +27,8 @@ header:not(.in-game) h1 {
   gap: 40px 8px;
   min-width: 0;
   height: 44px;
+  /* So that it fits from 360px in Hebrew, and from 390px in English, with some to spare: letters are not as wide everywhere. */
+  font-size: clamp(21px, 6.3vw, 34px);
   /* With room for the mark's shadow. */
   clip-path: inset(-12px);
 }
