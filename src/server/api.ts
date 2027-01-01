@@ -55,15 +55,20 @@ export async function call(
   return { ok: false, why: isRefusal(code) ? code : 'failed' };
 }
 
-/** The same, for an answer that `read` makes something of: one it cannot read is no answer. */
+/**
+ * The same, for an answer that `read` makes something of: one it cannot read is no answer. Nor is one
+ * that comes after whoever asked left this device: nothing of theirs is kept or shown for the next.
+ */
 export async function callFor<T>(
   read: (body: unknown) => T | undefined,
   method: Method,
   path: string,
   options?: Options,
 ): Promise<Answer<T>> {
+  const asker = readAccount()?.token;
   const answer = await call(method, path, options);
   if (!answer.ok) return answer;
+  if (!options?.nameless && readAccount()?.token !== asker) return { ok: false, why: 'out' };
   const body = read(answer.body);
   return body === undefined ? { ok: false, why: 'failed' } : { ok: true, body };
 }
