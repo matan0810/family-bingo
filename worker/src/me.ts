@@ -4,6 +4,7 @@ import { readPassport } from '../../shared/requests';
 import { isAdmin } from './admins';
 import type { Env } from './env';
 import { done, json, readBody, refuse } from './http';
+import { forgetFriends } from './friends/forget';
 import { notify } from './live';
 import { limited } from './rate';
 import { forgetReporter } from './reports';
@@ -121,6 +122,7 @@ export function forgetUsers(sql: Sql, where: string, ...values: Value[]): Statem
       .bind(...values, Date.now()),
     ...forgetMembers(sql, placesOf(picked), ...values),
     sql.prepare(`DELETE FROM invitations WHERE user IN (${picked})`).bind(...values),
+    ...forgetFriends(sql, picked, ...values),
     sql.prepare(`DELETE FROM sign_in_codes WHERE user IN (${picked})`).bind(...values),
     sql.prepare(`DELETE FROM sessions WHERE user IN (${picked})`).bind(...values),
     sql.prepare(`DELETE FROM users WHERE ${where}`).bind(...values),

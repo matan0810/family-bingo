@@ -10,6 +10,16 @@ import { clearMessage, finishError, finishReport, readAdmin, setMessage, setStop
 import { recordFailure } from './failures';
 import { readSite } from './message';
 import { deletePerson, findPeople } from './people';
+import {
+  acceptFriend,
+  askFriend,
+  block,
+  readFriends,
+  refuseFriend,
+  removeFriend,
+  setCard,
+  unblock,
+} from './friends/friends';
 import { health } from './health';
 import { mark, movePhase, giveNewCard, setCeremony, wipeHistory, wipeTrip } from './game';
 import {
@@ -63,6 +73,15 @@ export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['DELETE', '/admin/reports/:id', finishReport],
   ['POST', '/admin/people', findPeople],
   ['DELETE', '/admin/people/:id', deletePerson],
+
+  ['GET', '/friends', readFriends],
+  ['POST', '/friends/card', setCard],
+  ['POST', '/friends/requests', askFriend],
+  ['POST', '/friends/requests/:id', acceptFriend],
+  ['DELETE', '/friends/requests/:id', refuseFriend],
+  ['POST', '/friends/blocks', block],
+  ['DELETE', '/friends/blocks/:id', unblock],
+  ['DELETE', '/friends/:id', removeFriend],
 
   ['GET', '/companions', readCompanions],
   ['GET', '/invitations', readMine],

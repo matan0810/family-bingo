@@ -126,11 +126,12 @@ export interface InviteView {
   names: { name: string; free: boolean; emoji?: string }[];
 }
 
-/** Someone I am in a game with (`GET /companions`), by their member's id there. */
+/** Someone I may invite (`GET /companions`): a friend, by the friendship's id, or someone I am in a game with, by their member's id there. */
 export interface Companion {
   id: string;
   name: string;
-  emoji?: string;
+  emoji: string;
+  friend?: true;
 }
 
 /** A game that waits for my answer (`GET /invitations`). */

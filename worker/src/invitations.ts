@@ -5,57 +5,33 @@ import { freeName } from '../../shared/names';
 import { readInvitations } from '../../shared/requests';
 import type { Companion, InvitationView } from '../../shared/view';
 import { answer, change, memberOf, reader, writer } from './change';
+import type { Known } from './companions';
 import type { Env } from './env';
+import { invitees } from './friends/people';
 import { done, json, readBody } from './http';
 import { limited } from './rate';
 import { freed, roomFor } from './members';
 import { userOf } from './session';
 import { int, known, maybe, named, rows, symbolsIn, text, type Sql, type Statement } from './sql';
 
-// Inviting whoever I played with to another game: their name waits in it, and they answer from
-// their home screen. An account's id never leaves: a companion is named by a member's id, in a
-// game we share.
+// Inviting whoever I know to another game: their name waits in it, and they answer from their
+// home screen. Whom that is: friends/people.ts.
 
-/** Someone with an account, by who they are in the last game we joined together. */
-interface Known extends Companion {
-  user: string;
-}
-
-/** Everyone who is in a game with `user` now, those of the last game first; each once. */
-async function companionsOf(sql: Sql, user: string): Promise<Known[]> {
-  const found = await rows(
-    sql
-      .prepare(
-        `SELECT m.id, m.name, m.emoji, m.user FROM members mine
-           JOIN members m ON m.group_id = mine.group_id AND m.active = 1 AND m.user <> ?1
-          WHERE mine.user = ?1 ORDER BY mine.joined_at DESC, mine.group_id, m.joined_at, m.id`,
-      )
-      .bind(user),
-  );
-  const each = new Map<string, Known>();
-  for (const row of found) {
-    const theirs = text(row, 'user');
-    if (each.has(theirs)) continue;
-    const emoji = maybe(row, 'emoji', text);
-    each.set(theirs, {
-      id: text(row, 'id'),
-      name: text(row, 'name'),
-      ...(emoji !== null && { emoji }),
-      user: theirs,
-    });
-  }
-  return [...each.values()];
-}
-
-/** Without the account, which is nobody's to know. */
+/** Without the account, which is nobody's to know. All of my friends, and some of the others. */
 const shown = (people: readonly Known[]): Companion[] =>
-  people
-    .slice(0, LIMITS.companions)
-    .map(({ id, name, emoji }) => ({ id, name, ...(emoji !== undefined && { emoji }) }));
+  [
+    ...people.filter((one) => one.friend),
+    ...people.filter((one) => !one.friend).slice(0, LIMITS.companions),
+  ].map(({ id, name, emoji, friend }) => ({
+    id,
+    name,
+    emoji,
+    ...(friend && { friend }),
+  }));
 
 /** GET /companions: whom I may invite to a new game. */
 export async function readCompanions(request: Request, env: Env): Promise<Response> {
-  return json(shown(await companionsOf(env.DB, await userOf(request, env))));
+  return json(shown(await invitees(env.DB, await userOf(request, env))));
 }
 
 /** The names and the emojis that a group has, of those put aside too. */
@@ -81,7 +57,7 @@ type Taken = Pick<Awaited<ReturnType<typeof takenIn>>, 'names' | 'emojis'>;
  * whoever said no is not asked again; the link is always there.
  */
 async function invitable(sql: Sql, user: string, groupId: string) {
-  const [people, taken] = await Promise.all([companionsOf(sql, user), takenIn(sql, groupId)]);
+  const [people, taken] = await Promise.all([invitees(sql, user), takenIn(sql, groupId)]);
   const names = new Set(taken.names.map((name) => name.toLowerCase()));
   return {
     taken,
@@ -113,12 +89,12 @@ function inviting(
   if (!people.length) return [];
   const names = [...taken.names];
   const emojis = new Set(taken.emojis);
-  const each = people.map(({ user, name, emoji = null }) => {
+  const each = people.map(({ user, name, emoji, chosen }) => {
     const mine = {
       id: newId(),
       user,
       name: freeName(name, names),
-      emoji: emojis.has(emoji) ? null : emoji,
+      emoji: !chosen || emojis.has(emoji) ? null : emoji,
     };
     names.push(mine.name);
     emojis.add(mine.emoji);
@@ -159,7 +135,7 @@ export async function invitingTo(
   chosen: readonly string[],
 ): Promise<Statement[]> {
   if (!chosen.length) return [];
-  const people = (await companionsOf(env.DB, owner.user)).filter((p) => chosen.includes(p.id));
+  const people = (await invitees(env.DB, owner.user)).filter((p) => chosen.includes(p.id));
   return inviting(env.DB, groupId, owner.id, people, { names: [owner.name], emojis: [] });
 }
 

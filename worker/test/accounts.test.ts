@@ -294,7 +294,9 @@ describe('an account', () => {
       .all()
       .map((row) => String(row.name));
     expect(tables.length).toBeGreaterThan(0);
-    const code = readFileSync('worker/src/me.ts', 'utf8');
+    const code = ['me', 'friends/forget']
+      .map((name) => readFileSync(`worker/src/${name}.ts`, 'utf8'))
+      .join('\n');
     for (const table of tables) expect(code, table).toContain(`DELETE FROM ${table} `);
   });
 

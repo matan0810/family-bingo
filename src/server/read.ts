@@ -19,6 +19,7 @@ import { STAMPS, type StampDesign } from '../../shared/game/stamps';
 import { MAX_SYMBOLS } from '../../shared/game/symbols';
 import { ID } from '../../shared/ids';
 import { PASSPORTS, type PassportDesign } from '../../shared/passport';
+import type { Card, Friend, FriendsView, Met } from '../../shared/friends/view';
 import type {
   Companion,
   GroupSummary,
@@ -190,7 +191,18 @@ const invite = shape<InviteView>(
   {},
   OPEN,
 );
-const companion = shape<Companion>({ id, name: text }, { emoji: text }, OPEN);
+const companion = shape<Companion>({ id, name: text, emoji: text }, { friend: yes }, OPEN);
+const friend = shape<Friend>({ id, name: text, emoji: text }, {}, OPEN);
+const friends = shape<FriendsView>(
+  {
+    asking: list(friend),
+    friends: list(friend),
+    met: list(shape<Met>({ id, name: text, emoji: text }, { asked: yes }, OPEN)),
+    blocked: list(shape<FriendsView['blocked'][number]>({ id, name: text }, {}, OPEN)),
+  },
+  { card: shape<Card>({ name: text, emoji: text }, {}, OPEN) },
+  OPEN,
+);
 const invitation = shape<InvitationView>(
   { id, group: id, title: text, symbols, from: text, name: text },
   {},
@@ -224,6 +236,7 @@ export const checked = <T>(read: Read<T>) => safely(read, (why) => console.warn(
 export const readGroup = checked(group);
 export const readGroups = checked(list(summary));
 export const readInviteView = checked(invite);
+export const readFriends = checked(friends);
 export const readCompanions = checked(list(companion));
 export const readInvitations = checked(list(invitation));
 export const readMe = checked(me);

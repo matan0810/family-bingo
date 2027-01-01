@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AuditEntry } from '../../shared/audit';
-import { MAX_PLAYERS } from '../../shared/game/config';
+import { EMOJIS, MAX_PLAYERS } from '../../shared/game/config';
 import { LIMITS } from '../../shared/limits';
 import { DAY_MS } from '../../shared/time';
 import type { Companion, GroupView, InvitationView } from '../../shared/view';
@@ -62,10 +62,13 @@ describe('whom I played with', () => {
     const f = await family();
     const guest = some(f);
     await as(guest, 'POST', `/groups/${f.id}/emoji`, { emoji: '🦊' });
+    // Each with the emoji they have there, chosen or not.
+    const emojis = f.everyone.map((_, k) => EMOJIS[k]?.[0]);
+    emojis[f.everyone.indexOf(guest)] = '🦊';
     expect(byId(await known(f.owner))).toEqual(
-      byId(f.everyone)
-        .filter((p) => p !== f.owner)
-        .map(({ id, name }) => ({ id, name, ...(name === guest.name && { emoji: '🦊' }) })),
+      byId(f.everyone.map(({ id, name }, k) => ({ id, name, emoji: emojis[k] }))).filter(
+        (p) => p.id !== f.owner.id,
+      ),
     );
     const next = await another(f, []);
     env.DB.raw
@@ -73,7 +76,7 @@ describe('whom I played with', () => {
       .run(next.owner.id);
     const joined = await read(await joinAs(guest, next, 'other name'), 201);
     const mine = await known(f.owner);
-    expect(mine[0]).toEqual({ id: joined.me, name: 'other name' });
+    expect(mine[0]).toMatchObject({ id: joined.me, name: 'other name' });
     expect(mine).toHaveLength(f.everyone.length - 1);
   });
 
@@ -84,9 +87,7 @@ describe('whom I played with', () => {
     await as(f.owner, 'POST', `/groups/${f.id}/names`, { name: 'waits' });
     const told = await known(f.owner);
     expect(told.map((p) => p.name).sort()).toEqual([f.admin.name, more(f).name].sort());
-    expect(told.flatMap((p) => Object.keys(p)).filter((k) => k !== 'id' && k !== 'name')).toEqual(
-      [],
-    );
+    for (const one of told) expect(Object.keys(one).sort()).toEqual(['emoji', 'id', 'name']);
     expect(await known(gone)).toEqual([]);
     expect(await known(await account('stranger'))).toEqual([]);
     expect((await call('GET', '/companions')).status).toBe(401);

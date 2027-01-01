@@ -6,6 +6,7 @@ import { USE_KEEP_DAYS } from '../../shared/usage';
 import { isAdmin } from './admins';
 import { SIGN_IN_MS } from './auth';
 import type { Env } from './env';
+import { oldRequests } from './friends/forget';
 import { forgetMembers, forgetUsers } from './me';
 import { CODE_MS } from './session';
 import { rows, text } from './sql';
@@ -32,7 +33,7 @@ async function forgetIdle(env: Env, now: number): Promise<void> {
  * minutes), so nothing waits on a request to go and nobody has to remember it: errors, the
  * server's failures, reports of problems, the message to everyone once its time is over, a
  * day's use and refusals, the sums behind the daily limits once the day ends,
- * expired sessions, invitations nobody answered, unfinished sign-ins, unused sign-in codes, old entries of the logs,
+ * expired sessions, invitations nobody answered, old requests to be friends, unfinished sign-ins, unused sign-in codes, old entries of the logs,
  * idle accounts, and people put aside in a group a year ago.
  */
 export async function cleanUp(env: Env, now: number = Date.now()): Promise<void> {
@@ -56,6 +57,7 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
     sql
       .prepare('DELETE FROM invitations WHERE created_at < ?1')
       .bind(now - LIMITS.invitationDays * DAY_MS),
+    oldRequests(sql, now),
     sql.prepare('DELETE FROM site_log WHERE at < ?1').bind(now - LIMITS.auditDays * DAY_MS),
     sql.prepare('DELETE FROM audit WHERE at < ?1').bind(now - LIMITS.auditDays * DAY_MS),
     ...forgetMembers(sql, 'active = 0 AND removed_at < ?1', now - LIMITS.removedDays * DAY_MS),

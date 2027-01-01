@@ -205,6 +205,24 @@ async function game() {
     name: owner,
     invite: [ids[admin], ids[third]],
   });
+  // Two requests at the same moment, on the real database: one friendship.
+  for (const [name, emoji] of [
+    [admin, '🦊'],
+    [third, '🐼'],
+  ])
+    await ask(name, 'POST', '/friends/card', { name, emoji });
+  const both = [
+    [admin, ids[third]],
+    [third, ids[admin]],
+  ];
+  await Promise.all(
+    both.map(([name, person]) => ask(name, 'POST', '/friends/requests', { person })),
+  );
+  check(
+    'two who ask each other at once are friends, once',
+    (await ask(admin, 'GET', '/friends')).friends.map((p) => p.name).join() === third &&
+      (await ask(third, 'GET', '/friends')).friends.map((p) => p.name).join() === admin,
+  );
   const [mine] = await ask(third, 'GET', '/invitations');
   check('whoever I played with is invited to another', mine.group === next.group.id);
   check(

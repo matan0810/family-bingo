@@ -39,8 +39,9 @@ const typed =
     return text;
   };
 
-const readId = str({ max: 22, pattern: ID });
-const name = typed(LIMITS.name);
+export const readId = str({ max: 22, pattern: ID });
+export const readNickname = typed(LIMITS.name);
+const name = readNickname;
 const title = typed(LIMITS.title);
 const text = typed(LIMITS.text);
 const level: Read<Level> = oneOf([0, 1, 2]);
@@ -53,7 +54,7 @@ const symbols: Read<string[]> = (value, path) => {
   return found;
 };
 
-/** People to invite, by their members' ids in games shared with them; never more than can play. */
+/** People to invite, by the ids they were shown with (`Companion`); never more than can play. */
 const invite = list(readId, { max: LIMITS.playersPerGroup - 1 });
 export const readInvitations = shape<{ invite: string[] }>({ invite }, {});
 export const readCreateGroup = shape<{
@@ -91,7 +92,9 @@ export const readRole = shape<{ role: 'admin' | 'member' }>(
 );
 /** The group's title, typed again: a deletion is never one tap. */
 export const readConfirm = shape<{ confirm: string }>({ confirm: title }, {});
-export const readEmoji = shape<{ emoji: string }>({ emoji: oneOf([...COLORS.keys()]) }, {});
+/** One of the closed list. */
+export const readFace = oneOf([...COLORS.keys()]);
+export const readEmoji = shape<{ emoji: string }>({ emoji: readFace }, {});
 
 const about = list(readId, { max: LIMITS.playersPerGroup });
 export const readPrediction = shape<{ about: string[]; text: string }>({ about, text }, {});
