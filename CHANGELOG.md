@@ -8,6 +8,8 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+## [0.14.0] - 2027-01-02
+
 ### Added
 
 - Friends, behind 👥 on the home screen: a request to someone you play with, and a yes or a quiet "not now". Friends
