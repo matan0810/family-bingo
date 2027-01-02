@@ -60,9 +60,9 @@ export function NewGroup() {
             onChange={setInvited}
           />
         )}
-        <div className="row">
+        <div className="row save">
           <button type="submit" className="wide" disabled={busy || !title.trim() || !name.trim()}>
-            {t.group.createIt}
+            {t.group.createIt(invited.length)}
           </button>
         </div>
       </div>

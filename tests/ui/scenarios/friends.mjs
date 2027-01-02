@@ -9,7 +9,9 @@ const FAMILY = PLAYERS.slice(0, 4);
 const [, EMOJI, OTHER] = EMOJIS;
 const card = (who, emoji = EMOJI) => as(who, 'POST', '/friends/card', { name: who.name, emoji });
 const friendsOf = (who) => as(who, 'GET', '/friends');
-const met = (p, name) => `#friendsDlg [data-met="${name}"]${p ? ` ${p}` : ''}`;
+const met = (state, name) => `#friendsDlg [data-met="${name}"]${state}`;
+/** Whoever may be asked, and whoever was. */
+const [FREE, ASKED] = [':enabled', ':disabled'];
 const friend = (name) => `#myFriends [data-person="${name}"]`;
 /** As their phone would: `who` asks `other`. */
 const ask = async (who, other) =>
@@ -38,7 +40,7 @@ await scenario(async () => {
     'whoever I play with is there, but me',
     (await p.locator('#met [data-met]').count()) === FAMILY.length - 1,
   );
-  await p.click(met('[data-do="ask"]', one.name));
+  await p.click(met(FREE, one.name));
   await p.waitForSelector('#cardName');
   check('the first request asks for a card first', (await friendsOf(one)).asking.length === 0);
   check('…with the nickname of the last game', (await p.inputValue('#cardName')) === owner.name);
@@ -46,11 +48,11 @@ await scenario(async () => {
   await p.click(`#emojis [data-e="${EMOJI}"]`);
   check('…whose look shows at once', (await p.textContent('.seen')).includes(EMOJI));
   await p.click('#friendsDlg [type="submit"]');
-  await p.waitForSelector(met('small', one.name));
+  await p.waitForSelector(met(ASKED, one.name));
   check('one button keeps the card and sends the request', !(await p.isVisible('#cardName')));
-  check('…and it says it waits', !(await p.isVisible(met('[data-do="ask"]', one.name))));
-  await p.click(met('[data-do="ask"]', two.name));
-  await p.waitForSelector(met('small', two.name));
+  check('…and it says it waits', !(await p.isVisible(met(FREE, one.name))));
+  await p.click(met(FREE, two.name));
+  await p.waitForSelector(met(ASKED, two.name));
   check('the next one is one tap', !(await p.isVisible('#cardName')));
 
   const q = await visit({ who: one });
@@ -83,12 +85,9 @@ await scenario(async () => {
   await p.reload();
   await p.waitForSelector(friend(one.name));
   check('whoever asked sees the new friend', true);
-  check(
-    '…and of the refusal, only a request that waits',
-    await p.isVisible(met('small', two.name)),
-  );
+  check('…and of the refusal, only a request that waits', await p.isVisible(met(ASKED, two.name)));
 
-  await r.click(met('[data-do="ask"]', owner.name));
+  await r.click(met(FREE, owner.name));
   await r.click(`#emojis [data-e="${OTHER}"]`);
   await r.click('#friendsDlg [type="submit"]');
   await r.waitForSelector(friend(owner.name));
@@ -101,21 +100,39 @@ await scenario(async () => {
     JSON.stringify(await offered(fresh)) === JSON.stringify([one, two, three].map((x) => x.name)),
     await offered(fresh),
   );
-  check('…each under a title', (await fresh.locator('#withWhom .label').count()) === 2);
+  await fresh.setViewportSize({ width: 390, height: 500 });
+  const inSight = () =>
+    fresh.locator('.opening [type="submit"]').evaluate((x) => {
+      const { top, bottom } = x.getBoundingClientRect();
+      return top >= 0 && bottom <= window.innerHeight;
+    });
+  check('…with the button that opens it in sight, before all of them are', await inSight());
+  const plain = await fresh.textContent('.opening [type="submit"]');
+  await fresh.click('#withWhom [data-act="all"]');
+  check(
+    '…which says how many are invited',
+    (await fresh.textContent('.opening [type="submit"]')) !== plain,
+  );
   await done(fresh);
 
   await p.reload();
   p.refuse = true;
-  await p.click(`${friend(one.name)} summary`);
-  await p.click(`${friend(one.name)} [data-do="remove"]`);
+  await p.click(friend(one.name));
+  check(
+    'a tap on a friend opens what may be done, each large enough for a finger',
+    await p
+      .locator('#myFriends button')
+      .evaluateAll((all) => all.every((x) => x.getBoundingClientRect().height >= 44)),
+  );
+  await p.click('#myFriends [data-do="remove"]');
   await settled(p);
   check('removing asks first', await p.isVisible(friend(one.name)));
-  await p.click(`${friend(one.name)} [data-do="remove"]`);
-  await p.waitForSelector(met('[data-do="ask"]', one.name));
+  await p.click('#myFriends [data-do="remove"]');
+  await p.waitForSelector(met(FREE, one.name));
   check('…and is for both', (await friendsOf(one)).friends.length === 0);
 
-  await p.click(`${friend(two.name)} summary`);
-  await p.click(`${friend(two.name)} [data-do="block"]`);
+  await p.click(friend(two.name));
+  await p.click('#myFriends [data-do="block"]');
   await p.waitForSelector(friend(two.name), { state: 'detached' });
   check('a block takes them out of every list', !(await p.isVisible(met('', two.name))));
   check('…on both sides', !JSON.stringify(await friendsOf(two)).includes(`"${owner.name}"`));
@@ -125,11 +142,15 @@ await scenario(async () => {
   await done(without);
   await p.click('#blocked summary');
   await p.click(`[data-blocked="${two.name}"] [data-do="unblock"]`);
-  await p.waitForSelector(met('[data-do="ask"]', two.name));
+  await p.waitForSelector(met(FREE, two.name));
   check('undone, they may be asked again', true);
+  await card(three);
+  await ask(three, owner);
+  await p.reload();
+  await p.click('#blocked summary');
   await p.click(`[data-block="${three.name}"]`);
   await p.waitForSelector(`[data-blocked="${three.name}"]`);
-  check('whoever never asked may be blocked too', !(await p.isVisible(met('', three.name))));
+  check('so may whoever asks, whose request goes with it', !(await p.isVisible('.asks')));
 
   await p.click('[data-go="friends/card"]');
   await p.fill('#cardName', TITLE2);
@@ -174,7 +195,7 @@ await scenario(async () => {
   await done(p);
 
   const english = await visit({ who: one, path: 'friends', ctx: { locale: 'en-US' } });
-  await english.click(`${friend(owner.name)} summary`);
+  await english.click(friend(owner.name));
   check(
     'every label fits in its button, in English too',
     await english
@@ -183,15 +204,44 @@ await scenario(async () => {
   );
   await done(english);
 
+  const asker = (await group([FAMILY[0], FAMILY[2]], TITLE2, '-hebrew')).people;
+  await card({ ...asker[0], name: 'שם' });
+  await ask(asker[0], asker[1]);
+  const asked = await visit({ who: asker[1], path: 'friends', ctx: { locale: 'en-US' } });
+  const gap = await asked.locator('.asks').evaluate((x) => {
+    const name = x.querySelector('bdi, b').getBoundingClientRect();
+    return name.left - x.querySelector('.e').getBoundingClientRect().right;
+  });
+  check('a name in the other direction stays beside its face', gap < 20, gap);
+  await done(asked);
+
   // Gone while it was on screen.
   const q = await visit({ who: one, path: 'friends' });
-  await q.click(`${friend(owner.name)} summary`);
+  await q.click(friend(owner.name));
   const [{ id }] = (await friendsOf(one)).friends;
   await as(owner, 'DELETE', `/friends/${id}`);
-  await q.click(`${friend(owner.name)} [data-do="remove"]`);
+  await q.click('#myFriends [data-do="remove"]');
   await q.waitForSelector(friend(owner.name), { state: 'detached' });
   check('one that is no more says so, and goes', (await q.textContent('#toast')).length > 0);
   await done(q);
+});
+
+// Two friends of one nickname, each with an emoji of their own.
+await scenario(async () => {
+  const [owner, one, two] = (await group(FAMILY.slice(0, 3), TITLE2, '-twins')).people;
+  await card(owner);
+  for (const [who, emoji] of [
+    [one, EMOJI],
+    [two, OTHER],
+  ]) {
+    await card({ ...who, name: TITLE2 }, emoji);
+    await befriend(owner, who);
+  }
+  const p = await visit({ who: owner, path: 'new' });
+  await p.waitForSelector('#withWhom');
+  const faces = await p.locator('#withWhom .tile .e').allTextContents();
+  check('a new game tells two of one name apart', new Set(faces).size === 2, faces);
+  await done(p);
 });
 
 // Nobody yet; and the smallest phones, where the name gives way to the third button.
@@ -287,10 +337,10 @@ await scenario(async () => {
   await settled(p);
   arrive = await late();
   await p.click('#friends');
-  await p.click(met('[data-do="ask"]', one.name));
-  await p.waitForSelector(met('small', one.name));
+  await p.click(met(FREE, one.name));
+  await p.waitForSelector(met(ASKED, one.name));
   await arrive();
-  check('a list read before a request does not undo it', await p.isVisible(met('small', one.name)));
+  check('a list read before a request does not undo it', await p.isVisible(met(ASKED, one.name)));
   check(
     'every button is large enough for a finger',
     await p

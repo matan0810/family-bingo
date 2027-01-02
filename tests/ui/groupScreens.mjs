@@ -170,7 +170,7 @@ export const GROUP_SCREENS = [
   [
     'friends-open',
     at({ who: me, path: 'friends' }, async (p) => {
-      await p.click('#myFriends summary');
+      await p.click('#myFriends .tile');
       await p.click('#blocked summary');
       await p.locator('#blocked').scrollIntoViewIfNeeded();
     }),

@@ -36,56 +36,83 @@ header .ball {
   margin-block: calc((44px - 1.35em) / 2);
 }
 #friendsDlg .part {
-  margin: 20px 0 4px;
+  margin: 20px 0 8px;
   font-size: 17px;
 }
 #friendsDlg .part small {
+  display: block;
   color: var(--muted);
   font-weight: 500;
 }
-#friendsDlg .roster:empty {
-  display: none;
+#friendsDlg .tile .e {
+  font-size: 38px;
 }
-#friendsDlg li > button {
+#friendsDlg .tile small {
+  color: var(--danger);
+  font-size: 14px;
+}
+#friendsDlg .tile:disabled small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.acts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acts button {
+  flex: 1;
+  min-height: 44px;
+  font-size: 15px;
+}
+#blocked {
+  margin-top: 26px;
+  border: 0;
+  padding: 0;
+}
+#blocked summary {
+  justify-content: center;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+#blocked summary::after {
+  content: none;
+}
+#blocked li > button {
   min-height: 44px;
   margin-inline-start: auto;
   padding: 0 14px;
   font-size: 15px;
 }
-#friendsDlg .lines {
-  margin-top: 20px;
-}
-#friendsDlg .name i {
-  display: block;
-  color: var(--muted);
-  font-size: 14px;
-  font-style: normal;
-}
-.roster .dots:last-child {
-  margin-inline-start: auto;
-}
 /* someone asks */
 .asks {
-  margin-bottom: 10px;
-  padding: 6px 14px 14px;
-  border: 2px dashed var(--hot);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+  padding: 10px 14px 14px;
   border-radius: 20px;
+  background: color-mix(in srgb, var(--c) 18%, var(--card));
 }
-.asks .av {
-  font-size: 26px;
+.asks .e {
+  font-size: 40px;
+  line-height: 1.2;
 }
-.asks .name {
-  padding-block: 8px;
+.asks p {
+  margin: 0;
+}
+.asks b {
+  display: block;
   font-size: 18px;
-  font-weight: 700;
-}
-.asks .name i {
-  font-weight: 400;
+  overflow-wrap: anywhere;
 }
 .asks .answers {
+  grid-column: 1 / -1;
   display: flex;
   gap: 8px;
-  margin-top: 6px;
 }
 .asks .answers button:first-child {
   flex: 1;

@@ -134,6 +134,9 @@ site's name does not fit beside three buttons, its mark stands there alone.
   It fills my nickname and emoji in a new game.
 - **Removing** is quiet, and for both. **Blocking** ends what was between the two, and keeps each out of the other's list: no
   requests and no invitations by name, either way. A game they share goes on, and a game's link still works.
+- **The screen** (the owner, 2027-01-02, who found a list with ⋯ confusing, and turned down a minibus of friends): a request
+  with its two answers, a line of how friends see me, and everyone else as a tile. A friend's is coloured, and a tap opens removing and
+  blocking under it; whoever may be added is white, and the tap is the request. Blocking is small, at the end.
 - A friend never sees my games, when I was here, or my other friends. There is no search for people, no chat and no public profile.
 - The limits are `shared/friends/limits.ts`.
 - **A part that can come out.** All of it is in folders of its own (`friends/` in `shared/`, `worker/src/`, `worker/test/` and

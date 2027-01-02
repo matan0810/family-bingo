@@ -1,12 +1,15 @@
-import type { FriendsView } from '../../../shared/friends/view';
+import type { Friend, FriendsView } from '../../../shared/friends/view';
 import { Fold } from '../../components/Fold';
 import { useI18n } from '../../i18n/context';
 import { block, unblock } from './actions';
 
 /** Whoever I blocked, and blocking someone who never asked anything of me. */
-export function Blocked({ blocked, met }: Pick<FriendsView, 'blocked' | 'met'>) {
+export function Blocked({
+  blocked,
+  others,
+}: Pick<FriendsView, 'blocked'> & { others: readonly Friend[] }) {
   const { t } = useI18n();
-  if (!blocked.length && !met.length) return null;
+  if (!blocked.length && !others.length) return null;
   return (
     <Fold id="blocked" title={t.friends.blocked(blocked.length)}>
       <ul className="roster">
@@ -27,11 +30,11 @@ export function Blocked({ blocked, met }: Pick<FriendsView, 'blocked' | 'met'>) 
           </li>
         ))}
       </ul>
-      {met.length > 0 && (
+      {others.length > 0 && (
         <>
           <p className="muted">{t.friends.blockMet}</p>
           <div className="chips">
-            {met.map((p) => (
+            {others.map((p) => (
               <button
                 key={p.id}
                 type="button"
