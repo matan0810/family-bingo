@@ -56,6 +56,7 @@ The template's `SERVER.md`, part 2, "Sign-in", says why each is as it is.
 | `src/about/`                                            | What the site is, its version and credits                                               |
 | `src/privacy/`                                          | The shared privacy page, read into a window of the site                                 |
 | `src/passport/`                                         | The passport and its stamps: how they are drawn and designed                            |
+| `src/early/`                                            | The first screen, shown before the site's code is here                                  |
 | `src/load/`                                             | What is downloaded after the first screen, and asked for again if it did not come       |
 | `src/i18n/`, `src/styles/`, `src/theme/`, `src/router/` | Texts, styles, light and dark, addresses                                                |
 | `public/`                                               | The service worker, the icons, the link card, the manifest                              |

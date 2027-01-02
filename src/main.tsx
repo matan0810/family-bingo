@@ -2,6 +2,7 @@ import './styles/index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { takeOver } from './early/takeOver';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { firstWords } from './i18n/chosen';
 import { LanguageProvider } from './i18n/LanguageProvider';
@@ -24,14 +25,16 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
 await firstWords();
-createRoot(root).render(
-  <StrictMode>
-    <LanguageProvider>
-      <ErrorBoundary>
-        <ThemeProvider>
-          <App />
-        </ThemeProvider>
-      </ErrorBoundary>
-    </LanguageProvider>
-  </StrictMode>,
+takeOver(root, () =>
+  createRoot(root).render(
+    <StrictMode>
+      <LanguageProvider>
+        <ErrorBoundary>
+          <ThemeProvider>
+            <App />
+          </ThemeProvider>
+        </ErrorBoundary>
+      </LanguageProvider>
+    </StrictMode>,
+  ),
 );

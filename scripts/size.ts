@@ -11,9 +11,16 @@ const LIMITS = { firstJs: 120, firstCss: 12, firstFont: 0, allJs: 165 };
 
 const dist = new URL('../dist/', import.meta.url);
 const page = readFileSync(new URL('index.html', dist), 'utf8');
+// Each file once, though the page may name it twice (to ask for it early, and to run it).
 const first = [
-  ...page.matchAll(/<(?:link(?! rel="late")|script)[^>]*(?:src|href)="[^"]*\/assets\/([^"]+)"/g),
-].map(([, file = '']) => file);
+  ...new Set(
+    [
+      ...page.matchAll(
+        /<(?:link(?! rel="late")|script)[^>]*(?:src|href)="[^"]*\/assets\/([^"]+)"/g,
+      ),
+    ].map(([, file = '']) => file),
+  ),
+];
 const all = readdirSync(new URL('assets/', dist));
 const total = (files: string[], kind: string) =>
   files

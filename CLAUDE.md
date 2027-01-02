@@ -415,6 +415,9 @@ nor built, unless the owner asks:
 - **What comes after the first screen** is one file, `src/load/windows.ts`: a new window is added there and taken with
   `lateDialog((all) => all.X)`. The styles such a window imports reach the whole page, so their class names are
   their own (`src/styles/late.test.ts`).
+- **The screen before the code** (`src/early/`) is the sign-in screen's own components, drawn at the build by
+  `scripts/early.ts`: what it shows may touch no browser while it is drawn, and carries no `style` of its own (the
+  page's policy refuses one in the HTML). `show.ts` is a script by itself, so it imports only what is light.
 - **Effects** that call a browser function use braces: newer browsers return promises from calls such
   as `scrollTo`, and React would take that for a cleanup.
 

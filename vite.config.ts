@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { CARD, CARD_SIZE, readBrand } from './scripts/brandFacts.ts';
+import { earlyScreen } from './scripts/early.ts';
 import { project } from './scripts/project.ts';
 import { serverOrigin } from './shared/origin.ts';
 import { POLICY } from './src/serviceWorker.ts';
@@ -153,13 +154,22 @@ function lateFiles(): Plugin {
 // GitHub Pages serves a project site at /<repository>/; package.json's name is the repository.
 const BASE = `/${name}/`;
 
+const DEFINE = {
+  __APP_VERSION__: JSON.stringify(version),
+  __API_ORIGIN__: JSON.stringify(API_ORIGIN),
+  __SITE_NAME__: JSON.stringify(name),
+};
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), themeInit(), securityMeta(), brandMeta(), lateFiles()],
-  define: {
-    __APP_VERSION__: JSON.stringify(version),
-    __API_ORIGIN__: JSON.stringify(API_ORIGIN),
-    __SITE_NAME__: JSON.stringify(name),
-  },
+  plugins: [
+    react(),
+    themeInit(),
+    securityMeta(),
+    brandMeta(),
+    lateFiles(),
+    earlyScreen({ base: BASE, define: DEFINE }),
+  ],
+  define: DEFINE,
   base: BASE,
   build: {
     outDir: mode === 'api' ? 'dist-api' : 'dist',

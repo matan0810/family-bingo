@@ -269,10 +269,23 @@ textarea:focus {
 .failed {
   padding-top: 40px;
 }
-/* What shows until the code has arrived (index.html). The site's typeface is not asked for yet: it would
-   take the line before the code. */
-body:has(.splash) {
-  font-family: sans-serif;
+/* What shows until the code has arrived (src/early/). The site's typefaces are not asked for yet: they
+   would take the line before the code. */
+body:not(:has(#app)) {
+  --font: system-ui, sans-serif;
+  --display: system-ui, sans-serif;
+}
+.early h1 {
+  font-weight: 700;
+}
+/* Tapped there, and waiting for the code. */
+.early [aria-busy] {
+  animation: waiting 0.8s ease-in-out infinite alternate;
+}
+@keyframes waiting {
+  to {
+    opacity: 0.5;
+  }
 }
 .splash {
   display: block;

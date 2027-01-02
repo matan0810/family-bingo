@@ -47,7 +47,7 @@ export function LiveCard() {
             type="button"
             aria-pressed={marked.includes(cell)}
             className={line.has(k) ? 'line' : !touched && cell === HINTED ? 'beckon' : undefined}
-            style={{ '--k': k }}
+            style={line.has(k) ? { '--k': k } : undefined}
             onClick={() => tap(cell)}
           >
             <span>{cell}</span>

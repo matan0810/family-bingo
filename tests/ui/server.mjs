@@ -290,6 +290,7 @@ export async function visit({
   path = g ? 'game' : '',
   saved = {},
   ctx = {},
+  early = null,
 } = {}) {
   const page = await newPage(ctx);
   await page.context().routeWebSocket(/\/live$/, (line) => {
@@ -318,7 +319,14 @@ export async function visit({
     ...(g && { 'family-bingo:group': g.id }),
     ...saved,
   });
-  await page.goto(`${SITE}${path && `#/${path}`}`);
+  const address = `${SITE}${path && `#/${path}`}`;
+  // `early` holds the site's code back: the page is looked at without it.
+  if (early) {
+    await early(page);
+    await page.goto(address, { waitUntil: 'commit' });
+    return page;
+  }
+  await page.goto(address);
   await ready(page);
   return page;
 }

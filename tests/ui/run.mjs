@@ -28,6 +28,7 @@ const ALL = [
   'offline',
   'slow',
   'shipped',
+  'early',
   'addresses',
   'layout',
 ];

@@ -55,6 +55,11 @@ entered. Over the game open `#/how` (how to play), `#/me` (my emoji and leaving)
 phone's back button goes one step up; ✕ closes the whole window. A cell, an emoji or a wording is
 chosen in a dialog with no address.
 
+On a first visit this screen is within the page itself, in both languages, and shows before the site's code is here
+(`src/early/`): a cell tapped there is marked at once, and another button pulses until the code comes and does what it
+asks for. Whoever is signed in, came by another address such as an invite, or has the site on the device already, sees
+the logo until then, and never a sign-in that is not theirs.
+
 `#/about` and `#/privacy` open over any screen, which stays as it was under them (`ANYWHERE`, `router/route.ts`). After a
 refresh they are over the first screen.
 

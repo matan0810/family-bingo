@@ -10,9 +10,11 @@ export const toSaved = (language: Language | null) => language ?? undefined;
 export const orDefault = (chosen: Language | null) =>
   chosen ?? defaultLanguage(navigator.languages, Intl.DateTimeFormat().resolvedOptions().timeZone);
 
+/** The language of this visit. */
+export const chosenLanguage = () => orDefault(readStored(readSaved(SAVED.language), null, parse));
+
 /**
  * The words of this visit's language, before the first screen. Without them the site opens all the
  * same, in Hebrew.
  */
-export const firstWords = () =>
-  loadWords(orDefault(readStored(readSaved(SAVED.language), null, parse))).catch(() => undefined);
+export const firstWords = () => loadWords(chosenLanguage()).catch(() => undefined);

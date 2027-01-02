@@ -8,6 +8,11 @@ Everything before 0.1.0 was published without a version; its history is in git.
 
 ## [Unreleased]
 
+### Changed
+
+- On a first visit the opening screen shows while the site is still on its way, and not the logo alone. What is tapped
+  meanwhile is done once the site is here.
+
 ## [0.14.0] - 2027-01-02
 
 ### Added
