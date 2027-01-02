@@ -59,7 +59,7 @@ export async function cloudflare(name: string, account: string, token: string) {
 
 /** A number at a path of keys, where a list means its first item. */
 export function numberAt(value: unknown, ...path: string[]): number | undefined {
-  let at: unknown = value;
+  let at = value;
   for (const key of path) {
     if (Array.isArray(at)) at = at[0];
     at = isRecord(at) ? at[key] : undefined;

@@ -1,4 +1,4 @@
-import { num, oneOf, shape, str, type Read } from './check.ts';
+import { num, oneOf, shape, str } from './check.ts';
 import { STATUSES } from './game/config.ts';
 import { LIMITS } from './limits.ts';
 
@@ -29,7 +29,7 @@ export const reportFields = {
   screen: oneOf(REPORT_SCREENS),
   version: str({ max: 20, pattern: /^\d+\.\d+\.\d+$/ }),
 };
-export const readAdminReport: Read<AdminReport> = shape<AdminReport>(
+export const readAdminReport = shape<AdminReport>(
   {
     ...reportFields,
     words: str({ max: LIMITS.report }),

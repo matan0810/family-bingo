@@ -1,4 +1,4 @@
-import { bool, safely, shape, str, whole, type Read } from './check.ts';
+import { bool, safely, shape, str, whole } from './check.ts';
 
 /**
  * An error the site met on a visitor's device: what the site sends and the Worker accepts.
@@ -89,7 +89,7 @@ export function parseErrorReport(value: unknown): ErrorReport | undefined {
 }
 
 /** An error in the Worker's answer to the admin. */
-export const readAdminError: Read<AdminError> = shape<AdminError>(
+export const readAdminError = shape<AdminError>(
   {
     ...fields,
     id: whole,

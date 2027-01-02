@@ -1,4 +1,4 @@
-import { list, oneOf, safely, shape, whole, type Read } from './check.ts';
+import { list, oneOf, safely, shape, whole } from './check.ts';
 
 /**
  * What the site counts of its use: how many devices opened it on a day, and what they did. A
@@ -38,9 +38,6 @@ export interface AdminUse {
   week: number;
   month: number;
 }
-export const readAdminUse: Read<AdminUse> = shape<AdminUse>(
-  { event: use, week: whole, month: whole },
-  {},
-);
+export const readAdminUse = shape<AdminUse>({ event: use, week: whole, month: whole }, {});
 export const WEEK_DAYS = 7;
 export const MONTH_DAYS = 30;
