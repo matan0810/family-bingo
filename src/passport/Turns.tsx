@@ -11,7 +11,7 @@ export function Turns({ at, of, go }: { at: number; of: number; go: (by: number)
       <button type="button" aria-label={t.passport.before} data-act="before" onClick={() => go(-1)}>
         ‹
       </button>
-      <span className="where" data-many={of > DOTS}>
+      <span className="dots-of" data-many={of > DOTS}>
         <span className="said" role="status">
           {t.passport.pageOf(at + 1, of)}
         </span>

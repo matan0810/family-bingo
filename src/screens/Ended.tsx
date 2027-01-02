@@ -8,7 +8,6 @@ import { throwConfetti } from '../store/announce';
 import { resultsOf } from '../store/select';
 import { update, useGame } from '../store/store';
 import { isUncovered, saveUncovered } from '../store/uncovered';
-import { again } from '../load/again';
 import { lateDialog } from '../load/LateDialog';
 import { Card } from './Card';
 import { Ceremony } from './ceremony/Ceremony';
@@ -17,8 +16,7 @@ import { ShareResults } from './ShareResults';
 import { Summary } from './Summary';
 import { History } from './History';
 
-const stamping = again(() => import('../passport/StampingDialog'), 'StampingDialog');
-const StampingDialog = lateDialog(async () => (await stamping()).StampingDialog);
+const StampingDialog = lateDialog((all) => all.StampingDialog);
 /** The winner has the screen first, with the confetti. */
 const BEFORE_STAMP_MS = 3500;
 

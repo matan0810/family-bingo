@@ -2,6 +2,10 @@ import { useEffect, useState, type ComponentType } from 'react';
 import { strings } from '../i18n/current';
 import { close } from '../router/route';
 import { toast } from '../ui/toast';
+import { again } from './again';
+
+/** The windows, and what else comes after the first screen. */
+export const windows = again(() => import('./windows'), 'SettingsSheet');
 
 /**
  * A window whose code comes right after the first screen, so that it never delays it, and is
@@ -9,7 +13,7 @@ import { toast } from '../ui/toast';
  * failing then too, it says so and stays closed, and the screen under it goes on.
  */
 export function lateDialog<P extends { open: boolean }>(
-  load: () => Promise<ComponentType<P>>,
+  pick: (all: Awaited<ReturnType<typeof windows>>) => ComponentType<P>,
 ): ComponentType<P> {
   let come: { Part: ComponentType<P> } | null = null;
   return function LateDialog(props: P) {
@@ -18,9 +22,9 @@ export function lateDialog<P extends { open: boolean }>(
     useEffect(() => {
       if (part) return;
       let here = true;
-      load().then(
-        (Part) => {
-          come = { Part };
+      windows().then(
+        (all) => {
+          come = { Part: pick(all) };
           if (here) setPart(come);
         },
         () => {

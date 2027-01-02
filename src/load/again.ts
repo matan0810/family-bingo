@@ -4,6 +4,7 @@ import { freshAddress } from './freshAddress';
  * Asks for a part of the site that is downloaded when it is needed. When the network drops on the
  * way, its file is asked for once more at a fresh address, and so at every later call, where the
  * browser would go on failing until the page is refreshed. `name` is what the part must hold.
+ * Whoever asks while it is on its way waits for the same answer.
  */
 export function again<T extends object>(load: () => Promise<T>, name: keyof T): () => Promise<T> {
   let failures = 0;
@@ -22,7 +23,7 @@ export function again<T extends object>(load: () => Promise<T>, name: keyof T): 
     // A failure that names no file is no news of where to ask.
     if (freshAddress(error, window.location.origin, failures)) failure = error;
   };
-  return async () => {
+  const askTwice = async () => {
     try {
       return await ask();
     } catch (error) {
@@ -35,4 +36,9 @@ export function again<T extends object>(load: () => Promise<T>, name: keyof T): 
       throw error;
     }
   };
+  let onItsWay: Promise<T> | null = null;
+  return () =>
+    (onItsWay ??= askTwice().finally(() => {
+      onItsWay = null;
+    }));
 }

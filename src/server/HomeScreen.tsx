@@ -4,7 +4,6 @@ import { useAnswer } from '../hooks/answer';
 import { onComingBack } from '../hooks/comingBack';
 import { useI18n } from '../i18n/context';
 import { useRoute } from '../router/route';
-import { again } from '../load/again';
 import { lateDialog } from '../load/LateDialog';
 import { fetchHome, savedHome } from './account';
 import { GameMap } from './GameMap';
@@ -12,13 +11,9 @@ import { NewGroup } from './NewGroup';
 import { NoGroups } from './NoGroups';
 import { Refused } from './Refused';
 
-const account = again(() => import('./AccountDialog'), 'AccountDialog');
-const AccountDialog = lateDialog(async () => (await account()).AccountDialog);
-const passport = again(() => import('../passport/PassportDialog'), 'PassportDialog');
-const PassportDialog = lateDialog(async () => (await passport()).PassportDialog);
-
-const friends = again(() => import('./friends/FriendsDialog'), 'FriendsDialog');
-const FriendsDialog = lateDialog(async () => (await friends()).FriendsDialog);
+const AccountDialog = lateDialog((all) => all.AccountDialog);
+const PassportDialog = lateDialog((all) => all.PassportDialog);
+const FriendsDialog = lateDialog((all) => all.FriendsDialog);
 
 /** My games, and opening a new one. */
 export function HomeScreen() {

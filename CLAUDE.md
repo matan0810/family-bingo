@@ -412,6 +412,9 @@ nor built, unless the owner asks:
 - **Dialogs:** `components/Dialog.tsx`, a native `<dialog>` with its title and ✕ always in sight; a
   save button sits in a sticky `.row.save`. A question is `await ask({…})` (`ui/ask.ts`), shown by
   `AskDialog`: never the browser's `confirm`, `prompt` or `alert`.
+- **What comes after the first screen** is one file, `src/load/windows.ts`: a new window is added there and taken with
+  `lateDialog((all) => all.X)`. The styles such a window imports reach the whole page, so their class names are
+  their own (`src/styles/late.test.ts`).
 - **Effects** that call a browser function use braces: newer browsers return promises from calls such
   as `scrollTo`, and React would take that for a cleanup.
 

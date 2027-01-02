@@ -61,7 +61,7 @@ export function StampingDialog({ open, result, onClose }: Props) {
       <p className="stamped" role="status">
         {t.stamp.mine}
       </p>
-      <div className="under">
+      <div className="below">
         <button
           type="button"
           className="go"

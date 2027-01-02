@@ -14,7 +14,6 @@ import { BoardDialog } from './sheets/BoardDialog';
 import { CellDialog } from './sheets/CellDialog';
 import { HowDialog } from './sheets/HowDialog';
 import { MeDialog } from './sheets/MeDialog';
-import { again } from './load/again';
 import { lateDialog } from './load/LateDialog';
 import { WordingDialog } from './sheets/WordingDialog';
 import { useView } from './server/group';
@@ -22,13 +21,9 @@ import { WriteDialog } from './sheets/WriteDialog';
 import { colorOf, titleOf } from './store/select';
 import { useGame } from './store/store';
 
-const settings = again(() => import('./sheets/SettingsSheet'), 'SettingsSheet');
-const SettingsSheet = lateDialog(async () => (await settings()).SettingsSheet);
-
-const aboutPage = again(() => import('./about/AboutDialog'), 'AboutDialog');
-const AboutDialog = lateDialog(async () => (await aboutPage()).AboutDialog);
-const privacyPage = again(() => import('./privacy/PrivacyDialog'), 'PrivacyDialog');
-const PrivacyDialog = lateDialog(async () => (await privacyPage()).PrivacyDialog);
+const SettingsSheet = lateDialog((all) => all.SettingsSheet);
+const AboutDialog = lateDialog((all) => all.AboutDialog);
+const PrivacyDialog = lateDialog((all) => all.PrivacyDialog);
 
 /** The screens with a title of their own, big, in place of the header. */
 const BARE = new Set<string>(['signin', 'signed', 'join']);

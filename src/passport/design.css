@@ -86,7 +86,7 @@
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
 }
 @media (min-width: 900px) {
-  .sheet:has(.designing) {
+  dialog:has(.designing) {
     width: min(880px, calc(100% - 48px));
   }
   .designing {

@@ -1,12 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n/context';
-import { again } from '../load/again';
+import { windows } from '../load/LateDialog';
 import { titleOf, type Result } from '../store/select';
 import { useGame } from '../store/store';
 import { sharePicture } from '../ui/share';
 import { toast } from '../ui/toast';
-
-const picturePart = again(() => import('../ui/picture'), 'drawPicture');
 
 /** Shares the results as a picture, made here on the device: names and marks, no predictions. */
 export function ShareResults({ results, headline }: { results: Result[]; headline: string }) {
@@ -22,7 +20,7 @@ export function ShareResults({ results, headline }: { results: Result[]; headlin
   };
   // Drawn before it is asked for: a phone opens its sharing only right after the tap.
   const drawn = useRef<Promise<Blob> | null>(null);
-  const draw = () => picturePart().then(({ drawPicture }) => drawPicture(picture));
+  const draw = () => windows().then(({ drawPicture }) => drawPicture(picture));
   const look = JSON.stringify(picture);
   useEffect(() => {
     drawn.current = draw();

@@ -77,9 +77,11 @@ await scenario(async () => {
   const g = await game({ status: 'play' });
   const p = await newPage();
   let down = true;
-  await p.route(/\/assets\/SettingsSheet-[^/]*\.js/, (route) =>
-    down ? route.abort() : route.continue(),
-  );
+  const asked = [];
+  await p.route(/\/assets\/windows-[^/]*\.js/, (route) => {
+    asked.push(new URL(route.request().url()).search);
+    return down ? route.abort() : route.continue();
+  });
   const { token, name } = g.who[ME];
   await save(p, {
     'family-bingo:account': JSON.stringify({ token, name }),
@@ -89,6 +91,11 @@ await scenario(async () => {
   await p.click('#gear');
   await p.waitForSelector('#toast.show');
   check('settings that did not come say so, and the game stays', await p.isVisible('.cell'));
+  check(
+    'every window waits for one file, asked for again each time at a fresh address',
+    asked.length === new Set(asked).size,
+    asked,
+  );
   down = false;
   await p.click('#gear');
   await p.waitForSelector('#menu');

@@ -82,7 +82,7 @@ export function Book({ pages, first, blank, leather }: Props) {
           data-moving={moving !== null}
           style={{ '--leather': leather }}
         >
-          <div className="board" />
+          <div className="hard" />
           {leaves.map((k) => (
             <div
               key={k}
@@ -107,7 +107,7 @@ export function Book({ pages, first, blank, leather }: Props) {
           ))}
         </div>
       </div>
-      <div className="under">
+      <div className="below">
         {heading === 0 ? (
           // A tap on the cover does the same.
           <button type="button" className="go" data-act="open" onClick={() => go(1)}>
