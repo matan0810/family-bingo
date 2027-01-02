@@ -143,3 +143,20 @@ await scenario(async () => {
   await done(p);
   await done(q);
 });
+
+await scenario(async () => {
+  const many = [...PLAYERS, NEW_PLAYER, `${NEW_PLAYER}2`];
+  const { owner } = await group(many, TITLE2, '-many');
+  for (const locale of ['he-IL', 'en-US']) {
+    const p = await visit({ who: owner, ctx: { locale } });
+    await settled(p);
+    const box = (part) => p.locator(part).evaluate((x) => x.getBoundingClientRect().toJSON());
+    const [face, more] = [await box('.faces .av:last-of-type'), await box('.faces b')];
+    check(
+      `how many more play stands beside the faces, and not over one, ${locale}`,
+      more.right <= face.left || more.left >= face.right,
+      { face, more },
+    );
+    await done(p);
+  }
+});

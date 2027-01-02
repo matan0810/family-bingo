@@ -257,7 +257,8 @@ h2.mine-title {
   outline: 2px solid var(--card);
 }
 .faces b {
-  margin-inline-start: 14px;
+  /* On both sides: a number runs its own way, also in Hebrew. */
+  margin-inline: 14px;
   color: var(--muted);
 }
 .game button {

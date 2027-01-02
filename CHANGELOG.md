@@ -22,6 +22,7 @@ Everything before 0.1.0 was published without a version; its history is in git.
 - On a computer, the list of a game's players was squeezed into three columns.
 - A new game's name and its symbols no longer touch.
 - A long label no longer spills out of a small button.
+- In Hebrew, how many more play a game no longer covers a face on the home screen.
 - An answer that comes just after signing out is dropped, and not kept on the device.
 
 ## [0.13.1] - 2026-12-31
