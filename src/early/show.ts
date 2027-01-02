@@ -30,7 +30,10 @@ function answerTaps(screen: HTMLElement) {
     // The code did not come: the tap asks for it again.
     if (failed) return window.location.reload();
     const pressed = button.getAttribute(PRESSED);
-    if (pressed !== null) return button.setAttribute(PRESSED, String(pressed !== 'true'));
+    if (pressed !== null) {
+      screen.querySelector('.beckon')?.classList.remove('beckon');
+      return button.setAttribute(PRESSED, String(pressed !== 'true'));
+    }
     for (const other of screen.querySelectorAll(`[${BUSY}]`)) other.removeAttribute(BUSY);
     button.setAttribute(BUSY, 'true');
   });

@@ -58,7 +58,14 @@ await scenario(async () => {
   const { p, come } = await early();
   const cells = p.locator('.welcome .mini button');
   const pressed = (k) => cells.nth(k).getAttribute('aria-pressed');
+  const beckons = () => document.querySelector('.early .beckon');
+  await p.waitForFunction(
+    () =>
+      document.querySelector('.early .beckon')?.getAnimations()[0]?.effect.getComputedTiming()
+        .progress,
+  );
   await cells.nth(0).click();
+  check('once a cell was tapped, none beckons', await p.evaluate(`!(${beckons})()`));
   await cells.nth(4).click();
   await cells.nth(5).click();
   await cells.nth(5).click();
